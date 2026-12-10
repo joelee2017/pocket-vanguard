@@ -14,7 +14,7 @@ const S3 := Color(0.0, 0.0, 0.0)
 @export var damage: int = 1
 @export var explosion_radius: float = 14.0
 
-var target: Node2D
+var target: Variant = null
 var vfx_container: Node2D
 var bounds: Rect2 = Rect2(-32, -32, 448, 384)
 
@@ -24,7 +24,7 @@ var _smoke_tick: int = 0
 var _exploded: bool = false
 
 
-func setup(launch_dir: Vector2, assigned_target: Node2D, vfx_parent: Node2D) -> void:
+func setup(launch_dir: Vector2, assigned_target, vfx_parent: Node2D) -> void:
 	_direction = launch_dir.normalized()
 	target = assigned_target
 	vfx_container = vfx_parent
@@ -69,7 +69,7 @@ func _steer_toward_target() -> void:
 	_direction = Vector2.from_angle(current + step)
 
 
-func _is_valid_target(node: Node2D) -> bool:
+func _is_valid_target(node) -> bool:
 	if not is_instance_valid(node) or node.is_queued_for_deletion():
 		return false
 	return not node.has_method("is_alive") or node.is_alive()

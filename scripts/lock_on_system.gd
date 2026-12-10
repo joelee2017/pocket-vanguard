@@ -59,7 +59,7 @@ func _set_target(target: Node2D, locked: bool) -> void:
 		target_changed.emit(current_target, is_locked)
 
 
-func _is_target_valid(target: Node2D) -> bool:
+func _is_target_valid(target) -> bool:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		return false
 	if target.has_method("is_alive") and not target.is_alive():

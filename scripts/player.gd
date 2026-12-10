@@ -143,7 +143,7 @@ func _physics_process(delta: float) -> void:
 	_update_visual(input_dir)
 
 
-func shoot(target: Node2D = null) -> void:
+func shoot(target = null) -> void:
 	if not projectile_container:
 		return
 	var muzzle_pos := global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
