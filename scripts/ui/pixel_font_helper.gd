@@ -1,6 +1,6 @@
 class_name PixelFontHelper
 extends RefCounted
-## 為 384x320 低解析度畫面建立「關閉抗鋸齒」的銳利繁體中文字體，避免半透明邊緣被 4 色階 Shader 吃掉。
+## 為 384x320 低解析度畫面建立銳利的繁體中文字體（關閉抗鋸齒 + 開啟 Hinting 對齊像素格）。
 
 static var _cached_font: SystemFont
 
@@ -9,11 +9,11 @@ static func get_crisp_font() -> Font:
 	if _cached_font:
 		return _cached_font
 	var f := SystemFont.new()
-	# 優先使用點陣/等寬清晰字體，Web 環境則自動 fallback 到系統 sans-serif
-	f.font_names = PackedStringArray(["MingLiU", "PMingLiU", "Microsoft JhengHei", "Noto Sans CJK TC", "sans-serif"])
+	# 微軟正黑體筆畫均勻，搭配 12px/14px + HINTING_NORMAL + 無抗鋸齒，不缺筆畫
+	f.font_names = PackedStringArray(["Microsoft JhengHei", "Noto Sans CJK TC", "PingFang TC", "sans-serif"])
 	f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-	f.hinting = TextServer.HINTING_NONE
+	f.hinting = TextServer.HINTING_NORMAL
 	_cached_font = f
 	return _cached_font
 
