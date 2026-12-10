@@ -63,7 +63,7 @@ func _open_next(display_level: int) -> void:
 	_choices = _roll_choices(3)
 	_selected = -1
 	_input_lock_timer = 0.15
-	header_label.text = "機體升級！ LV.%d  請點擊選擇模組" % display_level
+	header_label.text = "機體升級！ LV.%d  [滑鼠點擊 / 按 1-3]" % display_level
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
@@ -72,6 +72,24 @@ func _open_next(display_level: int) -> void:
 func _process(delta: float) -> void:
 	if visible and _input_lock_timer > 0.0:
 		_input_lock_timer = maxf(_input_lock_timer - delta, 0.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or _input_lock_timer > 0.0:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var pick := -1
+		match event.physical_keycode:
+			KEY_1, KEY_KP_1:
+				pick = 0
+			KEY_2, KEY_KP_2:
+				pick = 1
+			KEY_3, KEY_KP_3:
+				pick = 2
+		if pick >= 0 and pick < _choices.size():
+			_selected = pick
+			_confirm_selection()
+			get_viewport().set_input_as_handled()
 
 
 func _confirm_selection() -> void:
@@ -121,7 +139,7 @@ func _refresh_cards() -> void:
 		var is_sel := (i == _selected)
 		border.color = S0 if is_sel else S2
 		card.color = S2 if is_sel else S3
-		title_lbl.text = "[%s] %s" % [item.tag, item.title]
+		title_lbl.text = "[%d] [%s] %s" % [i + 1, item.tag, item.title]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
 		desc_lbl.text = item.description
 		desc_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
