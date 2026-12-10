@@ -1,0 +1,69 @@
+extends Control
+## 標題畫面（4 色階復古風格）：支援出擊機體選擇、色盤切換、顯示最高分。
+
+signal start_requested
+
+var player: Node
+
+@onready var preview_tex: TextureRect = $Panel/PreviewBox/Sprite
+@onready var mecha_btn: Button = $Panel/MechaBtn
+@onready var palette_btn: Button = $Panel/PaletteBtn
+@onready var start_btn: Button = $Panel/StartBtn
+@onready var record_label: Label = $Panel/Record
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	PixelFontHelper.apply_to_tree(self)
+	start_btn.pressed.connect(_on_start_pressed)
+	mecha_btn.pressed.connect(_on_mecha_pressed)
+	palette_btn.pressed.connect(_on_palette_pressed)
+
+	var pal := get_node_or_null("/root/Palette")
+	if pal and pal.has_signal("palette_changed"):
+		pal.palette_changed.connect(func(_i: int) -> void: _refresh())
+
+
+func open() -> void:
+	visible = true
+	get_tree().paused = true
+	_refresh()
+
+
+func _refresh() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	var hs: int = game.high_score if game else 0
+	record_label.text = "最高紀錄：%05d" % hs
+
+	if is_instance_valid(player):
+		var m_name := "雙肩軌道砲" if player.get_mecha_short_name() != "DOG" else "重裝眼鏡狗"
+		mecha_btn.text = "機體：%s (點擊切換)" % m_name
+		var idx: int = player.mecha_index
+		if idx >= 0 and idx < player.mechas.size() and player.mechas[idx]:
+			preview_tex.texture = player.mechas[idx].tex_idle_0
+
+	var pal := get_node_or_null("/root/Palette")
+	if pal:
+		var idx: int = pal.current_index
+		var p_names := ["DMG 經典綠", "掌機冷白灰", "琥珀戰術"]
+		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
+		palette_btn.text = "色盤：%s" % p_str
+
+
+func _on_mecha_pressed() -> void:
+	if is_instance_valid(player) and player.has_method("_apply_mecha") and not player.mechas.is_empty():
+		player._apply_mecha((player.mecha_index + 1) % player.mechas.size())
+		_refresh()
+
+
+func _on_palette_pressed() -> void:
+	var pal := get_node_or_null("/root/Palette")
+	if pal:
+		pal.apply_palette((pal.current_index + 1) % pal.PALETTES.size())
+		_refresh()
+
+
+func _on_start_pressed() -> void:
+	visible = false
+	get_tree().paused = false
+	start_requested.emit()

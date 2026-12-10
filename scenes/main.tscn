@@ -9,6 +9,9 @@
 [ext_resource type="Script" uid="uid://ctdyqiqnkq75w" path="res://scripts/lock_on_reticle.gd" id="6_85g3d"]
 [ext_resource type="Script" path="res://scripts/wave_director.gd" id="7_waved"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_overlay.tscn" id="8_lvlup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/title_overlay.tscn" id="9_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_overlay.tscn" id="10_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/game_over_overlay.tscn" id="11_over"]
 
 [node name="Main" type="Node2D" unique_id=1694666308]
 script = ExtResource("1_sugp2")
@@ -104,4 +107,12 @@ mouse_filter = 2
 color = Color(1, 1, 1, 1)
 
 [node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
+visible = false
+
+[node name="TitleOverlay" parent="UILayer" instance=ExtResource("9_title")]
+
+[node name="PauseOverlay" parent="UILayer" instance=ExtResource("10_pause")]
+visible = false
+
+[node name="GameOverOverlay" parent="UILayer" instance=ExtResource("11_over")]
 visible = false

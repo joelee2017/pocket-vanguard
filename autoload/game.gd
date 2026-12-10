@@ -7,19 +7,27 @@ signal exp_changed(exp: int, exp_to_next: int, level: int)
 signal level_up_requested(new_level: int)
 signal enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int)
 
+const SAVE_PATH := "user://save.cfg"
+
 var score: int = 0
+var high_score: int = 0
+var is_new_record: bool = false
 var wave: int = 1
 var level: int = 1
 var exp: int = 0
 var exp_to_next: int = 10
+var skip_title_once: bool = false
+var selected_mecha_index: int = 1
 
 
 func _enter_tree() -> void:
 	add_to_group("game_state")
+	load_high_score()
 
 
 func reset() -> void:
 	score = 0
+	is_new_record = false
 	wave = 1
 	level = 1
 	exp = 0
@@ -27,6 +35,21 @@ func reset() -> void:
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)
+
+
+func load_high_score() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		high_score = int(cfg.get_value("records", "high_score", 0))
+
+
+func commit_high_score() -> void:
+	if score > high_score:
+		high_score = score
+		is_new_record = true
+		var cfg := ConfigFile.new()
+		cfg.set_value("records", "high_score", high_score)
+		cfg.save(SAVE_PATH)
 
 
 func add_exp(amount: int) -> void:

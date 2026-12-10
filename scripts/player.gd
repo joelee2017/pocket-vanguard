@@ -58,6 +58,9 @@ func _ready() -> void:
 		mechas.assign(DEFAULT_MECHAS)
 	for m in mechas:
 		_mecha_frames.append(m.build_sprite_frames() if m else sprite.sprite_frames)
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "selected_mecha_index" in game:
+		mecha_index = game.selected_mecha_index
 	_apply_mecha(mini(mecha_index, _mecha_frames.size() - 1))
 	hp = max_hp
 	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
@@ -92,6 +95,9 @@ func _apply_mecha(idx: int) -> void:
 		move_speed = data.move_speed
 		max_hp = data.max_hp
 		muzzle_offset = data.muzzle_offset
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "selected_mecha_index" in game:
+		game.selected_mecha_index = idx
 	mecha_changed.emit(get_mecha_name())
 
 

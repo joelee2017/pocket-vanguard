@@ -16,6 +16,9 @@ const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 @onready var reticle: Node2D = $LockOnReticle
 @onready var wave_director: Node = $WaveDirector
 @onready var level_up_overlay: Control = $UILayer/LevelUpOverlay
+@onready var title_overlay: Control = $UILayer/TitleOverlay
+@onready var pause_overlay: Control = $UILayer/PauseOverlay
+@onready var game_over_overlay: Control = $UILayer/GameOverOverlay
 
 
 func _enter_tree() -> void:
@@ -27,16 +30,20 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
+	var show_title := true
 	if game:
 		game.reset()
+		if game.skip_title_once:
+			show_title = false
+			game.skip_title_once = false
 		if not game.enemy_killed.is_connected(_on_enemy_killed):
 			game.enemy_killed.connect(_on_enemy_killed)
 		if not game.level_up_requested.is_connected(_on_level_up_requested):
 			game.level_up_requested.connect(_on_level_up_requested)
+
 	player.global_position = BATTLEFIELD.get_center()
 	player.setup_combat(lock_on, projectiles, vfx, BATTLEFIELD)
 	player.died.connect(_on_player_died)
-	level_up_overlay.player = player
 
 	lock_on.player = player
 	lock_on.battlefield = BATTLEFIELD
@@ -46,6 +53,20 @@ func _ready() -> void:
 	wave_director.enemies_container = enemies
 	wave_director.projectile_container = projectiles
 	wave_director.battlefield = BATTLEFIELD
+
+	level_up_overlay.player = player
+	title_overlay.player = player
+	pause_overlay.block_toggle = func() -> bool:
+		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible
+	pause_overlay.return_to_title_requested.connect(_return_to_title)
+	game_over_overlay.retry_requested.connect(_retry_game)
+	game_over_overlay.return_to_title_requested.connect(_return_to_title)
+
+	if show_title:
+		title_overlay.open()
+	else:
+		title_overlay.visible = false
+		get_tree().paused = false
 
 
 func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
@@ -61,5 +82,18 @@ func _on_level_up_requested(new_level: int) -> void:
 
 
 func _on_player_died() -> void:
-	# 階段 2 暫時在死亡後重置戰局（階段 5 加入正式 GameOver 畫面）
+	game_over_overlay.open()
+
+
+func _retry_game() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game:
+		game.skip_title_once = true
+	get_tree().reload_current_scene()
+
+
+func _return_to_title() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game:
+		game.skip_title_once = false
 	get_tree().reload_current_scene()

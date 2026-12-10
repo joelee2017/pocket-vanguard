@@ -22,5 +22,28 @@ static func apply_to_tree(root: Node) -> void:
 	var font := get_crisp_font()
 	if root is Control:
 		(root as Control).add_theme_font_override("font", font)
+	if root is Button:
+		style_button(root as Button)
 	for child in root.get_children():
 		apply_to_tree(child)
+
+
+static func style_button(btn: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.0, 0.0, 0.0)
+	normal.border_color = Color(0.66, 0.66, 0.66)
+	normal.set_border_width_all(2)
+
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(0.33, 0.33, 0.33)
+	hover.border_color = Color(1.0, 1.0, 1.0)
+	hover.set_border_width_all(2)
+
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+	btn.add_theme_stylebox_override("focus", hover)
+	btn.add_theme_stylebox_override("pressed", hover)
+	btn.add_theme_color_override("font_color", Color(0.66, 0.66, 0.66))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+	btn.add_theme_color_override("font_focus_color", Color(1.0, 1.0, 1.0))
+	btn.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0))

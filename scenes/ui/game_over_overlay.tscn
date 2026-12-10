@@ -1,0 +1,102 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/game_over_overlay.gd" id="1"]
+
+[node name="GameOverOverlay" type="Control"]
+process_mode = 2
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.80)
+
+[node name="Panel" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 56.0
+offset_right = 344.0
+offset_bottom = 264.0
+color = Color(0, 0, 0, 1)
+
+[node name="Frame" type="ColorRect" parent="Panel"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 302.0
+offset_bottom = 206.0
+mouse_filter = 2
+color = Color(0.66, 0.66, 0.66, 1)
+
+[node name="Inner" type="ColorRect" parent="Panel"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 300.0
+offset_bottom = 204.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Header" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 14.0
+offset_right = 294.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "機體大破  作戰結束"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stats" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = 294.0
+offset_bottom = 86.0
+theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
+theme_override_font_sizes/font_size = 12
+text = "生存波次：第 1 波   最終等級：LV.1
+本局分數：00000"
+horizontal_alignment = 1
+
+[node name="Record" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 92.0
+offset_right = 294.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "最高紀錄：00000"
+horizontal_alignment = 1
+
+[node name="RetryBtn" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 122.0
+offset_right = 252.0
+offset_bottom = 154.0
+theme_override_font_sizes/font_size = 14
+text = "再次出擊"
+
+[node name="TitleBtn" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 162.0
+offset_right = 252.0
+offset_bottom = 194.0
+theme_override_font_sizes/font_size = 13
+text = "返回標題"
