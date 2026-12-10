@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponModuleResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/weapon_module_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"missile_pod"
+display_name = "SHOULDER POD"
+slot_type = 1
+cooldown = 5.0
+min_cooldown = 1.25
+damage = 1
+projectile_speed = 186.0
+salvo_count = 2
+explosion_radius = 14.0

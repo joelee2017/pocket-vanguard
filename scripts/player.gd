@@ -18,6 +18,8 @@ const DEFAULT_MECHAS: Array[MechaData] = [
 @export var mechas: Array[MechaData] = []
 ## 移動速度（規格：98 px/s）
 @export var move_speed: float = 98.0
+## 經驗磁吸半徑（規格：34 px）
+@export var pickup_radius: float = 34.0
 ## 最大裝甲值（規格：5 格）
 @export var max_hp: int = 5
 ## 受擊後無敵保護時間（規格：0.9 秒）

@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://dgxe5uktsgdty" path="res://scripts/lock_on_system.gd" id="5_tipki"]
 [ext_resource type="Script" uid="uid://ctdyqiqnkq75w" path="res://scripts/lock_on_reticle.gd" id="6_85g3d"]
 [ext_resource type="Script" path="res://scripts/wave_director.gd" id="7_waved"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_up_overlay.tscn" id="8_lvlup"]
 
 [node name="Main" type="Node2D" unique_id=1694666308]
 script = ExtResource("1_sugp2")
@@ -69,20 +70,23 @@ color = Color(0, 0, 0, 1)
 layout_mode = 0
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 204.0
-offset_bottom = 27.0
+offset_right = 264.0
+offset_bottom = 22.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 text = "VIRTUAL STRIDE GB"
 vertical_alignment = 1
 
 [node name="Info" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1806559063]
 layout_mode = 0
-offset_left = 200.0
+offset_left = 264.0
 offset_top = 4.0
 offset_right = 380.0
-offset_bottom = 27.0
+offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 9
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
+visible = false

@@ -18,6 +18,7 @@ func _ready() -> void:
 	if game:
 		game.score_changed.connect(_on_any_changed)
 		game.wave_changed.connect(_on_any_changed)
+		game.exp_changed.connect(_on_exp_changed)
 
 	_player = get_tree().get_first_node_in_group("player")
 	if _player:
@@ -49,6 +50,10 @@ func _on_pod_progress(ratio: float) -> void:
 	_refresh()
 
 
+func _on_exp_changed(_exp: int, _next: int, _lv: int) -> void:
+	_refresh()
+
+
 func _refresh() -> void:
 	var hp_bar := ""
 	for i in _max_hp:
@@ -56,8 +61,11 @@ func _refresh() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	var wave_num: int = game.wave if game else 1
 	var score_num: int = game.score if game else 0
+	var lv_num: int = game.level if game else 1
+	var exp_num: int = game.exp if game else 0
+	var exp_next: int = game.exp_to_next if game else 10
 	var pod_pct := int(_pod_ratio * 100.0)
-	title_label.text = "HP:%s P:%3d%% W%d %05d" % [hp_bar, pod_pct, wave_num, score_num]
+	title_label.text = "HP:%s L%d(%d/%d) P:%d%% W%d %d" % [hp_bar, lv_num, exp_num, exp_next, pod_pct, wave_num, score_num]
 
 	var pal_name := ""
 	var palette := get_node_or_null("/root/Palette")

@@ -1,0 +1,58 @@
+class_name UpgradeData
+extends Resource
+## Roguelite 三選一強化模組資料（Resource）
+
+enum UpgradeId {
+	RAPID_PEA_GUN,
+	HEAVY_PELLETS,
+	POD_SALVO,
+	AUTO_LOADER,
+	VERNIER_TUNING,
+	ARMOR_REPAIR,
+}
+
+@export var upgrade_id: UpgradeId = UpgradeId.RAPID_PEA_GUN
+@export var title: String = "RAPID PEA-GUN"
+@export var description: String = "FIRE COOLDOWN -2F (MIN 4F)"
+@export var tag: String = "GUN"
+
+
+func can_offer(player: Node) -> bool:
+	if not is_instance_valid(player):
+		return true
+	match upgrade_id:
+		UpgradeId.RAPID_PEA_GUN:
+			return player.fire_cooldown > 0.068  # > 4 frames (0.0667s)
+		UpgradeId.AUTO_LOADER:
+			var pod := player.get_node_or_null("MissilePod")
+			return pod == null or pod.reload_time > pod.min_reload_time + 0.01
+		_:
+			return true
+
+
+func apply(player: Node) -> void:
+	if not is_instance_valid(player):
+		return
+	var pod := player.get_node_or_null("MissilePod")
+	match upgrade_id:
+		UpgradeId.RAPID_PEA_GUN:
+			# -2 幀 (2/60s = 0.03333s)，最低 4 幀 (4/60s = 0.06667s)
+			player.fire_cooldown = maxf(4.0 / 60.0, player.fire_cooldown - 2.0 / 60.0)
+		UpgradeId.HEAVY_PELLETS:
+			player.bullet_damage += 1
+		UpgradeId.POD_SALVO:
+			if pod:
+				pod.salvo_count += 2
+		UpgradeId.AUTO_LOADER:
+			if pod:
+				pod.reload_time = maxf(pod.min_reload_time, pod.reload_time * 0.75)
+		UpgradeId.VERNIER_TUNING:
+			player.move_speed += 15.0
+			player.pickup_radius += 14.0
+		UpgradeId.ARMOR_REPAIR:
+			if player.hp >= player.max_hp:
+				player.max_hp += 1
+				player.hp = player.max_hp
+			else:
+				player.hp = mini(player.max_hp, player.hp + 2)
+			player.hp_changed.emit(player.hp, player.max_hp)

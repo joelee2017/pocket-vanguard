@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponModuleResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/weapon_module_resource.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pea_gun"
+display_name = "PEA-GUN"
+slot_type = 0
+cooldown = 0.133
+min_cooldown = 0.0667
+damage = 1
+projectile_speed = 348.0
+salvo_count = 1
+explosion_radius = 0.0
