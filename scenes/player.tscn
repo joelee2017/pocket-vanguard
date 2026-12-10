@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://4ipvdchprot1" path="res://scripts/player.gd" id="1_3vyb7"]
 [ext_resource type="SpriteFrames" uid="uid://c6n7wf4ooanbw" path="res://art/player_frames.tres" id="2_g2els"]
+[ext_resource type="Script" path="res://scripts/missile_pod.gd" id="3_pod"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qhqgy"]
 size = Vector2(10, 10)
@@ -28,3 +29,6 @@ collision_mask = 10
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=587554271]
 shape = SubResource("RectangleShape2D_dqkch")
+
+[node name="MissilePod" type="Node" parent="."]
+script = ExtResource("3_pod")

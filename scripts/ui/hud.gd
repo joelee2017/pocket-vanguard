@@ -7,6 +7,7 @@ extends Control
 var _player: Node
 var _hp: int = 5
 var _max_hp: int = 5
+var _pod_ratio: float = 0.0
 
 
 func _ready() -> void:
@@ -24,6 +25,9 @@ func _ready() -> void:
 			_player.mecha_changed.connect(_on_any_changed)
 		if _player.has_signal("hp_changed"):
 			_player.hp_changed.connect(_on_hp_changed)
+		var pod := _player.get_node_or_null("MissilePod")
+		if pod and pod.has_signal("reload_progress"):
+			pod.reload_progress.connect(_on_pod_progress)
 		if "hp" in _player and "max_hp" in _player:
 			_hp = _player.hp
 			_max_hp = _player.max_hp
@@ -40,6 +44,11 @@ func _on_hp_changed(new_hp: int, new_max: int) -> void:
 	_refresh()
 
 
+func _on_pod_progress(ratio: float) -> void:
+	_pod_ratio = ratio
+	_refresh()
+
+
 func _refresh() -> void:
 	var hp_bar := ""
 	for i in _max_hp:
@@ -47,7 +56,8 @@ func _refresh() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	var wave_num: int = game.wave if game else 1
 	var score_num: int = game.score if game else 0
-	title_label.text = "HP:%s W%d %05d" % [hp_bar, wave_num, score_num]
+	var pod_pct := int(_pod_ratio * 100.0)
+	title_label.text = "HP:%s P:%3d%% W%d %05d" % [hp_bar, pod_pct, wave_num, score_num]
 
 	var pal_name := ""
 	var palette := get_node_or_null("/root/Palette")

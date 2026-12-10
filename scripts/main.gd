@@ -26,10 +26,8 @@ func _ready() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
 		game.reset()
-	player.bounds = BATTLEFIELD
 	player.global_position = BATTLEFIELD.get_center()
-	player.lock_on = lock_on
-	player.projectile_container = projectiles
+	player.setup_combat(lock_on, projectiles, vfx, BATTLEFIELD)
 	player.died.connect(_on_player_died)
 
 	lock_on.player = player

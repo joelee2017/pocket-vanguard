@@ -47,6 +47,7 @@ var _mecha_frames: Array[SpriteFrames] = []
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hurtbox: Area2D = $Hurtbox
+@onready var missile_pod: Node = $MissilePod
 
 
 func _ready() -> void:
@@ -59,6 +60,17 @@ func _ready() -> void:
 	hp = max_hp
 	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 	hp_changed.emit(hp, max_hp)
+
+
+func setup_combat(p_lock_on: Node, p_projectiles: Node2D, p_vfx: Node2D, p_battlefield: Rect2) -> void:
+	lock_on = p_lock_on
+	projectile_container = p_projectiles
+	bounds = p_battlefield
+	if missile_pod:
+		missile_pod.player = self
+		missile_pod.projectile_container = p_projectiles
+		missile_pod.vfx_container = p_vfx
+		missile_pod.battlefield = p_battlefield
 
 
 func _unhandled_input(event: InputEvent) -> void:
