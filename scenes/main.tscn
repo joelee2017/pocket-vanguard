@@ -69,9 +69,9 @@ color = Color(0, 0, 0, 1)
 [node name="Title" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1541547419]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 4.0
-offset_right = 264.0
-offset_bottom = 22.0
+offset_top = 1.0
+offset_right = 278.0
+offset_bottom = 19.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 9
 text = "VIRTUAL STRIDE GB"
@@ -79,14 +79,29 @@ vertical_alignment = 1
 
 [node name="Info" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1806559063]
 layout_mode = 0
-offset_left = 264.0
-offset_top = 4.0
+offset_left = 278.0
+offset_top = 1.0
 offset_right = 380.0
-offset_bottom = 22.0
+offset_bottom = 19.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 horizontal_alignment = 2
 vertical_alignment = 1
+
+[node name="ExpBarBg" type="ColorRect" parent="UILayer/TacticalHUD/Bar"]
+layout_mode = 0
+offset_top = 20.0
+offset_right = 384.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.33, 0.33, 0.33, 1)
+
+[node name="ExpBarFill" type="ColorRect" parent="UILayer/TacticalHUD/Bar/ExpBarBg"]
+layout_mode = 0
+offset_right = 0.0
+offset_bottom = 4.0
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
 
 [node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
 visible = false

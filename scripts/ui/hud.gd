@@ -3,6 +3,7 @@ extends Control
 
 @onready var title_label: Label = $Bar/Title
 @onready var info_label: Label = $Bar/Info
+@onready var exp_fill: ColorRect = $Bar/ExpBarBg/ExpBarFill
 
 var _player: Node
 var _hp: int = 5
@@ -65,13 +66,17 @@ func _refresh() -> void:
 	var exp_num: int = game.exp if game else 0
 	var exp_next: int = game.exp_to_next if game else 10
 	var pod_pct := int(_pod_ratio * 100.0)
-	title_label.text = "HP:%s L%d(%d/%d) P:%d%% W%d %d" % [hp_bar, lv_num, exp_num, exp_next, pod_pct, wave_num, score_num]
+	title_label.text = "血:%s 飛彈:%d%% LV%d(%d/%d) 波%d 分:%d" % [hp_bar, pod_pct, lv_num, exp_num, exp_next, wave_num, score_num]
+	if exp_fill:
+		var exp_ratio := clampf(float(exp_num) / maxf(1.0, float(exp_next)), 0.0, 1.0)
+		exp_fill.size.x = roundf(384.0 * exp_ratio)
 
 	var pal_name := ""
 	var palette := get_node_or_null("/root/Palette")
 	if palette:
-		pal_name = palette.get_palette_name().split(" ")[0]
-	var mecha_name := "MECHA"
+		var idx: int = palette.current_index
+		pal_name = ["綠", "灰", "琥珀"][idx] if idx < 3 else "色"
+	var mecha_name := "機甲"
 	if is_instance_valid(_player) and _player.has_method("get_mecha_short_name"):
-		mecha_name = _player.get_mecha_short_name()
+		mecha_name = "狗" if _player.get_mecha_short_name() == "DOG" else "重砲"
 	info_label.text = "F1:%s F2:%s" % [pal_name, mecha_name]

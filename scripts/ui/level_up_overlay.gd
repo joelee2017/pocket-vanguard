@@ -57,7 +57,7 @@ func _open_next(display_level: int) -> void:
 	_choices = _roll_choices(3)
 	_selected = 0
 	_input_lock_timer = 0.22
-	header_label.text = "LEVEL UP!  LV.%d  [SELECT MODULE]" % display_level
+	header_label.text = "機體升級！ LV.%d  請選擇強化模組" % display_level
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true

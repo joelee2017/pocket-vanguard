@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 2
-title = "POD SALVO +2"
-description = "MISSILE POD SALVO +2 MISSILES"
-tag = "POD"
+title = "肩部飛彈擴充"
+description = "追蹤飛彈每次齊射數量 +2 枚"
+tag = "飛彈"
