@@ -12,6 +12,7 @@ var _pod_ratio: float = 0.0
 
 
 func _ready() -> void:
+	PixelFontHelper.apply_to_tree(self)
 	var palette := get_node_or_null("/root/Palette")
 	if palette:
 		palette.palette_changed.connect(_on_any_changed)
@@ -66,7 +67,7 @@ func _refresh() -> void:
 	var exp_num: int = game.exp if game else 0
 	var exp_next: int = game.exp_to_next if game else 10
 	var pod_pct := int(_pod_ratio * 100.0)
-	title_label.text = "血:%s 飛彈:%d%% LV%d(%d/%d) 波%d 分:%d" % [hp_bar, pod_pct, lv_num, exp_num, exp_next, wave_num, score_num]
+	title_label.text = "血:%s L%d 彈:%d%% 波%d 分:%d" % [hp_bar, lv_num, pod_pct, wave_num, score_num]
 	if exp_fill:
 		var exp_ratio := clampf(float(exp_num) / maxf(1.0, float(exp_next)), 0.0, 1.0)
 		exp_fill.size.x = roundf(384.0 * exp_ratio)

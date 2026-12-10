@@ -33,6 +33,7 @@ var _input_lock_timer: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	visible = false
+	PixelFontHelper.apply_to_tree(self)
 	for i in cards.size():
 		var idx := i
 		cards[i].mouse_entered.connect(func() -> void:
@@ -165,4 +166,4 @@ func _refresh_cards() -> void:
 		title_lbl.text = "%s[%d] [%s] %s" % [prefix, i + 1, item.tag, item.title]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
 		desc_lbl.text = "    " + item.description
-		desc_lbl.add_theme_color_override("font_color", S0 if is_sel else S2)
+		desc_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
