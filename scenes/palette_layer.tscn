@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://capwipjxm18n5"]
+
+[ext_resource type="Script" uid="uid://cawrm07ht08d" path="res://autoload/palette.gd" id="1_eoela"]
+[ext_resource type="Shader" uid="uid://dyroprm6yl5j7" path="res://shaders/palette_swap.gdshader" id="2_qf80i"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1bcsc"]
+shader = ExtResource("2_qf80i")
+shader_parameter/shade0 = Color(0.608, 0.737, 0.059, 1)
+shader_parameter/shade1 = Color(0.545, 0.675, 0.059, 1)
+shader_parameter/shade2 = Color(0.188, 0.384, 0.188, 1)
+shader_parameter/shade3 = Color(0.059, 0.22, 0.059, 1)
+shader_parameter/invert = false
+
+[node name="PaletteLayer" type="CanvasLayer" unique_id=423444380]
+layer = 128
+script = ExtResource("1_eoela")
+
+[node name="Screen" type="ColorRect" parent="." unique_id=1976184785]
+material = SubResource("ShaderMaterial_1bcsc")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

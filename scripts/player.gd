@@ -1,0 +1,195 @@
+extends CharacterBody2D
+## 主角機甲（階段 1：8 方向無慣性移動 + 豆豆機槍提前量射擊 + 依規格朝向）
+## 節點原點 = 胸口核心（10x10 Hurtbox 中心）。
+
+signal mecha_changed(mecha_name: String)
+signal hp_changed(hp: int, max_hp: int)
+signal died
+
+const PEA_BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/pea_bullet.tscn")
+const CLOSE_RANGE_CENTER_DIST: float = 24.0
+
+const DEFAULT_MECHAS: Array[MechaData] = [
+	preload("res://data/mechas/scopedog.tres"),
+	preload("res://data/mechas/rail_cannon.tres"),
+]
+
+## 可切換的機甲資料列表（新增機甲只需加 .tres 到此陣列）
+@export var mechas: Array[MechaData] = []
+## 移動速度（規格：98 px/s）
+@export var move_speed: float = 98.0
+## 最大裝甲值（規格：5 格）
+@export var max_hp: int = 5
+## 受擊後無敵保護時間（規格：0.9 秒）
+@export var invuln_duration: float = 0.9
+## 豆豆機槍射擊冷卻（規格：0.133 秒 = 8 幀 @60FPS）
+@export var fire_cooldown: float = 0.133
+## 豆豆彈速（規格：348 px/s）
+@export var bullet_speed: float = 348.0
+## 豆豆單發傷害（規格：1）
+@export var bullet_damage: int = 1
+## 槍口相對於機甲中心的水平/垂直偏移
+@export var muzzle_offset: Vector2 = Vector2(15.0, 2.0)
+
+@export var bounds: Rect2 = Rect2(0, 24, 384, 296)
+@export var bounds_margin: Vector2 = Vector2(16, 18)
+
+var facing: int = 1  ## 1 = 向右、-1 = 向左
+var lock_on: Node
+var projectile_container: Node2D
+var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
+var hp: int = 5
+
+var _cooldown: float = 0.0
+var _fire_anim_timer: float = 0.0
+var _invuln_timer: float = 0.0
+var _mecha_frames: Array[SpriteFrames] = []
+
+@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var hurtbox: Area2D = $Hurtbox
+
+
+func _ready() -> void:
+	add_to_group("player")
+	if mechas.is_empty():
+		mechas.assign(DEFAULT_MECHAS)
+	for m in mechas:
+		_mecha_frames.append(m.build_sprite_frames() if m else sprite.sprite_frames)
+	_apply_mecha(mini(mecha_index, _mecha_frames.size() - 1))
+	hp = max_hp
+	hurtbox.area_entered.connect(_on_hurtbox_area_entered)
+	hp_changed.emit(hp, max_hp)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
+		if not _mecha_frames.is_empty():
+			_apply_mecha((mecha_index + 1) % _mecha_frames.size())
+			get_viewport().set_input_as_handled()
+
+
+func _apply_mecha(idx: int) -> void:
+	mecha_index = idx
+	if idx >= 0 and idx < _mecha_frames.size() and _mecha_frames[idx]:
+		sprite.sprite_frames = _mecha_frames[idx]
+		sprite.play("idle")
+	if idx >= 0 and idx < mechas.size() and mechas[idx]:
+		var data := mechas[idx]
+		move_speed = data.move_speed
+		max_hp = data.max_hp
+		muzzle_offset = data.muzzle_offset
+	mecha_changed.emit(get_mecha_name())
+
+
+func get_mecha_name() -> String:
+	if mecha_index >= 0 and mecha_index < mechas.size() and mechas[mecha_index]:
+		return mechas[mecha_index].display_name
+	return "MECHA"
+
+
+func get_mecha_short_name() -> String:
+	if mecha_index >= 0 and mecha_index < mechas.size() and mechas[mecha_index]:
+		return mechas[mecha_index].short_name
+	return "MECHA"
+
+
+func _physics_process(delta: float) -> void:
+	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = input_dir * move_speed
+	move_and_slide()
+	global_position = global_position.clamp(
+		bounds.position + bounds_margin,
+		bounds.end - bounds_margin
+	)
+
+	_cooldown = maxf(_cooldown - delta, 0.0)
+	_fire_anim_timer = maxf(_fire_anim_timer - delta, 0.0)
+	if _invuln_timer > 0.0:
+		_invuln_timer = maxf(_invuln_timer - delta, 0.0)
+		sprite.visible = int(_invuln_timer * 18.0) % 2 == 0
+		if _invuln_timer <= 0.0:
+			sprite.visible = true
+	if _invuln_timer <= 0.0 and not hurtbox.get_overlapping_areas().is_empty():
+		_handle_hit(hurtbox.get_overlapping_areas()[0])
+
+	var shooting := Input.is_action_pressed("shoot")
+	var target: Node2D = lock_on.current_target if (lock_on and is_instance_valid(lock_on.current_target)) else null
+
+	# 朝向規則（規格 2.3）：開火且有鎖定目標時面向目標 X 軸；未開火或無目標時跟隨移動方向
+	if shooting and target:
+		var dx := target.global_position.x - global_position.x
+		if absf(dx) > 1.0:
+			facing = 1 if dx > 0.0 else -1
+	elif input_dir.x != 0.0:
+		facing = 1 if input_dir.x > 0.0 else -1
+
+	if shooting and _cooldown <= 0.0:
+		shoot(target)
+		_cooldown = fire_cooldown
+		_fire_anim_timer = 0.08
+
+	_update_visual(input_dir)
+
+
+func shoot(target: Node2D = null) -> void:
+	if not projectile_container:
+		return
+	var muzzle_pos := global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
+	var spawn_pos := muzzle_pos
+	var dir := Vector2(facing, 0.0)
+
+	if is_instance_valid(target):
+		var dist := global_position.distance_to(target.global_position)
+		# 貼臉 (< 24px) 改由機甲中心點發射，防止貼臉打空
+		if dist < CLOSE_RANGE_CENTER_DIST:
+			spawn_pos = global_position
+		var target_vel := Vector2.ZERO
+		if "velocity" in target:
+			target_vel = target.velocity
+		dir = InterceptMath.solve_direction(spawn_pos, bullet_speed, target.global_position, target_vel)
+
+	var bullet := PEA_BULLET_SCENE.instantiate() as Area2D
+	bullet.direction = dir
+	bullet.speed = bullet_speed
+	bullet.damage = bullet_damage
+	bullet.global_position = spawn_pos
+	projectile_container.add_child(bullet)
+
+
+func _update_visual(input_dir: Vector2) -> void:
+	sprite.flip_h = facing < 0
+	var anim: StringName
+	if _fire_anim_timer > 0.0 and input_dir == Vector2.ZERO:
+		anim = &"fire"
+	elif input_dir != Vector2.ZERO:
+		anim = &"dash"
+	else:
+		anim = &"idle"
+	if sprite.animation != anim:
+		sprite.play(anim)
+
+
+func _on_hurtbox_area_entered(area: Area2D) -> void:
+	_handle_hit(area)
+
+
+func _handle_hit(area: Area2D) -> void:
+	# 如果是敵方砲彈（Layer 4 = bit 8），撞上時先銷毀砲彈
+	if (area.collision_layer & 8) != 0:
+		area.queue_free()
+	if _invuln_timer > 0.0 or hp <= 0:
+		return
+	take_damage(1)
+
+
+func take_damage(amount: int) -> void:
+	if _invuln_timer > 0.0 or hp <= 0:
+		return
+	hp = maxi(hp - amount, 0)
+	_invuln_timer = invuln_duration
+	hp_changed.emit(hp, max_hp)
+	var pal := get_node_or_null("/root/Palette")
+	if pal and pal.has_method("flash_invert"):
+		pal.flash_invert(2, 0.05)
+	if hp <= 0:
+		died.emit()

@@ -1,0 +1,36 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c6n7wf4ooanbw"]
+
+[ext_resource type="Texture2D" uid="uid://d2ksjajpev663" path="res://art/placeholder/player_dash_0.png" id="1_tjpke"]
+[ext_resource type="Texture2D" uid="uid://doq3mya6t8vr" path="res://art/placeholder/player_idle_0.png" id="2_33r7a"]
+[ext_resource type="Texture2D" uid="uid://c7nhnrajabudr" path="res://art/placeholder/player_fire_0.png" id="2_i6j2c"]
+[ext_resource type="Texture2D" uid="uid://bg0sbttqxk2fy" path="res://art/placeholder/player_idle_1.png" id="3_i6j2c"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_tjpke")
+}],
+"loop": 1,
+"name": &"dash",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_i6j2c")
+}],
+"loop": 0,
+"name": &"fire",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_33r7a")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_i6j2c")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 3.0
+}]

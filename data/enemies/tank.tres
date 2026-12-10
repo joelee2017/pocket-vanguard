@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://data/enemy_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/placeholder/tank_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/placeholder/tank_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/tank_barrel.png" id="4"]
+
+[resource]
+script = ExtResource("1")
+id = &"tank"
+display_name = "Heavy Tank"
+move_speed = 25.0
+base_hp = 5
+hp_wave_step = 3
+score_value = 35
+drop_count = 3
+exp_per_drop = 2
+hurtbox_radius = 11.0
+behavior = 1
+shoot_interval = 2.4
+projectile_speed = 102.0
+tex_frame_0 = ExtResource("2")
+tex_frame_1 = ExtResource("3")
+tex_barrel = ExtResource("4")

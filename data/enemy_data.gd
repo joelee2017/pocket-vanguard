@@ -1,0 +1,27 @@
+class_name EnemyData
+extends Resource
+## 敵兵數值資料（Resource）
+
+enum Behavior { CHASE, TANK }
+
+@export var id: StringName = &"scout"
+@export var display_name: String = "Monoeye Scout"
+@export var move_speed: float = 59.0
+@export var base_hp: int = 1
+@export var hp_wave_step: int = 6  ## 每隔幾波 HP +1（0 表示不隨波次成長）
+@export var score_value: int = 10
+@export var drop_count: int = 1
+@export var exp_per_drop: int = 2
+@export var hurtbox_radius: float = 7.0
+@export var behavior: Behavior = Behavior.CHASE
+@export var shoot_interval: float = 2.4
+@export var projectile_speed: float = 102.0
+@export var tex_frame_0: Texture2D
+@export var tex_frame_1: Texture2D
+@export var tex_barrel: Texture2D
+
+
+func get_hp_for_wave(wave: int) -> int:
+	if hp_wave_step <= 0 or wave <= 1:
+		return base_hp
+	return base_hp + int((wave - 1) / hp_wave_step)

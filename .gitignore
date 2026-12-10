@@ -1,0 +1,9 @@
+# Godot 4+ specific ignores
+.godot/
+.mono/
+/android/
+
+# Local agent / MCP credentials & temp
+.gemini/
+.ai-game-dev/
+*.tmp

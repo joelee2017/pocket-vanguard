@@ -1,0 +1,59 @@
+extends Control
+## 戰術 HUD（頂部 24px）：顯示 HP 格、波次、分數與快捷鍵提示。
+
+@onready var title_label: Label = $Bar/Title
+@onready var info_label: Label = $Bar/Info
+
+var _player: Node
+var _hp: int = 5
+var _max_hp: int = 5
+
+
+func _ready() -> void:
+	var palette := get_node_or_null("/root/Palette")
+	if palette:
+		palette.palette_changed.connect(_on_any_changed)
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game:
+		game.score_changed.connect(_on_any_changed)
+		game.wave_changed.connect(_on_any_changed)
+
+	_player = get_tree().get_first_node_in_group("player")
+	if _player:
+		if _player.has_signal("mecha_changed"):
+			_player.mecha_changed.connect(_on_any_changed)
+		if _player.has_signal("hp_changed"):
+			_player.hp_changed.connect(_on_hp_changed)
+		if "hp" in _player and "max_hp" in _player:
+			_hp = _player.hp
+			_max_hp = _player.max_hp
+	_refresh()
+
+
+func _on_any_changed(_arg = null) -> void:
+	_refresh()
+
+
+func _on_hp_changed(new_hp: int, new_max: int) -> void:
+	_hp = new_hp
+	_max_hp = new_max
+	_refresh()
+
+
+func _refresh() -> void:
+	var hp_bar := ""
+	for i in _max_hp:
+		hp_bar += "#" if i < _hp else "-"
+	var game := get_tree().get_first_node_in_group("game_state")
+	var wave_num: int = game.wave if game else 1
+	var score_num: int = game.score if game else 0
+	title_label.text = "HP:%s W%d %05d" % [hp_bar, wave_num, score_num]
+
+	var pal_name := ""
+	var palette := get_node_or_null("/root/Palette")
+	if palette:
+		pal_name = palette.get_palette_name().split(" ")[0]
+	var mecha_name := "MECHA"
+	if is_instance_valid(_player) and _player.has_method("get_mecha_short_name"):
+		mecha_name = _player.get_mecha_short_name()
+	info_label.text = "F1:%s F2:%s" % [pal_name, mecha_name]

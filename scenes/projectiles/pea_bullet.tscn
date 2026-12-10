@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b706b54th7458"]
+
+[ext_resource type="Script" uid="uid://cmru5fnav3hdf" path="res://scripts/pea_bullet.gd" id="1_rl0no"]
+[ext_resource type="Texture2D" uid="uid://b5g1atthn8041" path="res://art/placeholder/pea.png" id="2_r18dl"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rsk5x"]
+radius = 3.0
+
+[node name="PeaBullet" type="Area2D" unique_id=408287200]
+collision_layer = 4
+collision_mask = 2
+script = ExtResource("1_rl0no")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1357037146]
+texture = ExtResource("2_r18dl")
+
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=2043505253]
+shape = SubResource("CircleShape2D_rsk5x")

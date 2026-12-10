@@ -1,0 +1,77 @@
+extends Node
+## 波次敵兵生成導演（WaveDirector）
+## 每波 30 秒；第 1~2 波出偵察機、第 3 波加入機兵、第 5 波加入重裝履帶戰車。
+
+const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
+const DATA_SCOUT: EnemyData = preload("res://data/enemies/scout.tres")
+const DATA_TROOPER: EnemyData = preload("res://data/enemies/trooper.tres")
+const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
+
+@export var wave_duration: float = 30.0
+@export var base_spawn_interval: float = 1.2
+@export var min_spawn_interval: float = 0.35
+@export var spawn_margin: float = 14.0
+
+var player: Node2D
+var enemies_container: Node2D
+var projectile_container: Node2D
+var battlefield: Rect2 = Rect2(0, 24, 384, 296)
+var active: bool = true
+
+var _wave: int = 1
+var _wave_timer: float = 0.0
+var _spawn_timer: float = 0.6
+
+
+func _physics_process(delta: float) -> void:
+	if not active or not is_instance_valid(player) or not enemies_container:
+		return
+
+	_wave_timer += delta
+	if _wave_timer >= wave_duration:
+		_wave_timer -= wave_duration
+		_wave += 1
+		var game := get_tree().get_first_node_in_group("game_state")
+		if game:
+			game.set_wave(_wave)
+
+	_spawn_timer -= delta
+	if _spawn_timer <= 0.0:
+		spawn_enemy(_pick_enemy_data())
+		_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.12)
+
+
+func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF) -> Node2D:
+	var e := ENEMY_SCENE.instantiate()
+	e.player = player
+	e.projectile_container = projectile_container
+	e.global_position = _random_edge_pos() if pos == Vector2.INF else pos
+	enemies_container.add_child(e)
+	e.apply_data(enemy_data, _wave)
+	return e
+
+
+func _pick_enemy_data() -> EnemyData:
+	var r := randf()
+	if _wave < 3:
+		return DATA_SCOUT
+	if _wave < 5:
+		return DATA_SCOUT if r < 0.70 else DATA_TROOPER
+	if r < 0.50:
+		return DATA_SCOUT
+	if r < 0.85:
+		return DATA_TROOPER
+	return DATA_TANK
+
+
+func _random_edge_pos() -> Vector2:
+	var side := randi() % 4
+	var x0 := battlefield.position.x
+	var x1 := battlefield.end.x
+	var y0 := battlefield.position.y
+	var y1 := battlefield.end.y
+	match side:
+		0: return Vector2(randf_range(x0, x1), y0 - spawn_margin)
+		1: return Vector2(randf_range(x0, x1), y1 + spawn_margin)
+		2: return Vector2(x0 - spawn_margin, randf_range(y0, y1))
+		_: return Vector2(x1 + spawn_margin, randf_range(y0, y1))

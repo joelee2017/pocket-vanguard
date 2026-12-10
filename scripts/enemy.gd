@@ -1,0 +1,121 @@
+extends Node2D
+## 敵兵基底腳本：透過 EnemyData 設定外觀、速度、HP、分數、掉落與坦克開火行為。
+
+signal killed(enemy: Node2D)
+
+const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_shell.tscn")
+
+@export var data: EnemyData
+
+var player: Node2D
+var projectile_container: Node2D
+var velocity: Vector2 = Vector2.ZERO
+var hp: int = 1
+var max_hp: int = 1
+
+var _alive: bool = true
+var _flash_timer: float = 0.0
+var _shoot_timer: float = 0.0
+var _anim_timer: float = 0.0
+var _anim_frame: int = 0
+
+@onready var sprite: Sprite2D = $Sprite
+@onready var barrel: Sprite2D = $Barrel
+@onready var hurtbox: Area2D = $Hurtbox
+@onready var hurt_shape: CollisionShape2D = $Hurtbox/Shape
+
+
+func _ready() -> void:
+	add_to_group("enemies")
+	if data:
+		apply_data(data, 1)
+
+
+func apply_data(enemy_data: EnemyData, wave: int) -> void:
+	data = enemy_data
+	max_hp = data.get_hp_for_wave(wave)
+	hp = max_hp
+	_shoot_timer = data.shoot_interval * 0.65
+
+	if sprite and data.tex_frame_0:
+		sprite.texture = data.tex_frame_0
+	if barrel:
+		barrel.visible = (data.behavior == EnemyData.Behavior.TANK and data.tex_barrel != null)
+		if data.tex_barrel:
+			barrel.texture = data.tex_barrel
+	if hurt_shape and hurt_shape.shape is CircleShape2D:
+		var circle := hurt_shape.shape.duplicate() as CircleShape2D
+		circle.radius = data.hurtbox_radius
+		hurt_shape.shape = circle
+
+
+func _physics_process(delta: float) -> void:
+	if not _alive or not data:
+		return
+
+	if is_instance_valid(player):
+		var to_player := player.global_position - global_position
+		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
+		velocity = dir * data.move_speed
+		global_position += velocity * delta
+		if absf(velocity.x) > 1.0:
+			sprite.flip_h = velocity.x < 0.0
+
+		if data.behavior == EnemyData.Behavior.TANK:
+			if barrel.visible:
+				barrel.rotation = to_player.angle()
+			_shoot_timer -= delta
+			if _shoot_timer <= 0.0:
+				_fire_shell(dir)
+				_shoot_timer = data.shoot_interval
+	else:
+		velocity = Vector2.ZERO
+
+	# 雙幀動畫切換（4 FPS）
+	_anim_timer += delta
+	if _anim_timer >= 0.25:
+		_anim_timer = 0.0
+		_anim_frame = 1 - _anim_frame
+		if _anim_frame == 1 and data.tex_frame_1:
+			sprite.texture = data.tex_frame_1
+		elif data.tex_frame_0:
+			sprite.texture = data.tex_frame_0
+
+	# 受擊閃白
+	if _flash_timer > 0.0:
+		_flash_timer -= delta
+		sprite.modulate = Color(2.5, 2.5, 2.5) if _flash_timer > 0.0 else Color.WHITE
+
+
+func _fire_shell(dir: Vector2) -> void:
+	if not projectile_container or dir == Vector2.ZERO:
+		return
+	var shell := ENEMY_SHELL_SCENE.instantiate() as Area2D
+	shell.direction = dir
+	shell.speed = data.projectile_speed
+	shell.global_position = global_position + dir * 10.0
+	projectile_container.add_child(shell)
+
+
+func take_damage(amount: int) -> void:
+	if not _alive:
+		return
+	hp -= amount
+	_flash_timer = 0.07
+	if hp <= 0:
+		_die()
+
+
+func _die() -> void:
+	_alive = false
+	remove_from_group("enemies")
+	if data:
+		var game := get_tree().get_first_node_in_group("game_state")
+		if game:
+			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop)
+	killed.emit(self)
+	queue_free()
+
+
+func is_alive() -> bool:
+	return _alive

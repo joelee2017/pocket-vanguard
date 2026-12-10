@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://c32k8hbjifspc"]
+
+[ext_resource type="Script" uid="uid://4ipvdchprot1" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="SpriteFrames" uid="uid://c6n7wf4ooanbw" path="res://art/player_frames.tres" id="2_g2els"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qhqgy"]
+size = Vector2(10, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dqkch"]
+size = Vector2(10, 10)
+
+[node name="PlayerMecha" type="CharacterBody2D" unique_id=1024056639]
+collision_layer = 0
+collision_mask = 0
+motion_mode = 1
+script = ExtResource("1_3vyb7")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=561063738]
+sprite_frames = ExtResource("2_g2els")
+animation = &"idle"
+offset = Vector2(0, -3)
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=735008072]
+shape = SubResource("RectangleShape2D_qhqgy")
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1933570585]
+collision_mask = 10
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox" unique_id=587554271]
+shape = SubResource("RectangleShape2D_dqkch")
