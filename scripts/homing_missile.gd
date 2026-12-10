@@ -62,7 +62,10 @@ func _steer_toward_target() -> void:
 	if not is_instance_valid(target):
 		return
 
-	var desired := (target.global_position - global_position).angle()
+	var target_node := target as Node2D
+	if not target_node:
+		return
+	var desired: float = (target_node.global_position - global_position).angle()
 	var current := _direction.angle()
 	var diff := wrapf(desired - current, -PI, PI)
 	var step := clampf(diff, -turn_rate_per_frame, turn_rate_per_frame)
