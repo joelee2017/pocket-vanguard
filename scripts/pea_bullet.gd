@@ -19,6 +19,7 @@ var _trail: Array[Vector2] = []
 
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
+	body_entered.connect(_on_body_entered)
 
 
 func _physics_process(delta: float) -> void:
@@ -42,10 +43,18 @@ func _draw() -> void:
 		draw_rect(Rect2(local_p - Vector2(size * 0.5, size * 0.5), Vector2(size, size)), col)
 
 
+func _on_body_entered(_body: Node2D) -> void:
+	_spawn_spark_and_free()
+
+
 func _on_area_entered(area: Area2D) -> void:
 	var owner_node := area.get_parent()
 	if owner_node and owner_node.has_method("take_damage"):
 		owner_node.take_damage(damage)
+	_spawn_spark_and_free()
+
+
+func _spawn_spark_and_free() -> void:
 	if vfx_container:
 		var spark := Node2D.new()
 		spark.set_script(HIT_SPARK_SCRIPT)

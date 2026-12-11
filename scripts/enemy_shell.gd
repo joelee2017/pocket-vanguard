@@ -9,6 +9,10 @@ var speed: float = 102.0
 var bounds: Rect2 = Rect2(-48, -48, 1248, 992)
 
 
+func _ready() -> void:
+	body_entered.connect(func(_b: Node2D) -> void: queue_free())
+
+
 func _physics_process(delta: float) -> void:
 	global_position += direction * speed * delta
 	if not bounds.has_point(global_position):

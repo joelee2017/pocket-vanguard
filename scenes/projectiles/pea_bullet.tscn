@@ -8,7 +8,7 @@ radius = 3.0
 
 [node name="PeaBullet" type="Area2D" unique_id=408287200]
 collision_layer = 4
-collision_mask = 2
+collision_mask = 34
 script = ExtResource("1_rl0no")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1357037146]

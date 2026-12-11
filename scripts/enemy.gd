@@ -10,6 +10,7 @@ const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_s
 
 var player: Node2D
 var projectile_container: Node2D
+var obstacle_rects: Array[Rect2] = []
 var velocity: Vector2 = Vector2.ZERO
 var hp: int = 1
 var max_hp: int = 1
@@ -59,6 +60,7 @@ func _physics_process(delta: float) -> void:
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
 		velocity = dir * data.move_speed
 		global_position += velocity * delta
+		_resolve_obstacles()
 		if data.behavior == EnemyData.Behavior.TANK:
 			if velocity.length_squared() > 1.0:
 				sprite.rotation = velocity.angle()
@@ -98,6 +100,25 @@ func _physics_process(delta: float) -> void:
 		sprite.modulate = tint
 		if barrel.visible:
 			barrel.modulate = tint
+
+
+func _resolve_obstacles() -> void:
+	if obstacle_rects.is_empty() or not data:
+		return
+	var r := data.hurtbox_radius
+	for rect in obstacle_rects:
+		var closest := Vector2(
+			clampf(global_position.x, rect.position.x, rect.end.x),
+			clampf(global_position.y, rect.position.y, rect.end.y)
+		)
+		var diff := global_position - closest
+		var dist_sq := diff.length_squared()
+		if dist_sq < r * r:
+			var dist := sqrt(dist_sq)
+			if dist > 0.001:
+				global_position += (diff / dist) * (r - dist)
+			else:
+				global_position.y = rect.position.y - r
 
 
 func _fire_shell(dir: Vector2) -> void:

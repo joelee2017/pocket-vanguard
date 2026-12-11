@@ -7,6 +7,7 @@ const WORLD_RECT := Rect2(0, 0, 1152, 896)
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_crate.tscn")
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
+const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 
 @onready var camera: Camera2D = $Camera2D
 @onready var entities: Node2D = $EntityContainer
@@ -24,6 +25,9 @@ const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 @onready var game_over_overlay: Control = $UILayer/GameOverOverlay
 @onready var touch_controls: Control = $UILayer/TouchControls
 @onready var boss_bar: Control = $UILayer/BossBar
+@onready var minimap: Control = $UILayer/Minimap
+
+var _obstacle_rects: Array[Rect2] = []
 
 
 func _enter_tree() -> void:
@@ -61,12 +65,23 @@ func _ready() -> void:
 	lock_on.battlefield = vis
 	reticle.lock_on = lock_on
 
+	_spawn_covers()
+
 	wave_director.player = player
 	wave_director.enemies_container = enemies
 	wave_director.projectile_container = projectiles
 	wave_director.battlefield = WORLD_RECT
 	wave_director.view_rect = vis
+	wave_director.obstacle_rects = _obstacle_rects
 	wave_director.boss_spawned.connect(boss_bar.bind_boss)
+
+	minimap.player = player
+	minimap.enemies_container = enemies
+	minimap.drops_container = drops
+	minimap.obstacle_rects = _obstacle_rects
+	minimap.view_rect = vis
+	minimap.block_display = func() -> bool:
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible
 
 	level_up_overlay.player = player
 	title_overlay.player = player
@@ -91,8 +106,29 @@ func _process(_delta: float) -> void:
 	var vis := get_visible_battlefield()
 	lock_on.battlefield = vis
 	wave_director.view_rect = vis
+	minimap.view_rect = vis
 	if is_instance_valid(player) and player.missile_pod:
 		player.missile_pod.battlefield = vis
+
+
+func _spawn_covers() -> void:
+	_obstacle_rects.clear()
+	var layouts := [
+		{"pos": Vector2(280, 224), "size": Vector2(48, 32)},
+		{"pos": Vector2(872, 224), "size": Vector2(48, 32)},
+		{"pos": Vector2(280, 672), "size": Vector2(48, 32)},
+		{"pos": Vector2(872, 672), "size": Vector2(48, 32)},
+		{"pos": Vector2(440, 340), "size": Vector2(32, 32)},
+		{"pos": Vector2(712, 340), "size": Vector2(32, 32)},
+		{"pos": Vector2(440, 556), "size": Vector2(32, 32)},
+		{"pos": Vector2(712, 556), "size": Vector2(32, 32)},
+	]
+	for cfg in layouts:
+		var cover := StaticBody2D.new()
+		cover.set_script(COVER_SCRIPT)
+		entities.add_child(cover)
+		cover.setup(cfg["pos"], cfg["size"])
+		_obstacle_rects.append(cover.world_rect)
 
 
 func get_visible_battlefield() -> Rect2:

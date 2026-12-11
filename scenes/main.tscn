@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="12_touch"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="13_bossbar"]
 [ext_resource type="Script" path="res://scripts/battlefield.gd" id="14_bf"]
+[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="15_map"]
 
 [node name="Main" type="Node2D" unique_id=1694666308]
 script = ExtResource("1_sugp2")
@@ -36,7 +37,7 @@ y_sort_enabled = true
 
 [node name="PlayerMecha" type="CharacterBody2D" parent="EntityContainer" unique_id=1024056639 instance=ExtResource("2_jyhfs")]
 collision_layer = 0
-collision_mask = 0
+collision_mask = 32
 motion_mode = 1
 script = ExtResource("4_o6xl0")
 
@@ -135,6 +136,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_bossbar")
+
+[node name="Minimap" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("15_map")
 
 [node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
 visible = false

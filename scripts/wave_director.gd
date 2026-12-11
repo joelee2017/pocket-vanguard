@@ -20,6 +20,7 @@ var enemies_container: Node2D
 var projectile_container: Node2D
 var battlefield: Rect2 = Rect2(0, 0, 1152, 896)
 var view_rect: Rect2 = Rect2(0, 0, 384, 296)
+var obstacle_rects: Array[Rect2] = []
 var active: bool = true
 
 var _wave: int = 1
@@ -55,6 +56,7 @@ func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF) -> Node2D:
 	var e := ENEMY_SCENE.instantiate()
 	e.player = player
 	e.projectile_container = projectile_container
+	e.obstacle_rects = obstacle_rects
 	e.global_position = _random_edge_pos() if pos == Vector2.INF else pos
 	enemies_container.add_child(e)
 	e.apply_data(enemy_data, _wave)
