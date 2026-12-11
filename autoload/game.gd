@@ -6,6 +6,7 @@ signal wave_changed(new_wave: int)
 signal exp_changed(exp: int, exp_to_next: int, level: int)
 signal level_up_requested(new_level: int)
 signal enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int)
+signal boss_killed(pos: Vector2)
 
 const SAVE_PATH := "user://save.cfg"
 
@@ -73,6 +74,8 @@ func set_wave(new_wave: int) -> void:
 		wave_changed.emit(wave)
 
 
-func notify_enemy_killed(pos: Vector2, score_value: int, drop_count: int, exp_per_drop: int) -> void:
+func notify_enemy_killed(pos: Vector2, score_value: int, drop_count: int, exp_per_drop: int, is_boss: bool = false) -> void:
 	add_score(score_value)
 	enemy_killed.emit(pos, drop_count, exp_per_drop)
+	if is_boss:
+		boss_killed.emit(pos)

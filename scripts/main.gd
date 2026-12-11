@@ -5,6 +5,7 @@ const SCREEN_SIZE := Vector2(384, 320)
 const HUD_HEIGHT := 24
 const BATTLEFIELD := Rect2(0, HUD_HEIGHT, 384, 320 - HUD_HEIGHT)
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
+const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_crate.tscn")
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 
 @onready var entities: Node2D = $EntityContainer
@@ -21,6 +22,7 @@ const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 @onready var pause_overlay: Control = $UILayer/PauseOverlay
 @onready var game_over_overlay: Control = $UILayer/GameOverOverlay
 @onready var touch_controls: Control = $UILayer/TouchControls
+@onready var boss_bar: Control = $UILayer/BossBar
 
 
 func _enter_tree() -> void:
@@ -42,6 +44,8 @@ func _ready() -> void:
 			game.enemy_killed.connect(_on_enemy_killed)
 		if not game.level_up_requested.is_connected(_on_level_up_requested):
 			game.level_up_requested.connect(_on_level_up_requested)
+		if not game.boss_killed.is_connected(_on_boss_killed):
+			game.boss_killed.connect(_on_boss_killed)
 
 	player.global_position = BATTLEFIELD.get_center()
 	player.setup_combat(lock_on, projectiles, vfx, BATTLEFIELD)
@@ -56,6 +60,7 @@ func _ready() -> void:
 	wave_director.enemies_container = enemies
 	wave_director.projectile_container = projectiles
 	wave_director.battlefield = BATTLEFIELD
+	wave_director.boss_spawned.connect(boss_bar.bind_boss)
 
 	level_up_overlay.player = player
 	title_overlay.player = player
@@ -90,6 +95,23 @@ func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
 
 func _on_level_up_requested(new_level: int) -> void:
 	level_up_overlay.queue_level_up(new_level)
+
+
+func _on_boss_killed(pos: Vector2) -> void:
+	var boom := Node2D.new()
+	boom.set_script(EXPLOSION_SCRIPT)
+	boom.scale_factor = 2.0
+	boom.duration = 0.72
+	boom.global_position = pos
+	vfx.add_child(boom)
+
+	var crate := SPECIAL_CRATE_SCENE.instantiate()
+	crate.global_position = pos.clamp(BATTLEFIELD.position + Vector2(16, 16), BATTLEFIELD.end - Vector2(16, 16))
+	crate.player = player
+	crate.collected.connect(func() -> void:
+		level_up_overlay.queue_boss_reward()
+	)
+	drops.add_child(crate)
 
 
 func _on_player_died() -> void:

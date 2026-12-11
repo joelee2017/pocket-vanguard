@@ -2,6 +2,7 @@ extends Node2D
 ## 敵兵基底腳本：透過 EnemyData 設定外觀、速度、HP、分數、掉落與坦克開火行為。
 
 signal killed(enemy: Node2D)
+signal hp_changed(hp: int, max_hp: int)
 
 const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_shell.tscn")
 
@@ -68,6 +69,11 @@ func _physics_process(delta: float) -> void:
 			if _shoot_timer <= 0.0:
 				_fire_shell(dir)
 				_shoot_timer = data.shoot_interval
+		elif data.behavior == EnemyData.Behavior.BOSS:
+			_shoot_timer -= delta
+			if _shoot_timer <= 0.0:
+				_fire_boss_spread(dir)
+				_shoot_timer = data.shoot_interval
 	else:
 		velocity = Vector2.ZERO
 
@@ -97,11 +103,19 @@ func _fire_shell(dir: Vector2) -> void:
 	projectile_container.add_child(shell)
 
 
+func _fire_boss_spread(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	for offset_deg in [-18.0, 0.0, 18.0]:
+		_fire_shell(dir.rotated(deg_to_rad(offset_deg)))
+
+
 func take_damage(amount: int) -> void:
 	if not _alive:
 		return
 	hp -= amount
 	_flash_timer = 0.07
+	hp_changed.emit(maxi(0, hp), max_hp)
 	if hp <= 0:
 		_die()
 
@@ -112,7 +126,7 @@ func _die() -> void:
 	if data:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
-			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop)
+			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop, data.is_boss)
 	killed.emit(self)
 	queue_free()
 

@@ -2,10 +2,13 @@ extends Node
 ## 波次敵兵生成導演（WaveDirector）
 ## 每波 30 秒；第 1~2 波出偵察機、第 3 波加入機兵、第 5 波加入重裝履帶戰車。
 
+signal boss_spawned(boss: Node2D)
+
 const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const DATA_SCOUT: EnemyData = preload("res://data/enemies/scout.tres")
 const DATA_TROOPER: EnemyData = preload("res://data/enemies/trooper.tres")
 const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
+const DATA_BOSS: EnemyData = preload("res://data/enemies/boss_crimson.tres")
 
 @export var wave_duration: float = 30.0
 @export var base_spawn_interval: float = 0.95
@@ -21,6 +24,7 @@ var active: bool = true
 var _wave: int = 1
 var _wave_timer: float = 0.0
 var _spawn_timer: float = 0.6
+var _current_boss: Node2D = null
 
 
 func _physics_process(delta: float) -> void:
@@ -34,6 +38,11 @@ func _physics_process(delta: float) -> void:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.set_wave(_wave)
+		# 每 2 波（第 2、4、6... 波）登場一次 Boss 機甲
+		if _wave % 2 == 0 and not is_instance_valid(_current_boss):
+			var boss := spawn_enemy(DATA_BOSS)
+			_current_boss = boss
+			boss_spawned.emit(boss)
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -53,13 +62,13 @@ func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF) -> Node2D:
 
 func _pick_enemy_data() -> EnemyData:
 	var r := randf()
-	if _wave < 3:
+	if _wave < 2:
 		return DATA_SCOUT
-	if _wave < 5:
-		return DATA_SCOUT if r < 0.70 else DATA_TROOPER
+	if _wave < 3:
+		return DATA_SCOUT if r < 0.72 else DATA_TROOPER
 	if r < 0.50:
 		return DATA_SCOUT
-	if r < 0.85:
+	if r < 0.82:
 		return DATA_TROOPER
 	return DATA_TANK
 

@@ -7,6 +7,8 @@ signal hp_changed(hp: int, max_hp: int)
 signal died
 
 const PEA_BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/pea_bullet.tscn")
+const FUNNEL_BIT_SCRIPT := preload("res://scripts/funnel_bit.gd")
+const EMP_EMITTER_SCRIPT := preload("res://scripts/emp_emitter.gd")
 const MUZZLE_FLASH_SCRIPT := preload("res://scripts/vfx/muzzle_flash.gd")
 const SMOKE_PUFF_SCRIPT := preload("res://scripts/vfx/smoke_puff.gd")
 const CLOSE_RANGE_CENTER_DIST: float = 24.0
@@ -45,12 +47,15 @@ var vfx_container: Node2D
 var touch_controls: Control
 var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
 var hp: int = 5
+var multi_shot: int = 1
 
 var _cooldown: float = 0.0
 var _fire_anim_timer: float = 0.0
 var _invuln_timer: float = 0.0
 var _thruster_tick: int = 0
 var _mecha_frames: Array[SpriteFrames] = []
+var _funnel_bit: Node2D
+var _emp_emitter: Node2D
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hurtbox: Area2D = $Hurtbox
@@ -82,6 +87,32 @@ func setup_combat(p_lock_on: Node, p_projectiles: Node2D, p_vfx: Node2D, p_battl
 		missile_pod.projectile_container = p_projectiles
 		missile_pod.vfx_container = p_vfx
 		missile_pod.battlefield = p_battlefield
+	if not _funnel_bit:
+		_funnel_bit = Node2D.new()
+		_funnel_bit.set_script(FUNNEL_BIT_SCRIPT)
+		_funnel_bit.top_level = true
+		add_child(_funnel_bit)
+	_funnel_bit.player = self
+	_funnel_bit.projectile_container = p_projectiles
+	_funnel_bit.vfx_container = p_vfx
+	if not _emp_emitter:
+		_emp_emitter = Node2D.new()
+		_emp_emitter.set_script(EMP_EMITTER_SCRIPT)
+		_emp_emitter.top_level = true
+		add_child(_emp_emitter)
+	_emp_emitter.player = self
+
+
+func grant_special(special_id: StringName) -> void:
+	match special_id:
+		&"twin_pea":
+			multi_shot = mini(4, multi_shot + 1)
+		&"funnel_bit":
+			if _funnel_bit:
+				_funnel_bit.bit_count += 1
+		&"emp_pulse":
+			if _emp_emitter:
+				_emp_emitter.activate_or_upgrade()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -187,13 +218,17 @@ func shoot(target = null) -> void:
 			target_vel = target.velocity
 		dir = InterceptMath.solve_direction(spawn_pos, bullet_speed, target.global_position, target_vel)
 
-	var bullet := PEA_BULLET_SCENE.instantiate() as Area2D
-	bullet.direction = dir
-	bullet.speed = bullet_speed
-	bullet.damage = bullet_damage
-	bullet.vfx_container = vfx_container
-	bullet.global_position = spawn_pos
-	projectile_container.add_child(bullet)
+	for i in multi_shot:
+		var spread := 0.0
+		if multi_shot > 1:
+			spread = deg_to_rad((float(i) - float(multi_shot - 1) * 0.5) * 6.0)
+		var bullet := PEA_BULLET_SCENE.instantiate() as Area2D
+		bullet.direction = dir.rotated(spread)
+		bullet.speed = bullet_speed
+		bullet.damage = bullet_damage
+		bullet.vfx_container = vfx_container
+		bullet.global_position = spawn_pos
+		projectile_container.add_child(bullet)
 
 	if vfx_container:
 		var flash := Node2D.new()

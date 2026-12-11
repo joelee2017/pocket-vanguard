@@ -11,6 +11,12 @@ const POOL: Array[UpgradeData] = [
 	preload("res://data/upgrades/armor_repair.tres"),
 ]
 
+const SPECIAL_POOL: Array[Dictionary] = [
+	{"id": &"twin_pea", "tag": "特殊", "title": "雙聯豆豆機槍", "desc": "主武器每次齊射子彈數 +1（平行散射）"},
+	{"id": &"funnel_bit", "tag": "特殊", "title": "浮遊光束子機", "desc": "部署自動浮遊砲 +1 台，繞行自動鎖敵射擊"},
+	{"id": &"emp_pulse", "tag": "特殊", "title": "電磁脈衝護盾", "desc": "週期釋放脈衝環，清除周圍敵彈並震傷敵兵"},
+]
+
 const S0 := Color(1.0, 1.0, 1.0)
 const S1 := Color(0.66, 0.66, 0.66)
 const S2 := Color(0.33, 0.33, 0.33)
@@ -18,8 +24,11 @@ const S3 := Color(0.0, 0.0, 0.0)
 
 var player: Node
 var _choices: Array[UpgradeData] = []
+var _special_choices: Array[Dictionary] = []
+var _is_boss_mode: bool = false
 var _selected: int = -1
 var _pending: int = 0
+var _pending_boss: int = 0
 var _input_lock_timer: float = 0.0
 
 @onready var header_label: Label = $Panel/Header
@@ -59,11 +68,29 @@ func queue_level_up(new_level: int) -> void:
 		_open_next(new_level)
 
 
+func queue_boss_reward() -> void:
+	_pending_boss += 1
+	if not visible:
+		_open_boss_reward()
+
+
 func _open_next(display_level: int) -> void:
+	_is_boss_mode = false
 	_choices = _roll_choices(3)
 	_selected = -1
 	_input_lock_timer = 0.15
 	header_label.text = "機體升級！ LV.%d  [滑鼠點擊 / 按 1-3]" % display_level
+	_refresh_cards()
+	visible = true
+	get_tree().paused = true
+
+
+func _open_boss_reward() -> void:
+	_is_boss_mode = true
+	_special_choices = SPECIAL_POOL.duplicate()
+	_selected = -1
+	_input_lock_timer = 0.15
+	header_label.text = "★ BOSS 擊破！選擇特殊武裝 ★"
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
@@ -86,17 +113,26 @@ func _unhandled_input(event: InputEvent) -> void:
 				pick = 1
 			KEY_3, KEY_KP_3:
 				pick = 2
-		if pick >= 0 and pick < _choices.size():
+		var count := _special_choices.size() if _is_boss_mode else _choices.size()
+		if pick >= 0 and pick < count:
 			_selected = pick
 			_confirm_selection()
 			get_viewport().set_input_as_handled()
 
 
 func _confirm_selection() -> void:
-	if _selected >= 0 and _selected < _choices.size():
-		_choices[_selected].apply(player)
-	_pending = maxi(0, _pending - 1)
-	if _pending > 0:
+	if _is_boss_mode:
+		if _selected >= 0 and _selected < _special_choices.size() and is_instance_valid(player) and player.has_method("grant_special"):
+			player.grant_special(_special_choices[_selected]["id"])
+		_pending_boss = maxi(0, _pending_boss - 1)
+	else:
+		if _selected >= 0 and _selected < _choices.size():
+			_choices[_selected].apply(player)
+		_pending = maxi(0, _pending - 1)
+
+	if _pending_boss > 0:
+		_open_boss_reward()
+	elif _pending > 0:
 		var game := get_tree().get_first_node_in_group("game_state")
 		var lv: int = game.level if game else 2
 		_open_next(lv)
@@ -126,26 +162,37 @@ func _roll_choices(count: int) -> Array[UpgradeData]:
 
 
 func _refresh_cards() -> void:
+	var count := _special_choices.size() if _is_boss_mode else _choices.size()
 	for i in cards.size():
 		var card := cards[i]
 		var title_lbl: Label = card.get_node("Title")
 		var desc_lbl: Label = card.get_node("Desc")
 		var border: ColorRect = card.get_node("Border")
-		if i >= _choices.size():
+		if i >= count:
 			card.visible = false
 			continue
 		card.visible = true
-		var item := _choices[i]
 		var is_sel := (i == _selected)
 		border.color = S0 if is_sel else S2
 		card.color = S2 if is_sel else S3
-		var pod := player.get_node_or_null("MissilePod") if is_instance_valid(player) else null
-		var title_str := item.title
-		var desc_str := item.description
-		if item.upgrade_id == UpgradeData.UpgradeId.POD_SALVO and pod and not pod.unlocked:
-			title_str = "裝備肩部追蹤飛彈"
-			desc_str = "解鎖自動追蹤飛彈（每次齊射 1 枚）"
-		title_lbl.text = "[%d] [%s] %s" % [i + 1, item.tag, title_str]
+		var tag_str := ""
+		var title_str := ""
+		var desc_str := ""
+		if _is_boss_mode:
+			var sp := _special_choices[i]
+			tag_str = sp["tag"]
+			title_str = sp["title"]
+			desc_str = sp["desc"]
+		else:
+			var item := _choices[i]
+			var pod := player.get_node_or_null("MissilePod") if is_instance_valid(player) else null
+			tag_str = item.tag
+			title_str = item.title
+			desc_str = item.description
+			if item.upgrade_id == UpgradeData.UpgradeId.POD_SALVO and pod and not pod.unlocked:
+				title_str = "裝備肩部追蹤飛彈"
+				desc_str = "解鎖自動追蹤飛彈（每次齊射 1 枚）"
+		title_lbl.text = "[%d] [%s] %s" % [i + 1, tag_str, title_str]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
 		desc_lbl.text = desc_str
 		desc_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
