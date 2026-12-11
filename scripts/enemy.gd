@@ -59,21 +59,25 @@ func _physics_process(delta: float) -> void:
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
 		velocity = dir * data.move_speed
 		global_position += velocity * delta
-		if absf(velocity.x) > 1.0:
-			sprite.flip_h = velocity.x < 0.0
-
 		if data.behavior == EnemyData.Behavior.TANK:
+			if velocity.length_squared() > 1.0:
+				sprite.rotation = velocity.angle()
+			sprite.flip_h = false
 			if barrel.visible:
 				barrel.rotation = to_player.angle()
 			_shoot_timer -= delta
 			if _shoot_timer <= 0.0:
 				_fire_shell(dir)
 				_shoot_timer = data.shoot_interval
-		elif data.behavior == EnemyData.Behavior.BOSS:
-			_shoot_timer -= delta
-			if _shoot_timer <= 0.0:
-				_fire_boss_spread(dir)
-				_shoot_timer = data.shoot_interval
+		else:
+			sprite.rotation = 0.0
+			if absf(velocity.x) > 1.0:
+				sprite.flip_h = velocity.x < 0.0
+			if data.behavior == EnemyData.Behavior.BOSS:
+				_shoot_timer -= delta
+				if _shoot_timer <= 0.0:
+					_fire_boss_spread(dir)
+					_shoot_timer = data.shoot_interval
 	else:
 		velocity = Vector2.ZERO
 
@@ -90,7 +94,10 @@ func _physics_process(delta: float) -> void:
 	# 受擊閃白
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
-		sprite.modulate = Color(2.5, 2.5, 2.5) if _flash_timer > 0.0 else Color.WHITE
+		var tint := Color(2.5, 2.5, 2.5) if _flash_timer > 0.0 else Color.WHITE
+		sprite.modulate = tint
+		if barrel.visible:
+			barrel.modulate = tint
 
 
 func _fire_shell(dir: Vector2) -> void:
@@ -99,7 +106,8 @@ func _fire_shell(dir: Vector2) -> void:
 	var shell := ENEMY_SHELL_SCENE.instantiate() as Area2D
 	shell.direction = dir
 	shell.speed = data.projectile_speed
-	shell.global_position = global_position + dir * 10.0
+	var muzzle_dist := 16.0 if (data and data.behavior == EnemyData.Behavior.TANK) else 12.0
+	shell.global_position = global_position + dir * muzzle_dist
 	projectile_container.add_child(shell)
 
 
