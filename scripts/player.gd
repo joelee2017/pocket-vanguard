@@ -42,6 +42,7 @@ var facing: int = 1  ## 1 = 向右、-1 = 向左
 var lock_on: Node
 var projectile_container: Node2D
 var vfx_container: Node2D
+var touch_controls: Control
 var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
 var hp: int = 5
 
@@ -120,6 +121,8 @@ func get_mecha_short_name() -> String:
 
 func _physics_process(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input_dir == Vector2.ZERO and is_instance_valid(touch_controls) and "move_vector" in touch_controls:
+		input_dir = touch_controls.move_vector
 	velocity = input_dir * move_speed
 	move_and_slide()
 	global_position = global_position.clamp(

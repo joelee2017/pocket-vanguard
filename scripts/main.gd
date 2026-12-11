@@ -20,6 +20,7 @@ const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 @onready var title_overlay: Control = $UILayer/TitleOverlay
 @onready var pause_overlay: Control = $UILayer/PauseOverlay
 @onready var game_over_overlay: Control = $UILayer/GameOverOverlay
+@onready var touch_controls: Control = $UILayer/TouchControls
 
 
 func _enter_tree() -> void:
@@ -44,6 +45,7 @@ func _ready() -> void:
 
 	player.global_position = BATTLEFIELD.get_center()
 	player.setup_combat(lock_on, projectiles, vfx, BATTLEFIELD)
+	player.touch_controls = touch_controls
 	player.died.connect(_on_player_died)
 
 	lock_on.player = player
@@ -59,6 +61,8 @@ func _ready() -> void:
 	title_overlay.player = player
 	pause_overlay.block_toggle = func() -> bool:
 		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible
+	touch_controls.block_controls = func() -> bool:
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible
 	pause_overlay.return_to_title_requested.connect(_return_to_title)
 	game_over_overlay.retry_requested.connect(_retry_game)
 	game_over_overlay.return_to_title_requested.connect(_return_to_title)

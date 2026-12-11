@@ -31,5 +31,6 @@
 ---
 
 ## 網頁版注意事項
+- **手機瀏覽器觸控模式**：遊戲內建多點觸控虛擬按鍵（[touch_controls.gd](scripts/ui/touch_controls.gd)），在手機／平板上偵測到觸控會自動顯示：**左半邊滑動虛擬搖桿**、**右下角按住射擊**、**右上角 `[II]` 暫停鈕**（PC 上預設隱藏，按 `F3` 可預覽介面）。
 - **最高分存檔**：使用 `user://save.cfg`，在瀏覽器中會自動寫入 IndexedDB 持久化保存。
 - **字體顯示**：本專案使用 `SystemFont`（`Microsoft JhengHei` / `sans-serif` fallback）與關閉抗鋸齒設定；在非 Windows 瀏覽器上若希望字型風格完全一致，未來可將一份輕量繁中點陣 `.ttf/.woff2` 放進專案並於 `PixelFontHelper` 改用 `ResourceLoader` 載入。

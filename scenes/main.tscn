@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/title_overlay.tscn" id="9_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_overlay.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over_overlay.tscn" id="11_over"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="12_touch"]
 
 [node name="Main" type="Node2D" unique_id=1694666308]
 script = ExtResource("1_sugp2")
@@ -105,6 +106,16 @@ offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
 color = Color(1, 1, 1, 1)
+
+[node name="TouchControls" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_touch")
 
 [node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
 visible = false
