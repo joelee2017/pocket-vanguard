@@ -13,6 +13,9 @@ const SAVE_PATH := "user://save.cfg"
 var score: int = 0
 var high_score: int = 0
 var is_new_record: bool = false
+var elapsed_time: float = 0.0
+var best_time: float = 0.0
+var is_new_best_time: bool = false
 var wave: int = 1
 var level: int = 1
 var exp: int = 0
@@ -29,6 +32,8 @@ func _enter_tree() -> void:
 func reset() -> void:
 	score = 0
 	is_new_record = false
+	elapsed_time = 0.0
+	is_new_best_time = false
 	wave = 1
 	level = 1
 	exp = 0
@@ -42,15 +47,29 @@ func load_high_score() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
 		high_score = int(cfg.get_value("records", "high_score", 0))
+		best_time = float(cfg.get_value("records", "best_time", 0.0))
 
 
 func commit_high_score() -> void:
+	var changed := false
 	if score > high_score:
 		high_score = score
 		is_new_record = true
+		changed = true
+	if elapsed_time > best_time:
+		best_time = elapsed_time
+		is_new_best_time = true
+		changed = true
+	if changed:
 		var cfg := ConfigFile.new()
 		cfg.set_value("records", "high_score", high_score)
+		cfg.set_value("records", "best_time", best_time)
 		cfg.save(SAVE_PATH)
+
+
+static func format_time(sec: float) -> String:
+	var total := maxi(0, int(sec))
+	return "%02d:%02d" % [int(total / 60), total % 60]
 
 
 func add_exp(amount: int) -> void:

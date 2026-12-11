@@ -15,6 +15,8 @@ var obstacle_rects: Array[Rect2] = []
 var velocity: Vector2 = Vector2.ZERO
 var hp: int = 1
 var max_hp: int = 1
+var loop_level: int = 0
+var is_enraged: bool = false
 
 var _alive: bool = true
 var _flash_timer: float = 0.0
@@ -37,9 +39,13 @@ func _ready() -> void:
 		apply_data(data, 1)
 
 
-func apply_data(enemy_data: EnemyData, wave: int) -> void:
+func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void:
 	data = enemy_data
+	loop_level = p_loop_level
+	is_enraged = false
 	max_hp = data.get_hp_for_wave(wave)
+	if data.is_boss and loop_level > 0:
+		max_hp = roundi(float(max_hp) * (1.0 + float(loop_level) * 2.2))
 	hp = max_hp
 	_shoot_timer = data.shoot_interval * 0.65
 
@@ -62,15 +68,15 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player):
 		var to_player := player.global_position - global_position
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
-		var speed_mult := 1.0
+		var speed_mult := 1.25 if is_enraged else 1.0
 		if data.behavior == EnemyData.Behavior.BOSS and data.boss_tier == EnemyData.BossTier.CRIMSON:
 			_dash_cooldown -= delta
 			if _dash_cooldown <= 0.0:
 				_dash_timer = 0.55
-				_dash_cooldown = 5.0
+				_dash_cooldown = 3.8 if not is_enraged else 2.8
 			if _dash_timer > 0.0:
 				_dash_timer -= delta
-				speed_mult = 2.1
+				speed_mult *= 2.1
 
 		velocity = dir * (data.move_speed * speed_mult)
 		global_position += velocity * delta
@@ -93,7 +99,8 @@ func _physics_process(delta: float) -> void:
 				_shoot_timer -= delta
 				if _shoot_timer <= 0.0:
 					_fire_boss_tier(dir)
-					_shoot_timer = data.shoot_interval
+					var cd := data.shoot_interval * (0.7 if is_enraged else 1.0)
+					_shoot_timer = maxf(0.85, cd * pow(0.88, float(loop_level)))
 	else:
 		velocity = Vector2.ZERO
 
@@ -151,24 +158,31 @@ func _fire_boss_tier(dir: Vector2) -> void:
 		return
 	match data.boss_tier:
 		EnemyData.BossTier.VANGUARD:
-			# 先鋒型：2 發平行重砲彈
-			var perp := Vector2(-dir.y, dir.x) * 6.0
-			_fire_shell(dir, perp)
-			_fire_shell(dir, -perp)
+			# 先鋒型：基礎 2 發平行重砲彈（Loop 強化加至 3~4 發）
+			var count := mini(4, 2 + loop_level)
+			var perp := Vector2(-dir.y, dir.x)
+			for i in count:
+				var off := (float(i) - float(count - 1) * 0.5) * 9.0
+				_fire_shell(dir, perp * off)
 		EnemyData.BossTier.FORTRESS:
-			# 終極型：交替 5 發大扇形 與 8 方向環狀彈幕＋召喚護衛
+			# 終極型：交替 5~7 發大扇形 與 12~16 方向環狀彈幕＋召喚護衛
 			_boss_pattern = (_boss_pattern + 1) % 2
 			if _boss_pattern == 0:
-				for deg: float in [-32.0, -16.0, 0.0, 16.0, 32.0]:
+				var fan_n := 5 + mini(4, loop_level * 2)
+				for i in fan_n:
+					var deg := (float(i) - float(fan_n - 1) * 0.5) * 14.0
 					_fire_shell(dir.rotated(deg_to_rad(deg)))
 			else:
-				for i in 8:
-					_fire_shell(Vector2.from_angle((TAU / 8.0) * float(i)))
+				var ring_n := 12 + mini(8, loop_level * 4)
+				for i in ring_n:
+					_fire_shell(Vector2.from_angle((TAU / float(ring_n)) * float(i)))
 				summon_requested.emit(global_position + Vector2(-24, 0))
 				summon_requested.emit(global_position + Vector2(24, 0))
 		_:
-			# 主力型 (CRIMSON)：3 發扇形彈
-			for deg: float in [-18.0, 0.0, 18.0]:
+			# 主力型 (CRIMSON)：基礎 4 發交叉扇形彈（Loop 強化加至 5~6 發）
+			var count := mini(6, 4 + loop_level)
+			for i in count:
+				var deg := (float(i) - float(count - 1) * 0.5) * 14.0
 				_fire_shell(dir.rotated(deg_to_rad(deg)))
 
 
@@ -177,6 +191,8 @@ func take_damage(amount: int) -> void:
 		return
 	hp -= amount
 	_flash_timer = 0.07
+	if data and data.is_boss and not is_enraged and hp > 0 and hp <= int(max_hp * 0.5):
+		is_enraged = true
 	hp_changed.emit(maxi(0, hp), max_hp)
 	if hp <= 0:
 		_die()

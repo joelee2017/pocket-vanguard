@@ -30,10 +30,14 @@ func open() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
 		game.commit_high_score()
-		stats_label.text = "生存波次：第 %d 波   最終等級：LV.%d\n本局分數：%05d" % [game.wave, game.level, game.score]
+		var t_total := maxi(0, int(game.elapsed_time))
+		var t_best := maxi(0, int(game.best_time))
+		var t_str := "%02d:%02d" % [int(t_total / 60), t_total % 60]
+		var b_str := "%02d:%02d" % [int(t_best / 60), t_best % 60]
+		stats_label.text = "第 %d 波  LV.%d  時間:%s\n本局分數：%05d" % [game.wave, game.level, t_str, game.score]
 		if game.is_new_record:
-			record_label.text = "★ 刷新最高紀錄：%05d ★" % game.high_score
+			record_label.text = "★ 新紀錄：%05d (最長 %s) ★" % [game.high_score, b_str]
 		else:
-			record_label.text = "最高紀錄：%05d" % game.high_score
+			record_label.text = "最高分：%05d (最長 %s)" % [game.high_score, b_str]
 	visible = true
 	get_tree().paused = true

@@ -48,16 +48,19 @@ func _physics_process(delta: float) -> void:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.set_wave(_wave)
-		# 第 3 波先鋒 Boss、第 6 波主力 Boss、第 9 波起每 3 波終極 Boss
+		# 第 3 波先鋒、第 6 波紅肩、第 9 波要塞；第 12 波起進入 Loop 強化輪迴（第 18 波起加派先鋒護衛）
 		if _wave % 3 == 0 and not is_instance_valid(_current_boss):
+			var loop_lv := int((_wave - 3) / 9)
 			var boss_data := _pick_boss_for_wave(_wave)
-			var boss := spawn_enemy(boss_data)
+			var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
 			if boss.has_signal("summon_requested"):
 				boss.summon_requested.connect(func(pos: Vector2) -> void:
-					spawn_enemy(DATA_SCOUT, pos)
+					spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
 				)
 			_current_boss = boss
 			boss_spawned.emit(boss)
+			if loop_lv >= 2:
+				spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -65,23 +68,31 @@ func _physics_process(delta: float) -> void:
 		_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.12)
 
 
-func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF) -> Node2D:
+func get_time_to_next_wave() -> float:
+	return maxf(0.0, wave_duration - _wave_timer)
+
+
+func is_next_wave_boss() -> bool:
+	return ((_wave + 1) % 3 == 0)
+
+
+func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF, loop_lv: int = 0) -> Node2D:
 	var e := ENEMY_SCENE.instantiate()
 	e.player = player
 	e.projectile_container = projectile_container
 	e.obstacle_rects = obstacle_rects
 	e.global_position = _random_edge_pos() if pos == Vector2.INF else pos
 	enemies_container.add_child(e)
-	e.apply_data(enemy_data, _wave)
+	e.apply_data(enemy_data, _wave, loop_lv)
 	return e
 
 
 func _pick_boss_for_wave(w: int) -> EnemyData:
-	if w <= 3:
-		return DATA_BOSS_VANGUARD
-	if w <= 6:
-		return DATA_BOSS_CRIMSON
-	return DATA_BOSS_FORTRESS
+	var slot := ((w / 3) - 1) % 3
+	match slot:
+		0: return DATA_BOSS_VANGUARD
+		1: return DATA_BOSS_CRIMSON
+		_: return DATA_BOSS_FORTRESS
 
 
 func _spawn_scout_squad(count: int) -> void:

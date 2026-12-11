@@ -80,6 +80,7 @@ func _ready() -> void:
 	minimap.drops_container = drops
 	minimap.obstacle_rects = _obstacle_rects
 	minimap.view_rect = vis
+	minimap.wave_director = wave_director
 	minimap.block_display = func() -> bool:
 		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible
 
@@ -100,7 +101,10 @@ func _ready() -> void:
 		get_tree().paused = false
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "elapsed_time" in game:
+		game.elapsed_time += delta
 	if is_instance_valid(player):
 		camera.global_position = player.global_position
 	var vis := get_visible_battlefield()

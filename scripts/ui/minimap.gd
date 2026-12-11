@@ -15,6 +15,7 @@ var enemies_container: Node2D
 var drops_container: Node2D
 var obstacle_rects: Array[Rect2] = []
 var view_rect: Rect2 = Rect2(0, 0, 384, 296)
+var wave_director: Node
 var block_display: Callable
 
 var _age: float = 0.0
@@ -76,3 +77,20 @@ func _draw() -> void:
 	if is_instance_valid(player):
 		var pp := MAP_ORIGIN + player.global_position * SCALE_INV
 		draw_rect(Rect2(pp - Vector2(1.5, 1.5), Vector2(3, 3)), S0)
+
+	# 小地圖下方：總生存時間 ＋ 下一波 / Boss 倒數
+	var game := get_tree().get_first_node_in_group("game_state")
+	var t_sec: float = game.elapsed_time if game else 0.0
+	var total_i := maxi(0, int(t_sec))
+	var time_str := "%02d:%02d" % [int(total_i / 60), total_i % 60]
+	var font := PixelFontHelper.get_crisp_font()
+	var ty := MAP_ORIGIN.y + MAP_SIZE.y + 2.0
+	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, MAP_SIZE.x + 2.0, 24.0), S3)
+	draw_string(font, Vector2(MAP_ORIGIN.x + 2.0, ty + 10.0), "時間 %s" % time_str, HORIZONTAL_ALIGNMENT_LEFT, MAP_SIZE.x, 10, S0)
+
+	if is_instance_valid(wave_director) and wave_director.has_method("get_time_to_next_wave"):
+		var rem: int = ceili(float(wave_director.get_time_to_next_wave()))
+		var next_boss: bool = bool(wave_director.is_next_wave_boss())
+		var wave_str := "⚠BOSS %02ds" % rem if (next_boss and rem <= 6) else ("下波 %02ds" % rem)
+		var w_col := S0 if (next_boss and rem <= 6 and blink) else S1
+		draw_string(font, Vector2(MAP_ORIGIN.x + 2.0, ty + 21.0), wave_str, HORIZONTAL_ALIGNMENT_LEFT, MAP_SIZE.x, 10, w_col)
