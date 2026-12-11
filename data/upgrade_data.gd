@@ -48,6 +48,7 @@ func apply(player: Node) -> void:
 		UpgradeId.AUTO_LOADER:
 			if pod:
 				pod.reload_time = maxf(pod.min_reload_time, pod.reload_time * 0.75)
+				pod.turn_rate_per_frame = minf(0.12, pod.turn_rate_per_frame + 0.015)
 		UpgradeId.VERNIER_TUNING:
 			player.move_speed += 15.0
 			player.pickup_radius += 14.0

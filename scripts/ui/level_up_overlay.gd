@@ -144,7 +144,7 @@ func _refresh_cards() -> void:
 		var desc_str := item.description
 		if item.upgrade_id == UpgradeData.UpgradeId.POD_SALVO and pod and not pod.unlocked:
 			title_str = "裝備肩部追蹤飛彈"
-			desc_str = "解鎖自動追蹤飛彈（每次齊射 2 枚）"
+			desc_str = "解鎖自動追蹤飛彈（每次齊射 1 枚）"
 		title_lbl.text = "[%d] [%s] %s" % [i + 1, item.tag, title_str]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
 		desc_lbl.text = desc_str

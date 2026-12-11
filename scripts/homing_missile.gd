@@ -8,11 +8,12 @@ const S0 := Color(1.0, 1.0, 1.0)
 const S1 := Color(0.66, 0.66, 0.66)
 const S3 := Color(0.0, 0.0, 0.0)
 
-@export var speed: float = 186.0
-@export var warmup_speed: float = 95.0
-@export var turn_rate_per_frame: float = 0.11  ## 每幀最大轉向角速度 (rad/frame)
+@export var speed: float = 172.0
+@export var warmup_speed: float = 90.0
+@export var turn_rate_per_frame: float = 0.045  ## 初期弱追蹤 (rad/frame)，升級後提升
+@export var max_lifetime: float = 2.2  ## 超過壽命自毀，避免弱追蹤時無限繞圈必中
 @export var damage: int = 1
-@export var explosion_radius: float = 14.0
+@export var explosion_radius: float = 12.0
 
 var target: Variant = null
 var vfx_container: Node2D
@@ -21,6 +22,7 @@ var bounds: Rect2 = Rect2(-32, -32, 448, 384)
 var _direction: Vector2 = Vector2.UP
 var _warmup_frames: int = 10
 var _smoke_tick: int = 0
+var _age: float = 0.0
 var _exploded: bool = false
 
 
@@ -37,6 +39,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if _exploded:
+		return
+
+	_age += delta
+	if _age >= max_lifetime:
+		_explode()
 		return
 
 	if _warmup_frames > 0:

@@ -11,10 +11,12 @@ const MISSILE_SCENE: PackedScene = preload("res://scenes/projectiles/homing_miss
 ## 是否已解鎖飛彈莢艙
 @export var unlocked: bool = false
 ## 基礎裝填冷卻（初期 5.0 秒，升級可縮短至最低 1.25 秒 = 75 幀）
-@export var reload_time: float = 5.0
+## 基礎裝填冷卻（初期 5.5 秒，升級可縮短至最低 1.25 秒 = 75 幀）
+@export var reload_time: float = 5.5
 @export var min_reload_time: float = 1.25
 @export var missile_damage: int = 1
-@export var explosion_radius: float = 14.0
+@export var explosion_radius: float = 12.0
+@export var turn_rate_per_frame: float = 0.045
 @export var launch_offset: Vector2 = Vector2(-6.0, -14.0)
 
 var player: Node2D
@@ -33,10 +35,11 @@ func _ready() -> void:
 func unlock_or_add_salvo(add_count: int = 2) -> void:
 	if not unlocked:
 		unlocked = true
-		salvo_count = add_count
-		_timer = reload_time * 0.75  # 解鎖後很快打出第一波
+		salvo_count = 1  # 1 級僅發射 1 枚試作飛彈
+		_timer = reload_time * 0.75
 	else:
 		salvo_count += add_count
+		turn_rate_per_frame = minf(0.12, turn_rate_per_frame + 0.02)
 
 
 func _physics_process(delta: float) -> void:
@@ -89,6 +92,7 @@ func _fire_salvo(targets: Array[Node2D]) -> void:
 		var m := MISSILE_SCENE.instantiate() as Area2D
 		m.damage = missile_damage
 		m.explosion_radius = explosion_radius
+		m.turn_rate_per_frame = turn_rate_per_frame
 		m.global_position = origin
 
 		# 上方扇形彈出（-135° 到 -45° 之間均勻分布）
