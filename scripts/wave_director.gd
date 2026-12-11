@@ -18,7 +18,8 @@ const DATA_BOSS: EnemyData = preload("res://data/enemies/boss_crimson.tres")
 var player: Node2D
 var enemies_container: Node2D
 var projectile_container: Node2D
-var battlefield: Rect2 = Rect2(0, 24, 384, 296)
+var battlefield: Rect2 = Rect2(0, 0, 1152, 896)
+var view_rect: Rect2 = Rect2(0, 0, 384, 296)
 var active: bool = true
 
 var _wave: int = 1
@@ -74,13 +75,16 @@ func _pick_enemy_data() -> EnemyData:
 
 
 func _random_edge_pos() -> Vector2:
+	var r := view_rect
 	var side := randi() % 4
-	var x0 := battlefield.position.x
-	var x1 := battlefield.end.x
-	var y0 := battlefield.position.y
-	var y1 := battlefield.end.y
+	var x0 := r.position.x
+	var x1 := r.end.x
+	var y0 := r.position.y
+	var y1 := r.end.y
+	var p := Vector2.ZERO
 	match side:
-		0: return Vector2(randf_range(x0, x1), y0 - spawn_margin)
-		1: return Vector2(randf_range(x0, x1), y1 + spawn_margin)
-		2: return Vector2(x0 - spawn_margin, randf_range(y0, y1))
-		_: return Vector2(x1 + spawn_margin, randf_range(y0, y1))
+		0: p = Vector2(randf_range(x0, x1), y0 - spawn_margin)
+		1: p = Vector2(randf_range(x0, x1), y1 + spawn_margin)
+		2: p = Vector2(x0 - spawn_margin, randf_range(y0, y1))
+		_: p = Vector2(x1 + spawn_margin, randf_range(y0, y1))
+	return p.clamp(battlefield.position - Vector2(spawn_margin, spawn_margin), battlefield.end + Vector2(spawn_margin, spawn_margin))

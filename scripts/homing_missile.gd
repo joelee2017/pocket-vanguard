@@ -17,7 +17,7 @@ const S3 := Color(0.0, 0.0, 0.0)
 
 var target: Variant = null
 var vfx_container: Node2D
-var bounds: Rect2 = Rect2(-32, -32, 448, 384)
+var bounds: Rect2 = Rect2(-64, -64, 1280, 1024)
 
 var _direction: Vector2 = Vector2.UP
 var _warmup_frames: int = 10

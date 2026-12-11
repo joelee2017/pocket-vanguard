@@ -6,7 +6,7 @@ const S3 := Color(0.0, 0.0, 0.0)
 
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 102.0
-var bounds: Rect2 = Rect2(-24, -16, 432, 360)
+var bounds: Rect2 = Rect2(-48, -48, 1248, 992)
 
 
 func _physics_process(delta: float) -> void:

@@ -3,11 +3,12 @@ extends Node2D
 
 const SCREEN_SIZE := Vector2(384, 320)
 const HUD_HEIGHT := 24
-const BATTLEFIELD := Rect2(0, HUD_HEIGHT, 384, 320 - HUD_HEIGHT)
+const WORLD_RECT := Rect2(0, 0, 1152, 896)
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_crate.tscn")
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 
+@onready var camera: Camera2D = $Camera2D
 @onready var entities: Node2D = $EntityContainer
 @onready var player: CharacterBody2D = $EntityContainer/PlayerMecha
 @onready var enemies: Node2D = $EntityContainer/Enemies
@@ -47,19 +48,24 @@ func _ready() -> void:
 		if not game.boss_killed.is_connected(_on_boss_killed):
 			game.boss_killed.connect(_on_boss_killed)
 
-	player.global_position = BATTLEFIELD.get_center()
-	player.setup_combat(lock_on, projectiles, vfx, BATTLEFIELD)
+	player.global_position = WORLD_RECT.get_center()
+	player.setup_combat(lock_on, projectiles, vfx, WORLD_RECT)
 	player.touch_controls = touch_controls
 	player.died.connect(_on_player_died)
 
+	camera.global_position = player.global_position
+	camera.reset_smoothing()
+
+	var vis := get_visible_battlefield()
 	lock_on.player = player
-	lock_on.battlefield = BATTLEFIELD
+	lock_on.battlefield = vis
 	reticle.lock_on = lock_on
 
 	wave_director.player = player
 	wave_director.enemies_container = enemies
 	wave_director.projectile_container = projectiles
-	wave_director.battlefield = BATTLEFIELD
+	wave_director.battlefield = WORLD_RECT
+	wave_director.view_rect = vis
 	wave_director.boss_spawned.connect(boss_bar.bind_boss)
 
 	level_up_overlay.player = player
@@ -79,6 +85,22 @@ func _ready() -> void:
 		get_tree().paused = false
 
 
+func _process(_delta: float) -> void:
+	if is_instance_valid(player):
+		camera.global_position = player.global_position
+	var vis := get_visible_battlefield()
+	lock_on.battlefield = vis
+	wave_director.view_rect = vis
+	if is_instance_valid(player) and player.missile_pod:
+		player.missile_pod.battlefield = vis
+
+
+func get_visible_battlefield() -> Rect2:
+	var c := camera.get_screen_center_position()
+	# 攝影機視口高 320px，頂部 24px 被 HUD 遮住，故可視戰場高度為 296px
+	return Rect2(c.x - 192.0, c.y - 136.0, 384.0, 296.0)
+
+
 func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
 	var boom := Node2D.new()
 	boom.set_script(EXPLOSION_SCRIPT)
@@ -90,7 +112,7 @@ func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
 		var gem := EXP_GEM_SCENE.instantiate()
 		gem.global_position = pos
 		drops.add_child(gem)
-		gem.setup(player, exp_per_drop, BATTLEFIELD)
+		gem.setup(player, exp_per_drop, WORLD_RECT)
 
 
 func _on_level_up_requested(new_level: int) -> void:
@@ -106,7 +128,7 @@ func _on_boss_killed(pos: Vector2) -> void:
 	vfx.add_child(boom)
 
 	var crate := SPECIAL_CRATE_SCENE.instantiate()
-	crate.global_position = pos.clamp(BATTLEFIELD.position + Vector2(16, 16), BATTLEFIELD.end - Vector2(16, 16))
+	crate.global_position = pos.clamp(WORLD_RECT.position + Vector2(20, 20), WORLD_RECT.end - Vector2(20, 20))
 	crate.player = player
 	crate.collected.connect(func() -> void:
 		level_up_overlay.queue_boss_reward()

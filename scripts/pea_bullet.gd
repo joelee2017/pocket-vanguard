@@ -12,7 +12,7 @@ var direction: Vector2 = Vector2.RIGHT
 var speed: float = 348.0
 var damage: int = 1
 var vfx_container: Node2D
-var bounds: Rect2 = Rect2(-16, 0, 416, 336)
+var bounds: Rect2 = Rect2(-48, -48, 1248, 992)
 
 var _trail: Array[Vector2] = []
 
