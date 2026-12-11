@@ -12,7 +12,7 @@ var block_toggle: Callable  ## 外部回呼：若正在標題/升級/結算畫�
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	PixelFontHelper.apply_to_tree(self)
 	resume_btn.pressed.connect(_resume)
