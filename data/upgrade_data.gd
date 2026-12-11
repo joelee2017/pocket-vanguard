@@ -25,7 +25,7 @@ func can_offer(player: Node) -> bool:
 			return player.fire_cooldown > 0.068  # > 4 frames (0.0667s)
 		UpgradeId.AUTO_LOADER:
 			var pod := player.get_node_or_null("MissilePod")
-			return pod == null or pod.reload_time > pod.min_reload_time + 0.01
+			return pod != null and pod.unlocked and pod.reload_time > pod.min_reload_time + 0.01
 		_:
 			return true
 
@@ -41,7 +41,9 @@ func apply(player: Node) -> void:
 		UpgradeId.HEAVY_PELLETS:
 			player.bullet_damage += 1
 		UpgradeId.POD_SALVO:
-			if pod:
+			if pod and pod.has_method("unlock_or_add_salvo"):
+				pod.unlock_or_add_salvo(2)
+			elif pod:
 				pod.salvo_count += 2
 		UpgradeId.AUTO_LOADER:
 			if pod:

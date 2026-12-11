@@ -26,8 +26,8 @@ const DEFAULT_MECHAS: Array[MechaData] = [
 @export var max_hp: int = 5
 ## 受擊後無敵保護時間（規格：0.9 秒）
 @export var invuln_duration: float = 0.9
-## 豆豆機槍射擊冷卻（規格：0.133 秒 = 8 幀 @60FPS）
-@export var fire_cooldown: float = 0.133
+## 豆豆機槍射擊冷卻（初期 0.25 秒 = 15 幀 @60FPS，升級可逐步降至 4 幀）
+@export var fire_cooldown: float = 0.25
 ## 豆豆彈速（規格：348 px/s）
 @export var bullet_speed: float = 348.0
 ## 豆豆單發傷害（規格：1）

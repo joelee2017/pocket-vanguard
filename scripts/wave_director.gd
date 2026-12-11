@@ -8,7 +8,7 @@ const DATA_TROOPER: EnemyData = preload("res://data/enemies/trooper.tres")
 const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
 
 @export var wave_duration: float = 30.0
-@export var base_spawn_interval: float = 1.2
+@export var base_spawn_interval: float = 0.95
 @export var min_spawn_interval: float = 0.35
 @export var spawn_margin: float = 14.0
 

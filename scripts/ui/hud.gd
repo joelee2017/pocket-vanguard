@@ -8,7 +8,7 @@ extends Control
 var _player: Node
 var _hp: int = 5
 var _max_hp: int = 5
-var _pod_ratio: float = 0.0
+var _pod_ratio: float = -1.0
 
 
 func _ready() -> void:
@@ -66,8 +66,8 @@ func _refresh() -> void:
 	var lv_num: int = game.level if game else 1
 	var exp_num: int = game.exp if game else 0
 	var exp_next: int = game.exp_to_next if game else 10
-	var pod_pct := int(_pod_ratio * 100.0)
-	title_label.text = "血:%s L%d 彈:%d%% W%d %d" % [hp_bar, lv_num, pod_pct, wave_num, score_num]
+	var pod_str := "未裝" if _pod_ratio < 0.0 else ("%d%%" % int(_pod_ratio * 100.0))
+	title_label.text = "血:%s L%d 彈:%s W%d %d" % [hp_bar, lv_num, pod_str, wave_num, score_num]
 	if exp_fill:
 		var exp_ratio := clampf(float(exp_num) / maxf(1.0, float(exp_next)), 0.0, 1.0)
 		exp_fill.size.x = roundf(384.0 * exp_ratio)

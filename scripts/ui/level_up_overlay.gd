@@ -139,7 +139,13 @@ func _refresh_cards() -> void:
 		var is_sel := (i == _selected)
 		border.color = S0 if is_sel else S2
 		card.color = S2 if is_sel else S3
-		title_lbl.text = "[%d] [%s] %s" % [i + 1, item.tag, item.title]
+		var pod := player.get_node_or_null("MissilePod") if is_instance_valid(player) else null
+		var title_str := item.title
+		var desc_str := item.description
+		if item.upgrade_id == UpgradeData.UpgradeId.POD_SALVO and pod and not pod.unlocked:
+			title_str = "裝備肩部追蹤飛彈"
+			desc_str = "解鎖自動追蹤飛彈（每次齊射 2 枚）"
+		title_lbl.text = "[%d] [%s] %s" % [i + 1, item.tag, title_str]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
-		desc_lbl.text = item.description
+		desc_lbl.text = desc_str
 		desc_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)

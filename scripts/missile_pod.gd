@@ -6,8 +6,10 @@ signal reload_progress(ratio: float)
 
 const MISSILE_SCENE: PackedScene = preload("res://scenes/projectiles/homing_missile.tscn")
 
-## 基礎齊射數量（初期 2 枚，升級後可達 4/6/8 枚）
-@export var salvo_count: int = 2
+## 基礎齊射數量（未解鎖前為 0；首次取得飛彈強化解鎖為 2 枚）
+@export var salvo_count: int = 0
+## 是否已解鎖飛彈莢艙
+@export var unlocked: bool = false
 ## 基礎裝填冷卻（初期 5.0 秒，升級可縮短至最低 1.25 秒 = 75 幀）
 @export var reload_time: float = 5.0
 @export var min_reload_time: float = 1.25
@@ -24,10 +26,23 @@ var _timer: float = 0.0
 
 
 func _ready() -> void:
-	_timer = reload_time * 0.4  # 開局 3 秒後打出第一波試射
+	_timer = reload_time * 0.6
+	reload_progress.emit(-1.0 if not unlocked else 0.0)
+
+
+func unlock_or_add_salvo(add_count: int = 2) -> void:
+	if not unlocked:
+		unlocked = true
+		salvo_count = add_count
+		_timer = reload_time * 0.75  # 解鎖後很快打出第一波
+	else:
+		salvo_count += add_count
 
 
 func _physics_process(delta: float) -> void:
+	if not unlocked or salvo_count <= 0:
+		reload_progress.emit(-1.0)
+		return
 	if not is_instance_valid(player) or not projectile_container:
 		return
 
