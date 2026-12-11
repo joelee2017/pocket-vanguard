@@ -32,7 +32,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var blocked := block_controls.is_valid() and block_controls.call()
+	var blocked: bool = block_controls.is_valid() and bool(block_controls.call())
 	if blocked:
 		_release_all()
 	visible = _touch_enabled and not blocked
