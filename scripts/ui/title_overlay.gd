@@ -37,10 +37,12 @@ func _refresh() -> void:
 
 	if is_instance_valid(player):
 		var m_name := "雙肩軌道砲" if player.get_mecha_short_name() != "DOG" else "重裝眼鏡狗"
-		mecha_btn.text = "機體：%s (點擊切換)" % m_name
 		var idx: int = player.mecha_index
+		var trait_str := ""
 		if idx >= 0 and idx < player.mechas.size() and player.mechas[idx]:
 			preview_tex.texture = player.mechas[idx].tex_idle_0
+			trait_str = player.mechas[idx].weapon_desc
+		mecha_btn.text = "機體：%s (%s)" % [m_name, trait_str] if not trait_str.is_empty() else ("機體：%s" % m_name)
 
 	var pal := get_node_or_null("/root/Palette")
 	if pal:

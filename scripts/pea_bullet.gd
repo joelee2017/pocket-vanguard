@@ -12,6 +12,7 @@ var direction: Vector2 = Vector2.RIGHT
 var speed: float = 348.0
 var damage: int = 1
 var pierce_left: int = 0  ## 剩餘可穿透敵人數（0 = 命中即消）
+var is_rail_beam: bool = false
 var vfx_container: Node2D
 var bounds: Rect2 = Rect2(-48, -48, 1248, 992)
 
@@ -22,6 +23,8 @@ var _hit_ids: Array[int] = []
 func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 	body_entered.connect(_on_body_entered)
+	if is_rail_beam and has_node("Sprite"):
+		$Sprite.visible = false
 
 
 func _physics_process(delta: float) -> void:
@@ -37,6 +40,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if is_rail_beam:
+		var back := -direction.normalized()
+		draw_line(back * 10.0, direction.normalized() * 4.0, S3, 4.0)
+		draw_line(back * 9.0, direction.normalized() * 3.0, S0, 2.0)
+		return
 	# 3 節漸縮點狀殘影（越遠越小、越暗）
 	for i in _trail.size():
 		var local_p := to_local(_trail[i])

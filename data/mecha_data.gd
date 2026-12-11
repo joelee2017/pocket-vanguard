@@ -9,6 +9,14 @@ extends Resource
 @export var max_hp: int = 5
 @export var muzzle_offset: Vector2 = Vector2(15.0, 2.0)
 
+@export_group("Primary Weapon")
+@export var fire_cooldown: float = 0.20
+@export var bullet_damage: int = 1
+@export var bullet_speed: float = 348.0
+@export var bullet_pierce: int = 0
+@export var is_rail_beam: bool = false
+@export var weapon_desc: String = "高射速豆豆機槍"
+
 @export_group("Sprites (44x44 4-Shade)")
 @export var tex_idle_0: Texture2D
 @export var tex_idle_1: Texture2D

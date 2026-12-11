@@ -49,6 +49,7 @@ var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
 var hp: int = 5
 var multi_shot: int = 1
 var bullet_pierce: int = 0
+var is_rail_beam: bool = false
 
 var _cooldown: float = 0.0
 var _fire_anim_timer: float = 0.0
@@ -143,7 +144,14 @@ func _apply_mecha(idx: int) -> void:
 		var data := mechas[idx]
 		move_speed = data.move_speed
 		max_hp = data.max_hp
+		hp = mini(hp, max_hp) if hp > 0 else max_hp
 		muzzle_offset = data.muzzle_offset
+		fire_cooldown = data.fire_cooldown
+		bullet_damage = data.bullet_damage
+		bullet_speed = data.bullet_speed
+		bullet_pierce = data.bullet_pierce
+		is_rail_beam = data.is_rail_beam
+		hp_changed.emit(hp, max_hp)
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "selected_mecha_index" in game:
 		game.selected_mecha_index = idx
@@ -239,6 +247,7 @@ func shoot(target = null) -> void:
 		bullet.speed = bullet_speed
 		bullet.damage = bullet_damage
 		bullet.pierce_left = bullet_pierce
+		bullet.is_rail_beam = is_rail_beam
 		bullet.vfx_container = vfx_container
 		bullet.global_position = spawn_pos
 		projectile_container.add_child(bullet)
