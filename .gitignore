@@ -2,6 +2,7 @@
 .godot/
 .mono/
 /android/
+/build/
 
 # Local agent / MCP credentials & temp
 .gemini/
