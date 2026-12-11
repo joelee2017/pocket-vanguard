@@ -8,7 +8,9 @@ const ENEMY_SCENE: PackedScene = preload("res://scenes/enemies/enemy.tscn")
 const DATA_SCOUT: EnemyData = preload("res://data/enemies/scout.tres")
 const DATA_TROOPER: EnemyData = preload("res://data/enemies/trooper.tres")
 const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
-const DATA_BOSS: EnemyData = preload("res://data/enemies/boss_crimson.tres")
+const DATA_BOSS_VANGUARD: EnemyData = preload("res://data/enemies/boss_vanguard.tres")
+const DATA_BOSS_CRIMSON: EnemyData = preload("res://data/enemies/boss_crimson.tres")
+const DATA_BOSS_FORTRESS: EnemyData = preload("res://data/enemies/boss_fortress.tres")
 
 @export var wave_duration: float = 30.0
 @export var base_spawn_interval: float = 0.95
@@ -26,6 +28,7 @@ var active: bool = true
 var _wave: int = 1
 var _wave_timer: float = 0.0
 var _spawn_timer: float = 0.6
+var _rush_done: bool = false
 var _current_boss: Node2D = null
 
 
@@ -34,15 +37,25 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_wave_timer += delta
+	if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
+		_rush_done = true
+		_spawn_scout_squad(5)
+
 	if _wave_timer >= wave_duration:
 		_wave_timer -= wave_duration
 		_wave += 1
+		_rush_done = false
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.set_wave(_wave)
-		# 每 2 波（第 2、4、6... 波）登場一次 Boss 機甲
-		if _wave % 2 == 0 and not is_instance_valid(_current_boss):
-			var boss := spawn_enemy(DATA_BOSS)
+		# 第 3 波先鋒 Boss、第 6 波主力 Boss、第 9 波起每 3 波終極 Boss
+		if _wave % 3 == 0 and not is_instance_valid(_current_boss):
+			var boss_data := _pick_boss_for_wave(_wave)
+			var boss := spawn_enemy(boss_data)
+			if boss.has_signal("summon_requested"):
+				boss.summon_requested.connect(func(pos: Vector2) -> void:
+					spawn_enemy(DATA_SCOUT, pos)
+				)
 			_current_boss = boss
 			boss_spawned.emit(boss)
 
@@ -61,6 +74,24 @@ func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF) -> Node2D:
 	enemies_container.add_child(e)
 	e.apply_data(enemy_data, _wave)
 	return e
+
+
+func _pick_boss_for_wave(w: int) -> EnemyData:
+	if w <= 3:
+		return DATA_BOSS_VANGUARD
+	if w <= 6:
+		return DATA_BOSS_CRIMSON
+	return DATA_BOSS_FORTRESS
+
+
+func _spawn_scout_squad(count: int) -> void:
+	var anchor := _random_edge_pos()
+	var dir_to_center := (view_rect.get_center() - anchor).normalized()
+	var perp := Vector2(-dir_to_center.y, dir_to_center.x)
+	for i in count:
+		var offset := perp * ((float(i) - float(count - 1) * 0.5) * 14.0)
+		var p := (anchor + offset).clamp(battlefield.position - Vector2(spawn_margin, spawn_margin), battlefield.end + Vector2(spawn_margin, spawn_margin))
+		spawn_enemy(DATA_SCOUT, p)
 
 
 func _pick_enemy_data() -> EnemyData:

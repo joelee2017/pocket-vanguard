@@ -3,6 +3,7 @@ extends Node2D
 
 signal killed(enemy: Node2D)
 signal hp_changed(hp: int, max_hp: int)
+signal summon_requested(pos: Vector2)
 
 const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_shell.tscn")
 
@@ -20,6 +21,9 @@ var _flash_timer: float = 0.0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
+var _boss_pattern: int = 0
+var _dash_timer: float = 0.0
+var _dash_cooldown: float = 5.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var barrel: Sprite2D = $Barrel
@@ -58,7 +62,17 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player):
 		var to_player := player.global_position - global_position
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
-		velocity = dir * data.move_speed
+		var speed_mult := 1.0
+		if data.behavior == EnemyData.Behavior.BOSS and data.boss_tier == EnemyData.BossTier.CRIMSON:
+			_dash_cooldown -= delta
+			if _dash_cooldown <= 0.0:
+				_dash_timer = 0.55
+				_dash_cooldown = 5.0
+			if _dash_timer > 0.0:
+				_dash_timer -= delta
+				speed_mult = 2.1
+
+		velocity = dir * (data.move_speed * speed_mult)
 		global_position += velocity * delta
 		_resolve_obstacles()
 		if data.behavior == EnemyData.Behavior.TANK:
@@ -78,7 +92,7 @@ func _physics_process(delta: float) -> void:
 			if data.behavior == EnemyData.Behavior.BOSS:
 				_shoot_timer -= delta
 				if _shoot_timer <= 0.0:
-					_fire_boss_spread(dir)
+					_fire_boss_tier(dir)
 					_shoot_timer = data.shoot_interval
 	else:
 		velocity = Vector2.ZERO
@@ -121,22 +135,41 @@ func _resolve_obstacles() -> void:
 				global_position.y = rect.position.y - r
 
 
-func _fire_shell(dir: Vector2) -> void:
+func _fire_shell(dir: Vector2, spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	if not projectile_container or dir == Vector2.ZERO:
 		return
 	var shell := ENEMY_SHELL_SCENE.instantiate() as Area2D
 	shell.direction = dir
 	shell.speed = data.projectile_speed
-	var muzzle_dist := 16.0 if (data and data.behavior == EnemyData.Behavior.TANK) else 12.0
-	shell.global_position = global_position + dir * muzzle_dist
+	var muzzle_dist := 16.0 if (data and data.behavior == EnemyData.Behavior.TANK) else 14.0
+	shell.global_position = global_position + dir * muzzle_dist + spawn_offset
 	projectile_container.add_child(shell)
 
 
-func _fire_boss_spread(dir: Vector2) -> void:
+func _fire_boss_tier(dir: Vector2) -> void:
 	if dir == Vector2.ZERO:
 		return
-	for offset_deg in [-18.0, 0.0, 18.0]:
-		_fire_shell(dir.rotated(deg_to_rad(offset_deg)))
+	match data.boss_tier:
+		EnemyData.BossTier.VANGUARD:
+			# 先鋒型：2 發平行重砲彈
+			var perp := Vector2(-dir.y, dir.x) * 6.0
+			_fire_shell(dir, perp)
+			_fire_shell(dir, -perp)
+		EnemyData.BossTier.FORTRESS:
+			# 終極型：交替 5 發大扇形 與 8 方向環狀彈幕＋召喚護衛
+			_boss_pattern = (_boss_pattern + 1) % 2
+			if _boss_pattern == 0:
+				for deg: float in [-32.0, -16.0, 0.0, 16.0, 32.0]:
+					_fire_shell(dir.rotated(deg_to_rad(deg)))
+			else:
+				for i in 8:
+					_fire_shell(Vector2.from_angle((TAU / 8.0) * float(i)))
+				summon_requested.emit(global_position + Vector2(-24, 0))
+				summon_requested.emit(global_position + Vector2(24, 0))
+		_:
+			# 主力型 (CRIMSON)：3 發扇形彈
+			for deg: float in [-18.0, 0.0, 18.0]:
+				_fire_shell(dir.rotated(deg_to_rad(deg)))
 
 
 func take_damage(amount: int) -> void:

@@ -3,6 +3,7 @@ extends Resource
 ## 敵兵數值資料（Resource）
 
 enum Behavior { CHASE, TANK, BOSS }
+enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
 
 @export var id: StringName = &"scout"
 @export var display_name: String = "Monoeye Scout"
@@ -17,6 +18,7 @@ enum Behavior { CHASE, TANK, BOSS }
 @export var shoot_interval: float = 2.4
 @export var projectile_speed: float = 102.0
 @export var is_boss: bool = false
+@export var boss_tier: BossTier = BossTier.NONE
 @export var tex_frame_0: Texture2D
 @export var tex_frame_1: Texture2D
 @export var tex_barrel: Texture2D
@@ -24,7 +26,9 @@ enum Behavior { CHASE, TANK, BOSS }
 
 func get_hp_for_wave(wave: int) -> int:
 	if is_boss:
-		return base_hp + maxi(0, wave - 2) * 8
+		if boss_tier == BossTier.FORTRESS:
+			return base_hp + maxi(0, wave - 9) * 8
+		return base_hp
 	if hp_wave_step <= 0 or wave <= 1:
 		return base_hp
 	return base_hp + int((wave - 1) / hp_wave_step)
