@@ -11,10 +11,12 @@ const TRAIL_COUNT: int = 3
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 348.0
 var damage: int = 1
+var pierce_left: int = 0  ## 剩餘可穿透敵人數（0 = 命中即消）
 var vfx_container: Node2D
 var bounds: Rect2 = Rect2(-48, -48, 1248, 992)
 
 var _trail: Array[Vector2] = []
+var _hit_ids: Array[int] = []
 
 
 func _ready() -> void:
@@ -49,15 +51,29 @@ func _on_body_entered(_body: Node2D) -> void:
 
 func _on_area_entered(area: Area2D) -> void:
 	var owner_node := area.get_parent()
-	if owner_node and owner_node.has_method("take_damage"):
-		owner_node.take_damage(damage)
-	_spawn_spark_and_free()
+	if owner_node:
+		var oid := owner_node.get_instance_id()
+		if oid in _hit_ids:
+			return
+		_hit_ids.append(oid)
+		if owner_node.has_method("take_damage"):
+			owner_node.take_damage(damage)
+
+	if pierce_left > 0:
+		pierce_left -= 1
+		_spawn_spark_only()
+	else:
+		_spawn_spark_and_free()
 
 
-func _spawn_spark_and_free() -> void:
+func _spawn_spark_only() -> void:
 	if vfx_container:
 		var spark := Node2D.new()
 		spark.set_script(HIT_SPARK_SCRIPT)
 		spark.global_position = global_position
 		vfx_container.add_child(spark)
+
+
+func _spawn_spark_and_free() -> void:
+	_spawn_spark_only()
 	queue_free()

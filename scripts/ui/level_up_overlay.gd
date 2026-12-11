@@ -9,12 +9,15 @@ const POOL: Array[UpgradeData] = [
 	preload("res://data/upgrades/auto_loader.tres"),
 	preload("res://data/upgrades/vernier_tuning.tres"),
 	preload("res://data/upgrades/armor_repair.tres"),
+	preload("res://data/upgrades/pierce_ammo.tres"),
+	preload("res://data/upgrades/funnel_bit.tres"),
+	preload("res://data/upgrades/emp_pulse.tres"),
 ]
 
 const SPECIAL_POOL: Array[Dictionary] = [
-	{"id": &"twin_pea", "tag": "特殊", "title": "雙聯豆豆機槍", "desc": "主武器每次齊射子彈數 +1（平行散射）"},
-	{"id": &"funnel_bit", "tag": "特殊", "title": "浮遊光束子機", "desc": "部署自動浮遊砲 +1 台，繞行自動鎖敵射擊"},
-	{"id": &"emp_pulse", "tag": "特殊", "title": "電磁脈衝護盾", "desc": "週期釋放脈衝環，清除周圍敵彈並震傷敵兵"},
+	{"id": &"twin_pea", "tag": "超限", "title": "雙聯豆豆機槍", "desc": "主武器每次齊射子彈數 +1（平行扇形散射）"},
+	{"id": &"overdrive_dmg", "tag": "超限", "title": "全武器核心超載", "desc": "主武器、飛彈與浮遊砲傷害全面 +1"},
+	{"id": &"reactor_core", "tag": "超限", "title": "反應裝甲核心", "desc": "最大裝甲 +2 並回滿血，移速 +15 px/s"},
 ]
 
 const S0 := Color(1.0, 1.0, 1.0)

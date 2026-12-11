@@ -48,6 +48,7 @@ var touch_controls: Control
 var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
 var hp: int = 5
 var multi_shot: int = 1
+var bullet_pierce: int = 0
 
 var _cooldown: float = 0.0
 var _fire_anim_timer: float = 0.0
@@ -107,6 +108,17 @@ func grant_special(special_id: StringName) -> void:
 	match special_id:
 		&"twin_pea":
 			multi_shot = mini(4, multi_shot + 1)
+		&"overdrive_dmg":
+			bullet_damage += 1
+			if missile_pod:
+				missile_pod.missile_damage += 1
+			if _funnel_bit:
+				_funnel_bit.damage += 1
+		&"reactor_core":
+			max_hp += 2
+			hp = max_hp
+			move_speed += 15.0
+			hp_changed.emit(hp, max_hp)
 		&"funnel_bit":
 			if _funnel_bit:
 				_funnel_bit.bit_count += 1
@@ -226,6 +238,7 @@ func shoot(target = null) -> void:
 		bullet.direction = dir.rotated(spread)
 		bullet.speed = bullet_speed
 		bullet.damage = bullet_damage
+		bullet.pierce_left = bullet_pierce
 		bullet.vfx_container = vfx_container
 		bullet.global_position = spawn_pos
 		projectile_container.add_child(bullet)

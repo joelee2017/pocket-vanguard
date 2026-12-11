@@ -11,6 +11,7 @@ var player: Node2D
 var projectile_container: Node2D
 var vfx_container: Node2D
 var bit_count: int = 0
+var damage: int = 1
 var fire_interval: float = 0.85
 var orbit_radius: float = 24.0
 
@@ -45,7 +46,7 @@ func _fire_all() -> void:
 		var b := PEA_BULLET_SCENE.instantiate() as Area2D
 		b.direction = dir
 		b.speed = 320.0
-		b.damage = 1
+		b.damage = damage
 		b.vfx_container = vfx_container
 		b.global_position = origin
 		projectile_container.add_child(b)

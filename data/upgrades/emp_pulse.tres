@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+upgrade_id = 8
+title = "電磁脈衝護盾"
+description = "週期釋放脈衝環，清除敵彈並震傷周圍敵兵"
+tag = "護盾"
