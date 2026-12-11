@@ -7,6 +7,8 @@ signal hp_changed(hp: int, max_hp: int)
 signal died
 
 const PEA_BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/pea_bullet.tscn")
+const MUZZLE_FLASH_SCRIPT := preload("res://scripts/vfx/muzzle_flash.gd")
+const SMOKE_PUFF_SCRIPT := preload("res://scripts/vfx/smoke_puff.gd")
 const CLOSE_RANGE_CENTER_DIST: float = 24.0
 
 const DEFAULT_MECHAS: Array[MechaData] = [
@@ -39,12 +41,14 @@ const DEFAULT_MECHAS: Array[MechaData] = [
 var facing: int = 1  ## 1 = 向右、-1 = 向左
 var lock_on: Node
 var projectile_container: Node2D
+var vfx_container: Node2D
 var mecha_index: int = 1  ## 0=眼鏡狗, 1=雙肩軌道砲
 var hp: int = 5
 
 var _cooldown: float = 0.0
 var _fire_anim_timer: float = 0.0
 var _invuln_timer: float = 0.0
+var _thruster_tick: int = 0
 var _mecha_frames: Array[SpriteFrames] = []
 
 @onready var sprite: AnimatedSprite2D = $Sprite
@@ -70,6 +74,7 @@ func _ready() -> void:
 func setup_combat(p_lock_on: Node, p_projectiles: Node2D, p_vfx: Node2D, p_battlefield: Rect2) -> void:
 	lock_on = p_lock_on
 	projectile_container = p_projectiles
+	vfx_container = p_vfx
 	bounds = p_battlefield
 	if missile_pod:
 		missile_pod.player = self
@@ -148,6 +153,17 @@ func _physics_process(delta: float) -> void:
 		_cooldown = fire_cooldown
 		_fire_anim_timer = 0.08
 
+	if input_dir != Vector2.ZERO:
+		_thruster_tick += 1
+		if _thruster_tick % 4 == 0 and vfx_container:
+			var puff := Node2D.new()
+			puff.set_script(SMOKE_PUFF_SCRIPT)
+			puff.max_radius = 2.5
+			puff.lifetime = 0.22
+			puff.global_position = global_position + Vector2(-facing * 10.0, 12.0)
+			puff.velocity = -input_dir * 18.0
+			vfx_container.add_child(puff)
+
 	_update_visual(input_dir)
 
 
@@ -172,8 +188,15 @@ func shoot(target = null) -> void:
 	bullet.direction = dir
 	bullet.speed = bullet_speed
 	bullet.damage = bullet_damage
+	bullet.vfx_container = vfx_container
 	bullet.global_position = spawn_pos
 	projectile_container.add_child(bullet)
+
+	if vfx_container:
+		var flash := Node2D.new()
+		flash.set_script(MUZZLE_FLASH_SCRIPT)
+		flash.global_position = spawn_pos
+		vfx_container.add_child(flash)
 
 
 func _update_visual(input_dir: Vector2) -> void:

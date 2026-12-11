@@ -1,6 +1,8 @@
 extends Area2D
 ## 豆豆機槍彈丸（Pea-Gun）：彈速 348 px/s，附帶 3 節漸縮點狀殘影。
 
+const HIT_SPARK_SCRIPT := preload("res://scripts/vfx/hit_spark.gd")
+
 const S0 := Color(1.0, 1.0, 1.0)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
@@ -9,6 +11,7 @@ const TRAIL_COUNT: int = 3
 var direction: Vector2 = Vector2.RIGHT
 var speed: float = 348.0
 var damage: int = 1
+var vfx_container: Node2D
 var bounds: Rect2 = Rect2(-16, 0, 416, 336)
 
 var _trail: Array[Vector2] = []
@@ -43,4 +46,9 @@ func _on_area_entered(area: Area2D) -> void:
 	var owner_node := area.get_parent()
 	if owner_node and owner_node.has_method("take_damage"):
 		owner_node.take_damage(damage)
+	if vfx_container:
+		var spark := Node2D.new()
+		spark.set_script(HIT_SPARK_SCRIPT)
+		spark.global_position = global_position
+		vfx_container.add_child(spark)
 	queue_free()

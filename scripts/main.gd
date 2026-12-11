@@ -5,6 +5,7 @@ const SCREEN_SIZE := Vector2(384, 320)
 const HUD_HEIGHT := 24
 const BATTLEFIELD := Rect2(0, HUD_HEIGHT, 384, 320 - HUD_HEIGHT)
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
+const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 
 @onready var entities: Node2D = $EntityContainer
 @onready var player: CharacterBody2D = $EntityContainer/PlayerMecha
@@ -70,6 +71,12 @@ func _ready() -> void:
 
 
 func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
+	var boom := Node2D.new()
+	boom.set_script(EXPLOSION_SCRIPT)
+	boom.scale_factor = 0.85 if drop_count <= 1 else (1.0 if drop_count == 2 else 1.25)
+	boom.global_position = pos
+	vfx.add_child(boom)
+
 	for i in drop_count:
 		var gem := EXP_GEM_SCENE.instantiate()
 		gem.global_position = pos
