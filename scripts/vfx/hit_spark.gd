@@ -21,9 +21,9 @@ func _draw() -> void:
 	var arm := lerpf(3.0, 7.0, t)
 	var gap := lerpf(0.0, 2.5, t)
 	# 外框 + 擴散十字白光
-	for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		var p0 := dir * gap
-		var p1 := dir * arm
+	for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		var p0: Vector2 = dir * gap
+		var p1: Vector2 = dir * arm
 		draw_line(p0, p1, S3, 3.0)
 		draw_line(p0, p1, S0, 1.2)
 	if t < 0.5:
