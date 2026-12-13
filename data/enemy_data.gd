@@ -2,7 +2,7 @@ class_name EnemyData
 extends Resource
 ## 敵兵數值資料（Resource）
 
-enum Behavior { CHASE, TANK, BOSS }
+enum Behavior { CHASE, TANK, BOSS, TURRET }
 enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
 
 @export var id: StringName = &"scout"
@@ -19,6 +19,7 @@ enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
 @export var projectile_speed: float = 102.0
 @export var is_boss: bool = false
 @export var boss_tier: BossTier = BossTier.NONE
+@export var ult_bonus: int = 0
 @export var tex_frame_0: Texture2D
 @export var tex_frame_1: Texture2D
 @export var tex_barrel: Texture2D

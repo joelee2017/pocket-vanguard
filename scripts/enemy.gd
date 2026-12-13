@@ -78,29 +78,41 @@ func _physics_process(delta: float) -> void:
 				_dash_timer -= delta
 				speed_mult *= 2.1
 
-		velocity = dir * (data.move_speed * speed_mult)
-		global_position += velocity * delta
-		_resolve_obstacles()
-		if data.behavior == EnemyData.Behavior.TANK:
-			if velocity.length_squared() > 1.0:
-				sprite.rotation = velocity.angle()
-			sprite.flip_h = false
-			if barrel.visible:
-				barrel.rotation = to_player.angle()
+		if data.behavior == EnemyData.Behavior.TURRET:
+			velocity = Vector2.ZERO
+			sprite.rotation = 0.0
+			if absf(to_player.x) > 1.0:
+				sprite.flip_h = to_player.x < 0.0
 			_shoot_timer -= delta
 			if _shoot_timer <= 0.0:
-				_fire_shell(dir)
+				if to_player.length_squared() <= 360.0 * 360.0:
+					for a in [-0.28, 0.0, 0.28]:
+						_fire_shell(dir.rotated(float(a)))
 				_shoot_timer = data.shoot_interval
 		else:
-			sprite.rotation = 0.0
-			if absf(velocity.x) > 1.0:
-				sprite.flip_h = velocity.x < 0.0
-			if data.behavior == EnemyData.Behavior.BOSS:
+			velocity = dir * (data.move_speed * speed_mult)
+			global_position += velocity * delta
+			_resolve_obstacles()
+			if data.behavior == EnemyData.Behavior.TANK:
+				if velocity.length_squared() > 1.0:
+					sprite.rotation = velocity.angle()
+				sprite.flip_h = false
+				if barrel.visible:
+					barrel.rotation = to_player.angle()
 				_shoot_timer -= delta
 				if _shoot_timer <= 0.0:
-					_fire_boss_tier(dir)
-					var cd := data.shoot_interval * (0.7 if is_enraged else 1.0)
-					_shoot_timer = maxf(0.85, cd * pow(0.88, float(loop_level)))
+					_fire_shell(dir)
+					_shoot_timer = data.shoot_interval
+			else:
+				sprite.rotation = 0.0
+				if absf(velocity.x) > 1.0:
+					sprite.flip_h = velocity.x < 0.0
+				if data.behavior == EnemyData.Behavior.BOSS:
+					_shoot_timer -= delta
+					if _shoot_timer <= 0.0:
+						_fire_boss_tier(dir)
+						var cd := data.shoot_interval * (0.7 if is_enraged else 1.0)
+						_shoot_timer = maxf(0.85, cd * pow(0.88, float(loop_level)))
 	else:
 		velocity = Vector2.ZERO
 
@@ -205,6 +217,8 @@ func _die() -> void:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop, data.is_boss)
+			if data.ult_bonus > 0 and game.has_method("add_ult_charge"):
+				game.add_ult_charge(data.ult_bonus)
 	killed.emit(self)
 	queue_free()
 

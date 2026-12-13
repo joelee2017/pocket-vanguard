@@ -69,6 +69,7 @@ func _ready() -> void:
 
 	wave_director.player = player
 	wave_director.enemies_container = enemies
+	wave_director.drops_container = drops
 	wave_director.projectile_container = projectiles
 	wave_director.battlefield = WORLD_RECT
 	wave_director.view_rect = vis

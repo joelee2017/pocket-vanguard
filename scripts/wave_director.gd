@@ -11,6 +11,9 @@ const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
 const DATA_BOSS_VANGUARD: EnemyData = preload("res://data/enemies/boss_vanguard.tres")
 const DATA_BOSS_CRIMSON: EnemyData = preload("res://data/enemies/boss_crimson.tres")
 const DATA_BOSS_FORTRESS: EnemyData = preload("res://data/enemies/boss_fortress.tres")
+const DATA_TURRET: EnemyData = preload("res://data/enemies/bunker_turret.tres")
+const SUPPLY_DROP_SCRIPT := preload("res://scripts/drops/supply_drop.gd")
+const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
 @export var wave_duration: float = 30.0
 @export var base_spawn_interval: float = 0.95
@@ -19,6 +22,7 @@ const DATA_BOSS_FORTRESS: EnemyData = preload("res://data/enemies/boss_fortress.
 
 var player: Node2D
 var enemies_container: Node2D
+var drops_container: Node2D
 var projectile_container: Node2D
 var battlefield: Rect2 = Rect2(0, 0, 1152, 896)
 var view_rect: Rect2 = Rect2(0, 0, 384, 296)
@@ -30,6 +34,7 @@ var _wave_timer: float = 0.0
 var _spawn_timer: float = 0.6
 var _rush_done: bool = false
 var _current_boss: Node2D = null
+var _supply_timer: float = 25.0
 
 
 func _physics_process(delta: float) -> void:
@@ -48,6 +53,8 @@ func _physics_process(delta: float) -> void:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.set_wave(_wave)
+		if _wave >= 2:
+			_spawn_wave_turrets()
 		# 第 3 波先鋒、第 6 波紅肩、第 9 波要塞；第 12 波起進入 Loop 強化輪迴（第 18 波起加派先鋒護衛）
 		if _wave % 3 == 0 and not is_instance_valid(_current_boss):
 			var loop_lv := int((_wave - 3) / 9)
@@ -61,6 +68,11 @@ func _physics_process(delta: float) -> void:
 			boss_spawned.emit(boss)
 			if loop_lv >= 2:
 				spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
+
+	_supply_timer -= delta
+	if _supply_timer <= 0.0:
+		_try_spawn_supply_drop()
+		_supply_timer = randf_range(35.0, 45.0)
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -132,3 +144,54 @@ func _random_edge_pos() -> Vector2:
 		2: p = Vector2(x0 - spawn_margin, randf_range(y0, y1))
 		_: p = Vector2(x1 + spawn_margin, randf_range(y0, y1))
 	return p.clamp(battlefield.position - Vector2(spawn_margin, spawn_margin), battlefield.end + Vector2(spawn_margin, spawn_margin))
+
+
+func _try_spawn_supply_drop() -> void:
+	if not drops_container or not is_instance_valid(player):
+		return
+	if not get_tree().get_nodes_in_group("supply_drops").is_empty():
+		return
+	var pos := _find_open_pos(140.0, 240.0, 56.0, 26.0)
+	var drop := Node2D.new()
+	drop.set_script(SUPPLY_DROP_SCRIPT)
+	drop.global_position = pos
+	drop.player = player
+	drop.drops_container = drops_container
+	drop.world_rect = battlefield
+	drop.exp_gem_scene = EXP_GEM_SCENE
+	drops_container.add_child(drop)
+
+
+func _spawn_wave_turrets() -> void:
+	if not enemies_container or not is_instance_valid(player):
+		return
+	var active_turrets := 0
+	for child in enemies_container.get_children():
+		if "data" in child and child.data and child.data.behavior == EnemyData.Behavior.TURRET:
+			active_turrets += 1
+	var max_turrets := 3 if _wave >= 4 else 2
+	var want := 2 if _wave >= 4 else 1
+	var to_spawn := mini(want, max_turrets - active_turrets)
+	for i in to_spawn:
+		var pos := _find_open_pos(160.0, 420.0, 48.0, 20.0)
+		spawn_enemy(DATA_TURRET, pos)
+
+
+func _find_open_pos(min_dist: float, max_dist: float, margin: float, obs_pad: float) -> Vector2:
+	var min_r := battlefield.position + Vector2(margin, margin)
+	var max_r := battlefield.end - Vector2(margin, margin)
+	var origin: Vector2 = player.global_position if is_instance_valid(player) else battlefield.get_center()
+	for attempt in 20:
+		var ang := randf() * TAU
+		var dist := randf_range(min_dist, max_dist)
+		var cand := (origin + Vector2.from_angle(ang) * dist).clamp(min_r, max_r)
+		if cand.distance_to(origin) < min_dist * 0.75:
+			continue
+		var blocked := false
+		for rect in obstacle_rects:
+			if rect.grow(obs_pad).has_point(cand):
+				blocked = true
+				break
+		if not blocked:
+			return cand
+	return Vector2(randf_range(min_r.x, max_r.x), randf_range(min_r.y, max_r.y))

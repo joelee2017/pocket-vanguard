@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://data/enemy_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/placeholder/bunker_turret_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/placeholder/bunker_turret_1.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"bunker_turret"
+display_name = "裝甲碉堡砲台"
+move_speed = 0.0
+base_hp = 18
+hp_wave_step = 2
+score_value = 80
+drop_count = 6
+exp_per_drop = 2
+hurtbox_radius = 12.0
+behavior = 3
+shoot_interval = 2.2
+projectile_speed = 82.0
+ult_bonus = 3
+tex_frame_0 = ExtResource("2")
+tex_frame_1 = ExtResource("3")

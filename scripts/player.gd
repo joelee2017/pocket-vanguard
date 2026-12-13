@@ -66,6 +66,7 @@ var ult_missile_damage: int = 1
 var _ult_active_timer: float = 0.0
 var _ult_wave_timer: float = 0.0
 var _ult_wave_index: int = 0
+var _overdrive_timer: float = 0.0
 var _mecha_frames: Array[SpriteFrames] = []
 var _funnel_bit: Node2D
 var _emp_emitter: Node2D
@@ -218,6 +219,10 @@ func _physics_process(delta: float) -> void:
 		if _ult_wave_timer <= 0.0:
 			_fire_ult_wave()
 			_ult_wave_timer = 0.45
+		sprite.visible = int(_ult_active_timer * 16.0) % 2 == 0
+		if _ult_active_timer <= 0.0 and _invuln_timer <= 0.0:
+			sprite.visible = true
+	_overdrive_timer = maxf(_overdrive_timer - delta, 0.0)
 
 	if _dash_timer > 0.0:
 		velocity = _dash_dir * 290.0
@@ -236,7 +241,7 @@ func _physics_process(delta: float) -> void:
 		sprite.visible = int(_invuln_timer * 18.0) % 2 == 0
 		if _invuln_timer <= 0.0:
 			sprite.visible = true
-	if _invuln_timer <= 0.0 and _dash_timer <= 0.0 and not hurtbox.get_overlapping_areas().is_empty():
+	if _invuln_timer <= 0.0 and _dash_timer <= 0.0 and _ult_active_timer <= 0.0 and not hurtbox.get_overlapping_areas().is_empty():
 		_handle_hit(hurtbox.get_overlapping_areas()[0])
 
 	var shooting := Input.is_action_pressed("shoot")
@@ -252,7 +257,7 @@ func _physics_process(delta: float) -> void:
 
 	if shooting and _cooldown <= 0.0:
 		shoot(target)
-		_cooldown = fire_cooldown
+		_cooldown = fire_cooldown * (0.7 if _overdrive_timer > 0.0 else 1.0)
 		_fire_anim_timer = 0.08
 
 	if _dash_timer > 0.0 or input_dir != Vector2.ZERO:
@@ -307,6 +312,10 @@ func shoot(target = null) -> void:
 		flash.set_script(MUZZLE_FLASH_SCRIPT)
 		flash.global_position = spawn_pos
 		vfx_container.add_child(flash)
+
+
+func trigger_overdrive(duration: float = 8.0) -> void:
+	_overdrive_timer = maxf(_overdrive_timer, duration)
 
 
 func _start_dash(dir: Vector2) -> void:

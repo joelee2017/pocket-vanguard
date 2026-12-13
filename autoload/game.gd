@@ -22,7 +22,7 @@ var level: int = 1
 var exp: int = 0
 var exp_to_next: int = 10
 var ult_charge: int = 0
-var ult_max: int = 15
+var ult_max: int = 20
 var skip_title_once: bool = false
 var selected_mecha_index: int = 1
 
