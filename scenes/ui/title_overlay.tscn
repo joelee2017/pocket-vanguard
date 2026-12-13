@@ -55,7 +55,7 @@ offset_right = 334.0
 offset_bottom = 36.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "VIRTUAL STRIDE GB"
+text = "POCKET VANGUARD"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -67,7 +67,7 @@ offset_right = 334.0
 offset_bottom = 54.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
 theme_override_font_sizes/font_size = 12
-text = "戰術機甲生存射擊原型"
+text = "掌上機兵：戰術突圍"
 horizontal_alignment = 1
 vertical_alignment = 1
 
