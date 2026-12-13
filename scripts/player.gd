@@ -61,6 +61,11 @@ var dash_cooldown_left: float = 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
 var _was_zero_dir: bool = true
 var _thruster_tick: int = 0
+var ult_duration: float = 1.8
+var ult_missile_damage: int = 1
+var _ult_active_timer: float = 0.0
+var _ult_wave_timer: float = 0.0
+var _ult_wave_index: int = 0
 var _mecha_frames: Array[SpriteFrames] = []
 var _funnel_bit: Node2D
 var _emp_emitter: Node2D
@@ -207,6 +212,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ultimate"):
 		_try_ultimate()
 
+	if _ult_active_timer > 0.0:
+		_ult_active_timer = maxf(_ult_active_timer - delta, 0.0)
+		_ult_wave_timer -= delta
+		if _ult_wave_timer <= 0.0:
+			_fire_ult_wave()
+			_ult_wave_timer = 0.45
+
 	if _dash_timer > 0.0:
 		velocity = _dash_dir * 290.0
 	else:
@@ -304,6 +316,8 @@ func _start_dash(dir: Vector2) -> void:
 
 
 func _try_ultimate() -> void:
+	if _ult_active_timer > 0.0:
+		return
 	var game := get_tree().get_first_node_in_group("game_state")
 	if not game or not game.has_method("consume_ult") or not game.consume_ult():
 		return
@@ -330,19 +344,29 @@ func _try_ultimate() -> void:
 		ring.global_position = global_position
 		vfx_container.add_child(ring)
 
-	# 2. 8 方向高爆追蹤飛彈全彈齊射
-	if projectile_container:
-		var targets := get_tree().get_nodes_in_group("enemies")
-		for i in 8:
-			var m := MISSILE_SCENE.instantiate() as Area2D
-			m.damage = 2
-			m.explosion_radius = 20.0
-			m.turn_rate_per_frame = 0.09
-			m.global_position = global_position + Vector2(0, -10)
-			var ang := (TAU / 8.0) * float(i)
-			var assigned: Node2D = targets[i % targets.size()] as Node2D if not targets.is_empty() else null
-			m.setup(Vector2.from_angle(ang), assigned, vfx_container)
-			projectile_container.add_child(m)
+	# 2. 啟動持續型全彈發射（每 0.45 秒齊射 4 發追蹤飛彈）
+	_ult_active_timer = ult_duration
+	_ult_wave_index = 0
+	_fire_ult_wave()
+	_ult_wave_timer = 0.45
+
+
+func _fire_ult_wave() -> void:
+	if not projectile_container:
+		return
+	var targets := get_tree().get_nodes_in_group("enemies")
+	var base_ang: float = (TAU / 8.0) if (_ult_wave_index % 2 == 1) else 0.0
+	for i in 4:
+		var m := MISSILE_SCENE.instantiate() as Area2D
+		m.damage = ult_missile_damage
+		m.explosion_radius = 18.0
+		m.turn_rate_per_frame = 0.085
+		m.global_position = global_position + Vector2(0, -10)
+		var ang := base_ang + (TAU / 4.0) * float(i)
+		var assigned: Node2D = targets[(i + _ult_wave_index) % targets.size()] as Node2D if not targets.is_empty() else null
+		m.setup(Vector2.from_angle(ang), assigned, vfx_container)
+		projectile_container.add_child(m)
+	_ult_wave_index += 1
 
 
 func _update_visual(input_dir: Vector2) -> void:

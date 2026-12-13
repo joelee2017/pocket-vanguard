@@ -158,8 +158,8 @@ func _fire_boss_tier(dir: Vector2) -> void:
 		return
 	match data.boss_tier:
 		EnemyData.BossTier.VANGUARD:
-			# 先鋒型：基礎 2 發平行重砲彈（Loop 強化加至 3~4 發）
-			var count := mini(4, 2 + loop_level)
+			# 先鋒型：基礎 3 發平行重砲彈（Loop 強化加至 4~5 發）
+			var count := mini(5, 3 + loop_level)
 			var perp := Vector2(-dir.y, dir.x)
 			for i in count:
 				var off := (float(i) - float(count - 1) * 0.5) * 9.0

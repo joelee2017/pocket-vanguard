@@ -12,6 +12,7 @@ enum UpgradeId {
 	PIERCE_AMMO,
 	FUNNEL_BIT,
 	EMP_PULSE,
+	BARRAGE_EXT,
 }
 
 @export var upgrade_id: UpgradeId = UpgradeId.RAPID_PEA_GUN
@@ -31,6 +32,8 @@ func can_offer(player: Node) -> bool:
 			return pod != null and pod.unlocked and pod.reload_time > pod.min_reload_time + 0.01
 		UpgradeId.PIERCE_AMMO:
 			return player.bullet_pierce < 3
+		UpgradeId.BARRAGE_EXT:
+			return "ult_duration" in player and player.ult_duration < 3.55
 		_:
 			return true
 
@@ -72,3 +75,8 @@ func apply(player: Node) -> void:
 		UpgradeId.EMP_PULSE:
 			if player.has_method("grant_special"):
 				player.grant_special(&"emp_pulse")
+		UpgradeId.BARRAGE_EXT:
+			if "ult_duration" in player:
+				player.ult_duration = minf(3.6, player.ult_duration + 0.6)
+			if "ult_missile_damage" in player:
+				player.ult_missile_damage = mini(3, player.ult_missile_damage + 1)
