@@ -36,7 +36,7 @@ func open() -> void:
 		var b_str := "%02d:%02d" % [int(t_best / 60), t_best % 60]
 		stats_label.text = "第 %d 波  LV.%d  時間:%s\n本局分數：%05d" % [game.wave, game.level, t_str, game.score]
 		if game.is_new_record:
-			record_label.text = "★ 新紀錄：%05d (最長 %s) ★" % [game.high_score, b_str]
+			record_label.text = "[新紀錄] %05d (最長 %s)" % [game.high_score, b_str]
 		else:
 			record_label.text = "最高分：%05d (最長 %s)" % [game.high_score, b_str]
 	visible = true

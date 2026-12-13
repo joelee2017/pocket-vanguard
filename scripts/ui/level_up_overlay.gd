@@ -94,7 +94,7 @@ func _open_boss_reward() -> void:
 	_special_choices = SPECIAL_POOL.duplicate()
 	_selected = -1
 	_input_lock_timer = 0.15
-	header_label.text = "★ BOSS 擊破！選擇特殊武裝 ★"
+	header_label.text = "[BOSS 擊破！選擇特殊武裝]"
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
