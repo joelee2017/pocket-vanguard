@@ -86,6 +86,17 @@ func _draw() -> void:
 			draw_rect(Rect2(sp - Vector2(2.5, 2.5), Vector2(5, 5)), sc, false, 1.0)
 			draw_rect(Rect2(sp - Vector2(0.5, 0.5), Vector2(1, 1)), S0)
 
+	# 戰役撤離傳送點（閃爍菱形）
+	for node in get_tree().get_nodes_in_group("stage_exits"):
+		var ex := node as Node2D
+		if is_instance_valid(ex):
+			var ep := MAP_ORIGIN + ex.global_position * SCALE_INV
+			var ec := S0 if blink else S1
+			draw_line(ep + Vector2(0, -3.5), ep + Vector2(3.5, 0), ec, 1.5)
+			draw_line(ep + Vector2(3.5, 0), ep + Vector2(0, 3.5), ec, 1.5)
+			draw_line(ep + Vector2(0, 3.5), ep + Vector2(-3.5, 0), ec, 1.5)
+			draw_line(ep + Vector2(-3.5, 0), ep + Vector2(0, -3.5), ec, 1.5)
+
 	# 主角亮點
 	if is_instance_valid(player):
 		var pp := MAP_ORIGIN + player.global_position * SCALE_INV

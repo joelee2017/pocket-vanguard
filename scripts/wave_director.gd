@@ -28,8 +28,12 @@ var battlefield: Rect2 = Rect2(0, 0, 1152, 896)
 var view_rect: Rect2 = Rect2(0, 0, 384, 296)
 var obstacle_rects: Array[Rect2] = []
 var active: bool = true
+var stage_data: StageData = null
+var campaign_mode: bool = true
 
 var _wave: int = 1
+var _stage_wave_count: int = 1
+var _stage_cleared: bool = false
 var _wave_timer: float = 0.0
 var _spawn_timer: float = 0.6
 var _rush_done: bool = false
@@ -37,8 +41,25 @@ var _current_boss: Node2D = null
 var _supply_timer: float = 25.0
 
 
+func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = false) -> void:
+	stage_data = p_stage
+	campaign_mode = p_campaign
+	_stage_wave_count = 1
+	_stage_cleared = false
+	_wave_timer = 0.0
+	_rush_done = false
+	_current_boss = null
+	_supply_timer = 22.0
+	if reset_all:
+		_wave = 1
+	if p_stage and _wave >= 2:
+		_spawn_wave_turrets(p_stage.turret_base_count)
+
+
 func _physics_process(delta: float) -> void:
 	if not active or not is_instance_valid(player) or not enemies_container:
+		return
+	if _stage_cleared:
 		return
 
 	_wave_timer += delta
@@ -49,20 +70,32 @@ func _physics_process(delta: float) -> void:
 	if _wave_timer >= wave_duration:
 		_wave_timer -= wave_duration
 		_wave += 1
+		_stage_wave_count += 1
 		_rush_done = false
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.set_wave(_wave)
 		if _wave >= 2:
 			_spawn_wave_turrets()
-		# 第 3 波先鋒、第 6 波紅肩、第 9 波要塞；第 12 波起進入 Loop 強化輪迴（第 18 波起加派先鋒護衛）
-		if _wave % 3 == 0 and not is_instance_valid(_current_boss):
-			var loop_lv := int((_wave - 3) / 9)
-			var boss_data := _pick_boss_for_wave(_wave)
+		var need_boss: bool = false
+		if campaign_mode and stage_data:
+			need_boss = (_stage_wave_count >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss)
+		else:
+			need_boss = (_wave % 3 == 0) and not is_instance_valid(_current_boss)
+
+		if need_boss:
+			var loop_lv := maxi(0, int((_wave - 3) / 9))
+			var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
 			var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
 			if boss.has_signal("summon_requested"):
 				boss.summon_requested.connect(func(pos: Vector2) -> void:
 					spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
+				)
+			if boss.has_signal("killed"):
+				boss.killed.connect(func(_b: Node2D) -> void:
+					_current_boss = null
+					if campaign_mode:
+						_stage_cleared = true
 				)
 			_current_boss = boss
 			boss_spawned.emit(boss)
@@ -85,6 +118,8 @@ func get_time_to_next_wave() -> float:
 
 
 func is_next_wave_boss() -> bool:
+	if campaign_mode and stage_data:
+		return (_stage_wave_count + 1 >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss) and not _stage_cleared
 	return ((_wave + 1) % 3 == 0)
 
 
@@ -97,6 +132,13 @@ func spawn_enemy(enemy_data: EnemyData, pos: Vector2 = Vector2.INF, loop_lv: int
 	enemies_container.add_child(e)
 	e.apply_data(enemy_data, _wave, loop_lv)
 	return e
+
+
+func _pick_boss_by_tier(tier: int) -> EnemyData:
+	match tier:
+		0: return DATA_BOSS_VANGUARD
+		1: return DATA_BOSS_CRIMSON
+		_: return DATA_BOSS_FORTRESS
 
 
 func _pick_boss_for_wave(w: int) -> EnemyData:
@@ -162,7 +204,7 @@ func _try_spawn_supply_drop() -> void:
 	drops_container.add_child(drop)
 
 
-func _spawn_wave_turrets() -> void:
+func _spawn_wave_turrets(override_count: int = -1) -> void:
 	if not enemies_container or not is_instance_valid(player):
 		return
 	var active_turrets := 0
@@ -170,7 +212,7 @@ func _spawn_wave_turrets() -> void:
 		if "data" in child and child.data and child.data.behavior == EnemyData.Behavior.TURRET:
 			active_turrets += 1
 	var max_turrets := 3 if _wave >= 4 else 2
-	var want := 2 if _wave >= 4 else 1
+	var want: int = override_count if override_count >= 0 else (2 if _wave >= 4 else 1)
 	var to_spawn := mini(want, max_turrets - active_turrets)
 	for i in to_spawn:
 		var pos := _find_open_pos(160.0, 420.0, 48.0, 20.0)

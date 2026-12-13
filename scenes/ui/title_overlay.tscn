@@ -107,14 +107,23 @@ offset_bottom = 186.0
 theme_override_font_sizes/font_size = 12
 text = "機體：雙肩軌道砲"
 
-[node name="PaletteBtn" type="Button" parent="Panel"]
+[node name="ModeBtn" type="Button" parent="Panel"]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 192.0
+offset_right = 168.0
+offset_bottom = 218.0
+theme_override_font_sizes/font_size = 11
+text = "模式：戰役"
+
+[node name="PaletteBtn" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 176.0
+offset_top = 192.0
 offset_right = 302.0
 offset_bottom = 218.0
-theme_override_font_sizes/font_size = 12
-text = "色盤：DMG 經典綠"
+theme_override_font_sizes/font_size = 11
+text = "色盤：DMG綠"
 
 [node name="StartBtn" type="Button" parent="Panel"]
 layout_mode = 0

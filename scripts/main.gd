@@ -8,6 +8,7 @@ const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_crate.tscn")
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
+const STAGE_EXIT_SCRIPT := preload("res://scripts/drops/stage_exit.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
@@ -83,6 +84,8 @@ func _ready() -> void:
 	wave_director.view_rect = vis
 	wave_director.obstacle_rects = _obstacle_rects
 	wave_director.boss_spawned.connect(boss_bar.bind_boss)
+	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
+	wave_director.configure_stage(STAGES[0], is_campaign, true)
 
 	minimap.player = player
 	minimap.enemies_container = enemies
@@ -95,6 +98,8 @@ func _ready() -> void:
 
 	level_up_overlay.player = player
 	title_overlay.player = player
+	if title_overlay.has_signal("start_requested"):
+		title_overlay.start_requested.connect(_on_title_start)
 	pause_overlay.block_toggle = func() -> bool:
 		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible
 	touch_controls.block_controls = func() -> bool:
@@ -197,8 +202,62 @@ func _on_boss_killed(pos: Vector2) -> void:
 	crate.player = player
 	crate.collected.connect(func() -> void:
 		level_up_overlay.queue_boss_reward()
+		var g := get_tree().get_first_node_in_group("game_state")
+		if g and "campaign_mode" in g and g.campaign_mode:
+			_spawn_stage_exit(pos)
 	)
 	drops.add_child(crate)
+
+
+func _on_title_start() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
+	wave_director.configure_stage(STAGES[_stage_idx], is_campaign, true)
+
+
+func _spawn_stage_exit(near_pos: Vector2) -> void:
+	if not get_tree().get_nodes_in_group("stage_exits").is_empty():
+		return
+	var exit_node := Node2D.new()
+	exit_node.set_script(STAGE_EXIT_SCRIPT)
+	var safe_pos := near_pos.clamp(WORLD_RECT.position + Vector2(64, 64), WORLD_RECT.end - Vector2(64, 64))
+	for rect in _obstacle_rects:
+		if rect.grow(28.0).has_point(safe_pos):
+			safe_pos = WORLD_RECT.get_center()
+			break
+	exit_node.global_position = safe_pos
+	exit_node.player = player
+	if _stage_idx >= STAGES.size() - 1:
+		exit_node.label_text = "撤離點 [進入下一輪迴]"
+	exit_node.exited.connect(_on_stage_exit_entered)
+	drops.add_child(exit_node)
+
+
+func _on_stage_exit_entered() -> void:
+	var next_idx := (_stage_idx + 1) % STAGES.size()
+	_advance_to_stage(next_idx)
+
+
+func _advance_to_stage(next_idx: int) -> void:
+	for container in [enemies, drops, projectiles, vfx]:
+		if is_instance_valid(container):
+			for child in container.get_children():
+				child.queue_free()
+	if is_instance_valid(player):
+		player.hp = mini(player.max_hp, player.hp + 2)
+		player.hp_changed.emit(player.hp, player.max_hp)
+		player.global_position = WORLD_RECT.get_center()
+	camera.global_position = WORLD_RECT.get_center()
+	camera.reset_smoothing()
+
+	_apply_stage(next_idx)
+	minimap.obstacle_rects = _obstacle_rects
+	wave_director.obstacle_rects = _obstacle_rects
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "stage_index" in game:
+		game.stage_index = next_idx
+	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
+	wave_director.configure_stage(STAGES[next_idx], is_campaign, false)
 
 
 func _on_player_died() -> void:

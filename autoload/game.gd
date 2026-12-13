@@ -25,6 +25,8 @@ var ult_charge: int = 0
 var ult_max: int = 20
 var skip_title_once: bool = false
 var selected_mecha_index: int = 1
+var campaign_mode: bool = true
+var stage_index: int = 0
 
 
 func _enter_tree() -> void:
@@ -42,6 +44,7 @@ func reset() -> void:
 	exp = 0
 	exp_to_next = 10
 	ult_charge = 0
+	stage_index = 0
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)

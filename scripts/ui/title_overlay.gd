@@ -7,6 +7,7 @@ var player: Node
 
 @onready var preview_tex: TextureRect = $Panel/PreviewBox/Sprite
 @onready var mecha_btn: Button = $Panel/MechaBtn
+@onready var mode_btn: Button = $Panel/ModeBtn
 @onready var palette_btn: Button = $Panel/PaletteBtn
 @onready var start_btn: Button = $Panel/StartBtn
 @onready var record_label: Label = $Panel/Record
@@ -17,6 +18,7 @@ func _ready() -> void:
 	PixelFontHelper.apply_to_tree(self)
 	start_btn.pressed.connect(_on_start_pressed)
 	mecha_btn.pressed.connect(_on_mecha_pressed)
+	mode_btn.pressed.connect(_on_mode_pressed)
 	palette_btn.pressed.connect(_on_palette_pressed)
 
 	var pal := get_node_or_null("/root/Palette")
@@ -47,14 +49,23 @@ func _refresh() -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
 		var idx: int = pal.current_index
-		var p_names := ["DMG 經典綠", "掌機冷白灰", "琥珀戰術"]
+		var p_names := ["DMG綠", "冷白灰", "琥珀棕"]
 		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
 		palette_btn.text = "色盤：%s" % p_str
+	if game and "campaign_mode" in game:
+		mode_btn.text = "模式：戰役3關" if game.campaign_mode else "模式：無盡生存"
 
 
 func _on_mecha_pressed() -> void:
 	if is_instance_valid(player) and player.has_method("_apply_mecha") and not player.mechas.is_empty():
 		player._apply_mecha((player.mecha_index + 1) % player.mechas.size())
+		_refresh()
+
+
+func _on_mode_pressed() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "campaign_mode" in game:
+		game.campaign_mode = not game.campaign_mode
 		_refresh()
 
 
