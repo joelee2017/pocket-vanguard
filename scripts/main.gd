@@ -9,6 +9,8 @@ const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_cra
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 const STAGE_EXIT_SCRIPT := preload("res://scripts/drops/stage_exit.gd")
+const RADIO_BRIEFING_SCRIPT := preload("res://scripts/ui/radio_briefing.gd")
+const VICTORY_OVERLAY_SCRIPT := preload("res://scripts/ui/victory_overlay.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
@@ -37,6 +39,8 @@ const STAGES: Array[StageData] = [
 var _obstacle_rects: Array[Rect2] = []
 var _cover_nodes: Array[Node] = []
 var _stage_idx: int = 0
+var _radio_briefing: Control
+var _victory_overlay: Control
 
 
 func _enter_tree() -> void:
@@ -93,17 +97,27 @@ func _ready() -> void:
 	minimap.obstacle_rects = _obstacle_rects
 	minimap.view_rect = vis
 	minimap.wave_director = wave_director
+	_radio_briefing = Control.new()
+	_radio_briefing.set_script(RADIO_BRIEFING_SCRIPT)
+	$UILayer.add_child(_radio_briefing)
+
+	_victory_overlay = Control.new()
+	_victory_overlay.set_script(VICTORY_OVERLAY_SCRIPT)
+	$UILayer.add_child(_victory_overlay)
+	_victory_overlay.loop_requested.connect(func() -> void: _advance_to_stage(0, false))
+	_victory_overlay.return_to_title_requested.connect(_return_to_title)
+
 	minimap.block_display = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
 
 	level_up_overlay.player = player
 	title_overlay.player = player
 	if title_overlay.has_signal("start_requested"):
 		title_overlay.start_requested.connect(_on_title_start)
 	pause_overlay.block_toggle = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
 	touch_controls.block_controls = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
 	pause_overlay.return_to_title_requested.connect(_return_to_title)
 	game_over_overlay.retry_requested.connect(_retry_game)
 	game_over_overlay.return_to_title_requested.connect(_return_to_title)
@@ -113,6 +127,8 @@ func _ready() -> void:
 	else:
 		title_overlay.visible = false
 		get_tree().paused = false
+		if is_campaign:
+			_show_stage_briefing(0)
 
 
 func _process(delta: float) -> void:
@@ -213,6 +229,15 @@ func _on_title_start() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
 	wave_director.configure_stage(STAGES[_stage_idx], is_campaign, true)
+	if is_campaign:
+		_show_stage_briefing(_stage_idx)
+
+
+func _show_stage_briefing(idx: int) -> void:
+	if idx < 0 or idx >= STAGES.size() or not is_instance_valid(_radio_briefing):
+		return
+	var st: StageData = STAGES[idx]
+	_radio_briefing.open(st.briefing_title, st.briefing_lines)
 
 
 func _spawn_stage_exit(near_pos: Vector2) -> void:
@@ -228,17 +253,19 @@ func _spawn_stage_exit(near_pos: Vector2) -> void:
 	exit_node.global_position = safe_pos
 	exit_node.player = player
 	if _stage_idx >= STAGES.size() - 1:
-		exit_node.label_text = "撤離點 [進入下一輪迴]"
+		exit_node.label_text = "撤離點 [完成最終任務]"
 	exit_node.exited.connect(_on_stage_exit_entered)
 	drops.add_child(exit_node)
 
 
 func _on_stage_exit_entered() -> void:
-	var next_idx := (_stage_idx + 1) % STAGES.size()
-	_advance_to_stage(next_idx)
+	if _stage_idx >= STAGES.size() - 1:
+		_victory_overlay.open()
+	else:
+		_advance_to_stage(_stage_idx + 1, true)
 
 
-func _advance_to_stage(next_idx: int) -> void:
+func _advance_to_stage(next_idx: int, show_briefing: bool = true) -> void:
 	for container in [enemies, drops, projectiles, vfx]:
 		if is_instance_valid(container):
 			for child in container.get_children():
@@ -258,6 +285,8 @@ func _advance_to_stage(next_idx: int) -> void:
 		game.stage_index = next_idx
 	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
 	wave_director.configure_stage(STAGES[next_idx], is_campaign, false)
+	if show_briefing and is_campaign:
+		_show_stage_briefing(next_idx)
 
 
 func _on_player_died() -> void:
