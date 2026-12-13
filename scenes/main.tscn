@@ -1,21 +1,19 @@
-[gd_scene format=4 uid="uid://6j57twb3e3o8"]
+[gd_scene format=3 uid="uid://6j57twb3e3o8"]
 
 [ext_resource type="Script" uid="uid://yy2tspvjcvsf" path="res://scripts/main.gd" id="1_sugp2"]
 [ext_resource type="PackedScene" uid="uid://c32k8hbjifspc" path="res://scenes/player.tscn" id="2_jyhfs"]
-[ext_resource type="TileSet" uid="uid://bx6ad1bgtwuja" path="res://art/battlefield_tileset.tres" id="2_tbgi4"]
-[ext_resource type="Script" uid="uid://4ipvdchprot1" path="res://scripts/player.gd" id="4_o6xl0"]
 [ext_resource type="Script" uid="uid://dhb4vucr2h06g" path="res://scripts/ui/hud.gd" id="5_tefeu"]
 [ext_resource type="Script" uid="uid://dgxe5uktsgdty" path="res://scripts/lock_on_system.gd" id="5_tipki"]
 [ext_resource type="Script" uid="uid://ctdyqiqnkq75w" path="res://scripts/lock_on_reticle.gd" id="6_85g3d"]
-[ext_resource type="Script" path="res://scripts/wave_director.gd" id="7_waved"]
+[ext_resource type="Script" uid="uid://wg4o6m4nruye" path="res://scripts/wave_director.gd" id="7_waved"]
 [ext_resource type="PackedScene" path="res://scenes/ui/level_up_overlay.tscn" id="8_lvlup"]
 [ext_resource type="PackedScene" path="res://scenes/ui/title_overlay.tscn" id="9_title"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_overlay.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/game_over_overlay.tscn" id="11_over"]
-[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="12_touch"]
-[ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="13_bossbar"]
-[ext_resource type="Script" path="res://scripts/battlefield.gd" id="14_bf"]
-[ext_resource type="Script" path="res://scripts/ui/minimap.gd" id="15_map"]
+[ext_resource type="Script" uid="uid://b1q78rvn4w51a" path="res://scripts/ui/touch_controls.gd" id="12_touch"]
+[ext_resource type="Script" uid="uid://doqf8pvbdvqfl" path="res://scripts/ui/boss_bar.gd" id="13_bossbar"]
+[ext_resource type="Script" uid="uid://d37nbav4vng5d" path="res://scripts/battlefield.gd" id="14_bf"]
+[ext_resource type="Script" uid="uid://blkqxoggoxas8" path="res://scripts/ui/minimap.gd" id="15_map"]
 
 [node name="Main" type="Node2D" unique_id=1694666308]
 script = ExtResource("1_sugp2")
@@ -23,7 +21,7 @@ script = ExtResource("1_sugp2")
 [node name="Battlefield" type="TileMapLayer" parent="." unique_id=2098217218]
 script = ExtResource("14_bf")
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=565659502]
 offset = Vector2(0, -12)
 limit_left = 0
 limit_top = -24
@@ -35,11 +33,8 @@ position_smoothing_speed = 8.0
 [node name="EntityContainer" type="Node2D" parent="." unique_id=1137360344]
 y_sort_enabled = true
 
-[node name="PlayerMecha" type="CharacterBody2D" parent="EntityContainer" unique_id=1024056639 instance=ExtResource("2_jyhfs")]
-collision_layer = 0
+[node name="PlayerMecha" parent="EntityContainer" unique_id=1024056639 instance=ExtResource("2_jyhfs")]
 collision_mask = 32
-motion_mode = 1
-script = ExtResource("4_o6xl0")
 
 [node name="Enemies" type="Node2D" parent="EntityContainer" unique_id=2007160140]
 y_sort_enabled = true
@@ -57,7 +52,7 @@ script = ExtResource("5_tipki")
 z_index = 20
 script = ExtResource("6_85g3d")
 
-[node name="WaveDirector" type="Node" parent="."]
+[node name="WaveDirector" type="Node" parent="." unique_id=1334708886]
 script = ExtResource("7_waved")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1669681446]
@@ -83,7 +78,6 @@ color = Color(0, 0, 0, 1)
 [node name="Title" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1541547419]
 layout_mode = 0
 offset_left = 4.0
-offset_top = 0.0
 offset_right = 270.0
 offset_bottom = 20.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -94,7 +88,6 @@ vertical_alignment = 1
 [node name="Info" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1806559063]
 layout_mode = 0
 offset_left = 266.0
-offset_top = 0.0
 offset_right = 380.0
 offset_bottom = 20.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -102,7 +95,7 @@ theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="ExpBarBg" type="ColorRect" parent="UILayer/TacticalHUD/Bar"]
+[node name="ExpBarBg" type="ColorRect" parent="UILayer/TacticalHUD/Bar" unique_id=885506896]
 layout_mode = 0
 offset_top = 20.0
 offset_right = 384.0
@@ -110,14 +103,12 @@ offset_bottom = 24.0
 mouse_filter = 2
 color = Color(0.33, 0.33, 0.33, 1)
 
-[node name="ExpBarFill" type="ColorRect" parent="UILayer/TacticalHUD/Bar/ExpBarBg"]
+[node name="ExpBarFill" type="ColorRect" parent="UILayer/TacticalHUD/Bar/ExpBarBg" unique_id=1480763161]
 layout_mode = 0
-offset_right = 0.0
 offset_bottom = 4.0
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="TouchControls" type="Control" parent="UILayer"]
+[node name="TouchControls" type="Control" parent="UILayer" unique_id=210838276]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -127,7 +118,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("12_touch")
 
-[node name="BossBar" type="Control" parent="UILayer"]
+[node name="BossBar" type="Control" parent="UILayer" unique_id=901198659]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -137,7 +128,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("13_bossbar")
 
-[node name="Minimap" type="Control" parent="UILayer"]
+[node name="Minimap" type="Control" parent="UILayer" unique_id=1207302500]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -147,13 +138,10 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("15_map")
 
-[node name="LevelUpOverlay" parent="UILayer" instance=ExtResource("8_lvlup")]
-visible = false
+[node name="LevelUpOverlay" parent="UILayer" unique_id=701989805 instance=ExtResource("8_lvlup")]
 
-[node name="TitleOverlay" parent="UILayer" instance=ExtResource("9_title")]
+[node name="TitleOverlay" parent="UILayer" unique_id=1111568720 instance=ExtResource("9_title")]
 
-[node name="PauseOverlay" parent="UILayer" instance=ExtResource("10_pause")]
-visible = false
+[node name="PauseOverlay" parent="UILayer" unique_id=1213244559 instance=ExtResource("10_pause")]
 
-[node name="GameOverOverlay" parent="UILayer" instance=ExtResource("11_over")]
-visible = false
+[node name="GameOverOverlay" parent="UILayer" unique_id=202063636 instance=ExtResource("11_over")]
