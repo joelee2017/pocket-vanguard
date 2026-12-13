@@ -6,6 +6,8 @@ const ROWS: int = 56
 const TILE_PX: int = 16
 const WORLD_RECT := Rect2(0, 0, COLS * TILE_PX, ROWS * TILE_PX)
 
+const S0 := Color(1.0, 1.0, 1.0)
+const S1 := Color(0.66, 0.66, 0.66)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
@@ -87,6 +89,44 @@ func _populate_floor() -> void:
 
 
 func _draw() -> void:
+	var c := WORLD_RECT.get_center()
+	if floor_style == 0:
+		# 前線補給基地：中央大型機甲整備坪圓環 + 導引線 + H 停機標記
+		draw_arc(c, 74.0, 0.0, TAU, 36, S2, 3.0)
+		draw_arc(c, 64.0, 0.0, TAU, 36, S3, 1.5)
+		for i in 4:
+			var d := Vector2.from_angle(float(i) * PI * 0.5)
+			draw_line(c + d * 78.0, c + d * 136.0, S2, 2.0)
+		draw_line(c + Vector2(-14, -18), c + Vector2(-14, 18), S2, 3.0)
+		draw_line(c + Vector2(14, -18), c + Vector2(14, 18), S2, 3.0)
+		draw_line(c + Vector2(-14, 0), c + Vector2(14, 0), S2, 3.0)
+	elif floor_style == 1:
+		# 焦土工業廢墟：上下輸送軌道槽 + 斜紋警示帶 + 焦黑彈坑裂縫
+		for rail_y in [224.0, 672.0]:
+			draw_rect(Rect2(32.0, rail_y - 16.0, WORLD_RECT.size.x - 64.0, 32.0), Color(0.0, 0.0, 0.0, 0.22))
+			draw_line(Vector2(32.0, rail_y - 16.0), Vector2(WORLD_RECT.size.x - 32.0, rail_y - 16.0), S3, 2.0)
+			draw_line(Vector2(32.0, rail_y + 16.0), Vector2(WORLD_RECT.size.x - 32.0, rail_y + 16.0), S3, 2.0)
+			for sx in range(48, int(WORLD_RECT.size.x) - 48, 32):
+				draw_line(Vector2(sx, rail_y - 14.0), Vector2(sx + 14.0, rail_y + 14.0), S2, 2.0)
+		for crater in [Vector2(220, 448), Vector2(932, 448), Vector2(576, 150), Vector2(576, 746), Vector2(360, 310), Vector2(790, 586)]:
+			draw_circle(crater, 22.0, Color(0.0, 0.0, 0.0, 0.25))
+			draw_arc(crater, 22.0, 0.0, TAU, 16, S3, 1.5)
+			for k in 5:
+				var a := float(k) * (TAU / 5.0) + 0.3
+				draw_line(crater + Vector2.from_angle(a) * 10.0, crater + Vector2.from_angle(a) * 34.0, S3, 1.5)
+	elif floor_style == 2:
+		# 軌道要塞核心：中央反應爐大型同心陣列 + 八向能量導管
+		draw_circle(c, 118.0, Color(0.0, 0.0, 0.0, 0.24))
+		draw_arc(c, 118.0, 0.0, TAU, 48, S3, 3.0)
+		draw_arc(c, 96.0, 0.0, TAU, 40, S1, 1.5)
+		draw_arc(c, 52.0, 0.0, TAU, 32, S0, 2.0)
+		draw_arc(c, 26.0, 0.0, TAU, 24, S2, 2.0)
+		for i in 8:
+			var ang := float(i) * (TAU / 8.0)
+			var dir := Vector2.from_angle(ang)
+			draw_line(c + dir * 54.0, c + dir * 240.0, S3, 4.0)
+			draw_line(c + dir * 54.0, c + dir * 240.0, S1, 1.0)
+
 	# 戰場最外圍 4px 基地裝甲圍牆邊框
 	draw_rect(Rect2(Vector2.ZERO, WORLD_RECT.size), S3, false, 6.0)
 	draw_rect(Rect2(Vector2(4, 4), WORLD_RECT.size - Vector2(8, 8)), S2, false, 2.0)

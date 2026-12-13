@@ -139,10 +139,10 @@ func _apply_stage(idx: int) -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("apply_palette"):
 		pal.apply_palette(stage.palette_index)
-	_spawn_covers(stage.obstacle_rects)
+	_spawn_covers(stage.obstacle_rects, stage.floor_style)
 
 
-func _spawn_covers(rects: Array[Rect2] = []) -> void:
+func _spawn_covers(rects: Array[Rect2] = [], cover_style: int = 0) -> void:
 	for c in _cover_nodes:
 		if is_instance_valid(c):
 			c.queue_free()
@@ -155,7 +155,7 @@ func _spawn_covers(rects: Array[Rect2] = []) -> void:
 		var cover := StaticBody2D.new()
 		cover.set_script(COVER_SCRIPT)
 		entities.add_child(cover)
-		cover.setup(rect.position, rect.size)
+		cover.setup(rect.position, rect.size, cover_style)
 		_cover_nodes.append(cover)
 		_obstacle_rects.append(cover.world_rect)
 
