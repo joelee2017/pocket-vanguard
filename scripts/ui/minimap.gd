@@ -85,7 +85,7 @@ func _draw() -> void:
 	var time_str := "%02d:%02d" % [int(total_i / 60), total_i % 60]
 	var font := PixelFontHelper.get_crisp_font()
 	var ty := MAP_ORIGIN.y + MAP_SIZE.y + 2.0
-	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, MAP_SIZE.x + 2.0, 24.0), S3)
+	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, MAP_SIZE.x + 2.0, 35.0), S3)
 	draw_string(font, Vector2(MAP_ORIGIN.x + 2.0, ty + 10.0), "時間 %s" % time_str, HORIZONTAL_ALIGNMENT_LEFT, MAP_SIZE.x, 10, S0)
 
 	if is_instance_valid(wave_director) and wave_director.has_method("get_time_to_next_wave"):
@@ -94,3 +94,11 @@ func _draw() -> void:
 		var wave_str := "⚠BOSS %02ds" % rem if (next_boss and rem <= 6) else ("下波 %02ds" % rem)
 		var w_col := S0 if (next_boss and rem <= 6 and blink) else S1
 		draw_string(font, Vector2(MAP_ORIGIN.x + 2.0, ty + 21.0), wave_str, HORIZONTAL_ALIGNMENT_LEFT, MAP_SIZE.x, 10, w_col)
+
+	var dash_cd: float = player.dash_cooldown_left if (is_instance_valid(player) and "dash_cooldown_left" in player) else 0.0
+	var dash_str := "衝:OK" if dash_cd <= 0.05 else ("衝:%.1f" % dash_cd)
+	var ult_c: int = game.ult_charge if (game and "ult_charge" in game) else 0
+	var ult_m: int = game.ult_max if (game and "ult_max" in game) else 15
+	var ult_str := "[Q]爆" if ult_c >= ult_m else ("爆:%d/%d" % [ult_c, ult_m])
+	var u_col := S0 if (ult_c >= ult_m and blink) else S1
+	draw_string(font, Vector2(MAP_ORIGIN.x + 2.0, ty + 32.0), "%s %s" % [dash_str, ult_str], HORIZONTAL_ALIGNMENT_LEFT, MAP_SIZE.x + 4.0, 9, u_col)

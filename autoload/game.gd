@@ -7,6 +7,7 @@ signal exp_changed(exp: int, exp_to_next: int, level: int)
 signal level_up_requested(new_level: int)
 signal enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int)
 signal boss_killed(pos: Vector2)
+signal ult_changed(charge: int, max_charge: int)
 
 const SAVE_PATH := "user://save.cfg"
 
@@ -20,6 +21,8 @@ var wave: int = 1
 var level: int = 1
 var exp: int = 0
 var exp_to_next: int = 10
+var ult_charge: int = 0
+var ult_max: int = 15
 var skip_title_once: bool = false
 var selected_mecha_index: int = 1
 
@@ -38,9 +41,11 @@ func reset() -> void:
 	level = 1
 	exp = 0
 	exp_to_next = 10
+	ult_charge = 0
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)
+	ult_changed.emit(ult_charge, ult_max)
 
 
 func load_high_score() -> void:
@@ -96,5 +101,16 @@ func set_wave(new_wave: int) -> void:
 func notify_enemy_killed(pos: Vector2, score_value: int, drop_count: int, exp_per_drop: int, is_boss: bool = false) -> void:
 	add_score(score_value)
 	enemy_killed.emit(pos, drop_count, exp_per_drop)
+	if ult_charge < ult_max:
+		ult_charge = mini(ult_max, ult_charge + (5 if is_boss else 1))
+		ult_changed.emit(ult_charge, ult_max)
 	if is_boss:
 		boss_killed.emit(pos)
+
+
+func consume_ult() -> bool:
+	if ult_charge < ult_max:
+		return false
+	ult_charge = 0
+	ult_changed.emit(ult_charge, ult_max)
+	return true

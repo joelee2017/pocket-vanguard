@@ -9,8 +9,12 @@ const S3 := Color(0.0, 0.0, 0.0, 0.55)
 
 const JOY_BASE_POS := Vector2(54.0, 266.0)
 const JOY_RADIUS: float = 28.0
-const FIRE_BTN_POS := Vector2(330.0, 266.0)
-const FIRE_BTN_RADIUS: float = 24.0
+const FIRE_BTN_POS := Vector2(338.0, 268.0)
+const FIRE_BTN_RADIUS: float = 22.0
+const DASH_BTN_POS := Vector2(284.0, 282.0)
+const DASH_BTN_RADIUS: float = 16.0
+const ULT_BTN_POS := Vector2(338.0, 214.0)
+const ULT_BTN_RADIUS: float = 16.0
 const PAUSE_RECT := Rect2(346.0, 28.0, 32.0, 18.0)
 
 var block_controls: Callable
@@ -84,6 +88,16 @@ func _handle_touch_down(idx: int, pos: Vector2) -> void:
 		move_vector = Vector2.ZERO
 		return
 
+	# 右下衝刺按鈕 [衝]
+	if pos.distance_to(DASH_BTN_POS) <= DASH_BTN_RADIUS + 4.0:
+		_tap_action(&"dash")
+		return
+
+	# 右側爆發按鈕 [爆]（集滿才有效）
+	if pos.distance_to(ULT_BTN_POS) <= ULT_BTN_RADIUS + 4.0:
+		_tap_action(&"ultimate")
+		return
+
 	# 右半畫面：開火按鈕
 	if pos.y > 24.0 and pos.x >= 192.0 and _fire_touch_id == -1:
 		_fire_touch_id = idx
@@ -113,6 +127,17 @@ func _update_joystick(pos: Vector2) -> void:
 		move_vector = delta / minf(len, JOY_RADIUS)
 		if move_vector.length() > 1.0:
 			move_vector = move_vector.normalized()
+
+
+func _tap_action(act: StringName) -> void:
+	var down := InputEventAction.new()
+	down.action = act
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := InputEventAction.new()
+	up.action = act
+	up.pressed = false
+	Input.parse_input_event.call_deferred(up)
 
 
 func _set_shoot(active: bool) -> void:
@@ -150,6 +175,18 @@ func _draw() -> void:
 	# 準星圖示（代表射擊）
 	draw_line(FIRE_BTN_POS + Vector2(-8, 0), FIRE_BTN_POS + Vector2(8, 0), S0, 1.5)
 	draw_line(FIRE_BTN_POS + Vector2(0, -8), FIRE_BTN_POS + Vector2(0, 8), S0, 1.5)
+
+	# 右下衝刺小按鈕
+	draw_circle(DASH_BTN_POS, DASH_BTN_RADIUS, S3)
+	draw_arc(DASH_BTN_POS, DASH_BTN_RADIUS, 0.0, TAU, 20, S1, 1.5)
+	draw_string(PixelFontHelper.get_crisp_font(), DASH_BTN_POS + Vector2(-8, 4), "衝", HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
+
+	# 集滿能量顯示 [爆] 鈕
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "ult_charge" in game and game.ult_charge >= game.ult_max:
+		draw_circle(ULT_BTN_POS, ULT_BTN_RADIUS, S1)
+		draw_arc(ULT_BTN_POS, ULT_BTN_RADIUS, 0.0, TAU, 20, S0, 2.0)
+		draw_string(PixelFontHelper.get_crisp_font(), ULT_BTN_POS + Vector2(-8, 4), "爆", HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
 
 	# 右上暫停按鈕 [II]
 	draw_rect(PAUSE_RECT, S3)

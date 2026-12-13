@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1")
 id = &"boss_vanguard"
-display_name = "突擊重甲隊長"
+display_name = "履帶重工戰鬥機"
 move_speed = 38.0
 base_hp = 45
 hp_wave_step = 0
