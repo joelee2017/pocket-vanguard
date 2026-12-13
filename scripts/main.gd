@@ -125,7 +125,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
 		_apply_stage((_stage_idx + 1) % STAGES.size())
 		minimap.obstacle_rects = _obstacle_rects
 		wave_director.obstacle_rects = _obstacle_rects
