@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StageData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/stage_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stage_index = 2
+stage_id = &"sector_02"
+stage_name = "SECTOR 02：焦土工業廢墟"
+palette_index = 2
+floor_style = 1
+obstacle_rects = Array[Rect2]([Rect2(220, 220, 128, 28), Rect2(804, 220, 128, 28), Rect2(220, 648, 128, 28), Rect2(804, 648, 128, 28), Rect2(320, 370, 28, 156), Rect2(804, 370, 28, 156), Rect2(488, 240, 176, 28), Rect2(488, 628, 176, 28)])
+waves_to_clear = 3
+boss_tier_override = 1
+turret_base_count = 2
+briefing_title = "作戰簡報 // SECTOR 02"
+briefing_lines = PackedStringArray("已抵達焦土工業廢墟，敵軍在此佈署了重型砲台陣地。", "利用廢墟高牆掩護推進，擊潰高速突擊機「紅肩」！")

@@ -9,6 +9,14 @@ const WORLD_RECT := Rect2(0, 0, COLS * TILE_PX, ROWS * TILE_PX)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
+var floor_style: int = 0
+
+
+func set_floor_style(style: int) -> void:
+	floor_style = style
+	_populate_floor()
+	queue_redraw()
+
 
 func _ready() -> void:
 	position = Vector2.ZERO
@@ -49,13 +57,32 @@ func _populate_floor() -> void:
 			var tile_id := 0  # 預設基本鋼板
 			if x == 0 or x == COLS - 1 or y == 0 or y == ROWS - 1:
 				tile_id = 2  # 最外圈警示斜紋邊界
-			elif (x >= 34 and x <= 37) or (y >= 26 and y <= 29):
-				# 中央十字戰術通道
-				tile_id = 3 if (x + y) % 2 == 0 else 0
-			elif (x % 12 >= 4 and x % 12 <= 5) and (y % 10 >= 3 and y % 10 <= 4):
-				tile_id = 1  # 規律基地散熱格柵
-			elif (x * 7 + y * 13) % 29 == 0:
-				tile_id = 3  # 零星維修蓋板
+			elif floor_style == 1:
+				# 工業廢墟：水平輸送帶通道 ＋ 密集散熱格柵 ＋ 零星警示板
+				if (y >= 13 and y <= 15) or (y >= 40 and y <= 42):
+					tile_id = 2 if (x % 4 == 0) else 3
+				elif (x % 8 >= 3 and x % 8 <= 4) and (y % 8 >= 3 and y % 8 <= 4):
+					tile_id = 1
+				elif (x * 11 + y * 5) % 19 == 0:
+					tile_id = 3
+			elif floor_style == 2:
+				# 要塞核心：同心反應爐棋盤陣列 ＋ 高密度能量導管
+				var dx := absi(x - COLS / 2)
+				var dy := absi(y - ROWS / 2)
+				if (dx == 14 and dy <= 14) or (dy == 14 and dx <= 14):
+					tile_id = 2
+				elif (x + y) % 4 == 0:
+					tile_id = 3
+				elif dx % 6 == 0 and dy % 6 == 0:
+					tile_id = 1
+			else:
+				if (x >= 34 and x <= 37) or (y >= 26 and y <= 29):
+					# 中央十字戰術通道
+					tile_id = 3 if (x + y) % 2 == 0 else 0
+				elif (x % 12 >= 4 and x % 12 <= 5) and (y % 10 >= 3 and y % 10 <= 4):
+					tile_id = 1  # 規律基地散熱格柵
+				elif (x * 7 + y * 13) % 29 == 0:
+					tile_id = 3  # 零星維修蓋板
 			set_cell(Vector2i(x, y), tile_id, Vector2i.ZERO)
 
 

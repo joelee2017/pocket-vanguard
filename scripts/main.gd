@@ -8,6 +8,11 @@ const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 const SPECIAL_CRATE_SCENE: PackedScene = preload("res://scenes/drops/special_crate.tscn")
 const EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
+const STAGES: Array[StageData] = [
+	preload("res://data/stages/stage_01_outpost.tres"),
+	preload("res://data/stages/stage_02_foundry.tres"),
+	preload("res://data/stages/stage_03_citadel.tres"),
+]
 
 @onready var camera: Camera2D = $Camera2D
 @onready var entities: Node2D = $EntityContainer
@@ -26,8 +31,11 @@ const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 @onready var touch_controls: Control = $UILayer/TouchControls
 @onready var boss_bar: Control = $UILayer/BossBar
 @onready var minimap: Control = $UILayer/Minimap
+@onready var battlefield_layer: TileMapLayer = $Battlefield
 
 var _obstacle_rects: Array[Rect2] = []
+var _cover_nodes: Array[Node] = []
+var _stage_idx: int = 0
 
 
 func _enter_tree() -> void:
@@ -65,7 +73,7 @@ func _ready() -> void:
 	lock_on.battlefield = vis
 	reticle.lock_on = lock_on
 
-	_spawn_covers()
+	_apply_stage(0)
 
 	wave_director.player = player
 	wave_director.enemies_container = enemies
@@ -116,23 +124,39 @@ func _process(delta: float) -> void:
 		player.missile_pod.battlefield = vis
 
 
-func _spawn_covers() -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
+		_apply_stage((_stage_idx + 1) % STAGES.size())
+		minimap.obstacle_rects = _obstacle_rects
+		wave_director.obstacle_rects = _obstacle_rects
+
+
+func _apply_stage(idx: int) -> void:
+	_stage_idx = clampi(idx, 0, STAGES.size() - 1)
+	var stage: StageData = STAGES[_stage_idx]
+	if is_instance_valid(battlefield_layer) and battlefield_layer.has_method("set_floor_style"):
+		battlefield_layer.set_floor_style(stage.floor_style)
+	var pal := get_node_or_null("/root/Palette")
+	if pal and pal.has_method("apply_palette"):
+		pal.apply_palette(stage.palette_index)
+	_spawn_covers(stage.obstacle_rects)
+
+
+func _spawn_covers(rects: Array[Rect2] = []) -> void:
+	for c in _cover_nodes:
+		if is_instance_valid(c):
+			c.queue_free()
+	_cover_nodes.clear()
 	_obstacle_rects.clear()
-	var layouts := [
-		{"pos": Vector2(280, 224), "size": Vector2(48, 32)},
-		{"pos": Vector2(872, 224), "size": Vector2(48, 32)},
-		{"pos": Vector2(280, 672), "size": Vector2(48, 32)},
-		{"pos": Vector2(872, 672), "size": Vector2(48, 32)},
-		{"pos": Vector2(440, 340), "size": Vector2(32, 32)},
-		{"pos": Vector2(712, 340), "size": Vector2(32, 32)},
-		{"pos": Vector2(440, 556), "size": Vector2(32, 32)},
-		{"pos": Vector2(712, 556), "size": Vector2(32, 32)},
-	]
-	for cfg in layouts:
+	var source_rects: Array[Rect2] = rects
+	if source_rects.is_empty():
+		source_rects = STAGES[0].obstacle_rects
+	for rect in source_rects:
 		var cover := StaticBody2D.new()
 		cover.set_script(COVER_SCRIPT)
 		entities.add_child(cover)
-		cover.setup(cfg["pos"], cfg["size"])
+		cover.setup(rect.position, rect.size)
+		_cover_nodes.append(cover)
 		_obstacle_rects.append(cover.world_rect)
 
 
