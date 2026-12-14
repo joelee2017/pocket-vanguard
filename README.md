@@ -30,5 +30,5 @@
 
 ## 開發與匯出環境
 
-- **引擎**：Godot 4.7（GDScript）
+- **引擎**：Godot 4.8（GDScript）
 - **Web 匯出**：專案內建 `export_presets.cfg`（單執行緒 Web 預設，輸出路徑 `build/web/index.html`）。

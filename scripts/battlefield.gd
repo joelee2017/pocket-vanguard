@@ -22,6 +22,9 @@ func set_floor_style(style: int) -> void:
 
 func _ready() -> void:
 	position = Vector2.ZERO
+	# 降低地板與格線對比度，讓最深色 S3 專屬於機體、敵兵與子彈輪廓
+	RenderingServer.set_default_clear_color(Color(0.66, 0.66, 0.66, 1.0))
+	modulate = Color(1.0, 1.0, 1.0, 0.58)
 	tile_set = _build_tileset()
 	_populate_floor()
 	queue_redraw()

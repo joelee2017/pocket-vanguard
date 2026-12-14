@@ -11,6 +11,7 @@ const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 const STAGE_EXIT_SCRIPT := preload("res://scripts/drops/stage_exit.gd")
 const RADIO_BRIEFING_SCRIPT := preload("res://scripts/ui/radio_briefing.gd")
 const VICTORY_OVERLAY_SCRIPT := preload("res://scripts/ui/victory_overlay.gd")
+const HANDHELD_DECK_SCRIPT := preload("res://scripts/ui/handheld_deck.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
@@ -97,6 +98,11 @@ func _ready() -> void:
 	minimap.obstacle_rects = _obstacle_rects
 	minimap.view_rect = vis
 	minimap.wave_director = wave_director
+	var deck := Control.new()
+	deck.set_script(HANDHELD_DECK_SCRIPT)
+	$UILayer.add_child(deck)
+	$UILayer.move_child(deck, 0)
+
 	_radio_briefing = Control.new()
 	_radio_briefing.set_script(RADIO_BRIEFING_SCRIPT)
 	$UILayer.add_child(_radio_briefing)
@@ -135,6 +141,13 @@ func _process(delta: float) -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "elapsed_time" in game:
 		game.elapsed_time += delta
+	var vp := get_viewport_rect().size
+	if vp.y > 340.0:
+		camera.offset = Vector2(0.0, (vp.y - 320.0) * 0.5 - 12.0)
+		camera.limit_bottom = int(WORLD_RECT.end.y) + maxi(0, int(vp.y - 320.0))
+	else:
+		camera.offset = Vector2(0.0, -12.0)
+		camera.limit_bottom = int(WORLD_RECT.end.y)
 	if is_instance_valid(player):
 		camera.global_position = player.global_position
 	var vis := get_visible_battlefield()
@@ -183,8 +196,9 @@ func _spawn_covers(rects: Array[Rect2] = [], cover_style: int = 0) -> void:
 
 func get_visible_battlefield() -> Rect2:
 	var c := camera.get_screen_center_position()
-	# 攝影機視口高 320px，頂部 24px 被 HUD 遮住，故可視戰場高度為 296px
-	return Rect2(c.x - 192.0, c.y - 136.0, 384.0, 296.0)
+	var vp := get_viewport_rect().size
+	var play_h: float = 296.0 if vp.y > 340.0 else maxf(64.0, vp.y - 24.0)
+	return Rect2(c.x - vp.x * 0.5, c.y - vp.y * 0.5 + 24.0, vp.x, play_h)
 
 
 func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
