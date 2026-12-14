@@ -177,7 +177,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ultimate") and _ultimate:
 		_ultimate.try_activate(self, projectile_container, vfx_container)
 
-	var ult_active := _ultimate != null and _ultimate.step(delta, self, projectile_container, vfx_container)
+	var ult_active: bool = _ultimate != null and bool(_ultimate.step(delta, self, projectile_container, vfx_container))
 	if ult_active:
 		sprite.visible = int(_ultimate.active_timer * 16.0) % 2 == 0
 	elif _invuln_timer <= 0.0 and not sprite.visible:
