@@ -6,14 +6,9 @@ signal mecha_changed(mecha_name: String)
 signal hp_changed(hp: int, max_hp: int)
 signal died
 
-const PEA_BULLET_SCENE: PackedScene = preload("res://scenes/projectiles/pea_bullet.tscn")
-const MISSILE_SCENE: PackedScene = preload("res://scenes/projectiles/homing_missile.tscn")
-const FUNNEL_BIT_SCRIPT := preload("res://scripts/funnel_bit.gd")
-const EMP_EMITTER_SCRIPT := preload("res://scripts/emp_emitter.gd")
-const MUZZLE_FLASH_SCRIPT := preload("res://scripts/vfx/muzzle_flash.gd")
+const WEAPONS_SCRIPT := preload("res://scripts/player/player_weapons.gd")
+const ULTIMATE_SCRIPT := preload("res://scripts/player/player_ultimate.gd")
 const SMOKE_PUFF_SCRIPT := preload("res://scripts/vfx/smoke_puff.gd")
-const RING_SCRIPT := preload("res://scripts/vfx/explosion_ring.gd")
-const CLOSE_RANGE_CENTER_DIST: float = 24.0
 
 const DEFAULT_MECHAS: Array[MechaData] = [
 	preload("res://data/mechas/scopedog.tres"),
@@ -63,13 +58,10 @@ var _was_zero_dir: bool = true
 var _thruster_tick: int = 0
 var ult_duration: float = 1.8
 var ult_missile_damage: int = 1
-var _ult_active_timer: float = 0.0
-var _ult_wave_timer: float = 0.0
-var _ult_wave_index: int = 0
 var _overdrive_timer: float = 0.0
 var _mecha_frames: Array[SpriteFrames] = []
-var _funnel_bit: Node2D
-var _emp_emitter: Node2D
+var _weapons: Node
+var _ultimate: Node
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hurtbox: Area2D = $Hurtbox
@@ -111,48 +103,20 @@ func setup_combat(p_lock_on: Node, p_projectiles: Node2D, p_vfx: Node2D, p_battl
 	projectile_container = p_projectiles
 	vfx_container = p_vfx
 	bounds = p_battlefield
-	if missile_pod:
-		missile_pod.player = self
-		missile_pod.projectile_container = p_projectiles
-		missile_pod.vfx_container = p_vfx
-		missile_pod.battlefield = p_battlefield
-	if not _funnel_bit:
-		_funnel_bit = Node2D.new()
-		_funnel_bit.set_script(FUNNEL_BIT_SCRIPT)
-		_funnel_bit.top_level = true
-		add_child(_funnel_bit)
-	_funnel_bit.player = self
-	_funnel_bit.projectile_container = p_projectiles
-	_funnel_bit.vfx_container = p_vfx
-	if not _emp_emitter:
-		_emp_emitter = Node2D.new()
-		_emp_emitter.set_script(EMP_EMITTER_SCRIPT)
-		_emp_emitter.top_level = true
-		add_child(_emp_emitter)
-	_emp_emitter.player = self
+	if not _weapons:
+		_weapons = Node.new()
+		_weapons.set_script(WEAPONS_SCRIPT)
+		add_child(_weapons)
+	_weapons.setup(self, p_projectiles, p_vfx, p_battlefield)
+	if not _ultimate:
+		_ultimate = Node.new()
+		_ultimate.set_script(ULTIMATE_SCRIPT)
+		add_child(_ultimate)
 
 
 func grant_special(special_id: StringName) -> void:
-	match special_id:
-		&"twin_pea":
-			multi_shot = mini(4, multi_shot + 1)
-		&"overdrive_dmg":
-			bullet_damage += 1
-			if missile_pod:
-				missile_pod.missile_damage += 1
-			if _funnel_bit:
-				_funnel_bit.damage += 1
-		&"reactor_core":
-			max_hp += 2
-			hp = max_hp
-			move_speed += 15.0
-			hp_changed.emit(hp, max_hp)
-		&"funnel_bit":
-			if _funnel_bit:
-				_funnel_bit.bit_count += 1
-		&"emp_pulse":
-			if _emp_emitter:
-				_emp_emitter.activate_or_upgrade()
+	if _weapons:
+		_weapons.grant_special(self, special_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -210,18 +174,14 @@ func _physics_process(delta: float) -> void:
 			_start_dash(input_dir.normalized())
 	_was_zero_dir = (input_dir == Vector2.ZERO)
 
-	if Input.is_action_just_pressed("ultimate"):
-		_try_ultimate()
+	if Input.is_action_just_pressed("ultimate") and _ultimate:
+		_ultimate.try_activate(self, projectile_container, vfx_container)
 
-	if _ult_active_timer > 0.0:
-		_ult_active_timer = maxf(_ult_active_timer - delta, 0.0)
-		_ult_wave_timer -= delta
-		if _ult_wave_timer <= 0.0:
-			_fire_ult_wave()
-			_ult_wave_timer = 0.45
-		sprite.visible = int(_ult_active_timer * 16.0) % 2 == 0
-		if _ult_active_timer <= 0.0 and _invuln_timer <= 0.0:
-			sprite.visible = true
+	var ult_active := _ultimate != null and _ultimate.step(delta, self, projectile_container, vfx_container)
+	if ult_active:
+		sprite.visible = int(_ultimate.active_timer * 16.0) % 2 == 0
+	elif _invuln_timer <= 0.0 and not sprite.visible:
+		sprite.visible = true
 	_overdrive_timer = maxf(_overdrive_timer - delta, 0.0)
 
 	if _dash_timer > 0.0:
@@ -241,7 +201,7 @@ func _physics_process(delta: float) -> void:
 		sprite.visible = int(_invuln_timer * 18.0) % 2 == 0
 		if _invuln_timer <= 0.0:
 			sprite.visible = true
-	if _invuln_timer <= 0.0 and _dash_timer <= 0.0 and _ult_active_timer <= 0.0 and not hurtbox.get_overlapping_areas().is_empty():
+	if _invuln_timer <= 0.0 and _dash_timer <= 0.0 and not (_ultimate and _ultimate.is_active()) and not hurtbox.get_overlapping_areas().is_empty():
 		_handle_hit(hurtbox.get_overlapping_areas()[0])
 
 	var shooting := Input.is_action_pressed("shoot")
@@ -277,41 +237,8 @@ func _physics_process(delta: float) -> void:
 
 
 func shoot(target = null) -> void:
-	if not projectile_container:
-		return
-	var muzzle_pos := global_position + Vector2(muzzle_offset.x * facing, muzzle_offset.y)
-	var spawn_pos := muzzle_pos
-	var dir := Vector2(facing, 0.0)
-
-	if is_instance_valid(target):
-		var dist := global_position.distance_to(target.global_position)
-		# 貼臉 (< 24px) 改由機甲中心點發射，防止貼臉打空
-		if dist < CLOSE_RANGE_CENTER_DIST:
-			spawn_pos = global_position
-		var target_vel := Vector2.ZERO
-		if "velocity" in target:
-			target_vel = target.velocity
-		dir = InterceptMath.solve_direction(spawn_pos, bullet_speed, target.global_position, target_vel)
-
-	for i in multi_shot:
-		var spread := 0.0
-		if multi_shot > 1:
-			spread = deg_to_rad((float(i) - float(multi_shot - 1) * 0.5) * 6.0)
-		var bullet := PEA_BULLET_SCENE.instantiate() as Area2D
-		bullet.direction = dir.rotated(spread)
-		bullet.speed = bullet_speed
-		bullet.damage = bullet_damage
-		bullet.pierce_left = bullet_pierce
-		bullet.is_rail_beam = is_rail_beam
-		bullet.vfx_container = vfx_container
-		bullet.global_position = spawn_pos
-		projectile_container.add_child(bullet)
-
-	if vfx_container:
-		var flash := Node2D.new()
-		flash.set_script(MUZZLE_FLASH_SCRIPT)
-		flash.global_position = spawn_pos
-		vfx_container.add_child(flash)
+	if _weapons:
+		_weapons.shoot_primary(self, target as Node2D, projectile_container, vfx_container)
 
 
 func trigger_overdrive(duration: float = 8.0) -> void:
@@ -322,60 +249,6 @@ func _start_dash(dir: Vector2) -> void:
 	_dash_dir = dir
 	_dash_timer = 0.22
 	dash_cooldown_left = 2.4
-
-
-func _try_ultimate() -> void:
-	if _ult_active_timer > 0.0:
-		return
-	var game := get_tree().get_first_node_in_group("game_state")
-	if not game or not game.has_method("consume_ult") or not game.consume_ult():
-		return
-	var pal := get_node_or_null("/root/Palette")
-	if pal and pal.has_method("flash_invert"):
-		pal.flash_invert(2, 0.04)
-
-	# 1. 清除周圍 85px 敵彈並震傷近身敵兵
-	var r_sq := 85.0 * 85.0
-	for n in get_tree().root.find_children("*", "Area2D", true, false):
-		var a := n as Area2D
-		if (a.collision_layer & 8) != 0 and a.global_position.distance_squared_to(global_position) <= r_sq:
-			a.queue_free()
-	for n in get_tree().get_nodes_in_group("enemies"):
-		var e := n as Node2D
-		if is_instance_valid(e) and not e.is_queued_for_deletion():
-			if e.global_position.distance_squared_to(global_position) <= r_sq and e.has_method("take_damage"):
-				e.take_damage(2)
-	if vfx_container:
-		var ring := Node2D.new()
-		ring.set_script(RING_SCRIPT)
-		ring.radius = 85.0
-		ring.duration = 0.28
-		ring.global_position = global_position
-		vfx_container.add_child(ring)
-
-	# 2. 啟動持續型全彈發射（每 0.45 秒齊射 4 發追蹤飛彈）
-	_ult_active_timer = ult_duration
-	_ult_wave_index = 0
-	_fire_ult_wave()
-	_ult_wave_timer = 0.45
-
-
-func _fire_ult_wave() -> void:
-	if not projectile_container:
-		return
-	var targets := get_tree().get_nodes_in_group("enemies")
-	var base_ang: float = (TAU / 8.0) if (_ult_wave_index % 2 == 1) else 0.0
-	for i in 4:
-		var m := MISSILE_SCENE.instantiate() as Area2D
-		m.damage = ult_missile_damage
-		m.explosion_radius = 18.0
-		m.turn_rate_per_frame = 0.085
-		m.global_position = global_position + Vector2(0, -10)
-		var ang := base_ang + (TAU / 4.0) * float(i)
-		var assigned: Node2D = targets[(i + _ult_wave_index) % targets.size()] as Node2D if not targets.is_empty() else null
-		m.setup(Vector2.from_angle(ang), assigned, vfx_container)
-		projectile_container.add_child(m)
-	_ult_wave_index += 1
 
 
 func _update_visual(input_dir: Vector2) -> void:
@@ -399,13 +272,13 @@ func _handle_hit(area: Area2D) -> void:
 	# 如果是敵方砲彈（Layer 4 = bit 8），撞上時先銷毀砲彈
 	if (area.collision_layer & 8) != 0:
 		area.queue_free()
-	if _invuln_timer > 0.0 or _dash_timer > 0.0 or hp <= 0:
+	if _invuln_timer > 0.0 or _dash_timer > 0.0 or (_ultimate and _ultimate.is_active()) or hp <= 0:
 		return
 	take_damage(1)
 
 
 func take_damage(amount: int) -> void:
-	if _invuln_timer > 0.0 or _dash_timer > 0.0 or hp <= 0:
+	if _invuln_timer > 0.0 or _dash_timer > 0.0 or (_ultimate and _ultimate.is_active()) or hp <= 0:
 		return
 	hp = maxi(hp - amount, 0)
 	_invuln_timer = invuln_duration
