@@ -59,6 +59,7 @@ var _thruster_tick: int = 0
 var ult_duration: float = 1.8
 var ult_missile_damage: int = 1
 var _overdrive_timer: float = 0.0
+var stage_drift: Vector2 = Vector2.ZERO
 var _mecha_frames: Array[SpriteFrames] = []
 var _weapons: Node
 var _ultimate: Node
@@ -187,7 +188,7 @@ func _physics_process(delta: float) -> void:
 	if _dash_timer > 0.0:
 		velocity = _dash_dir * 290.0
 	else:
-		velocity = input_dir * move_speed
+		velocity = input_dir * move_speed + stage_drift
 	move_and_slide()
 	global_position = global_position.clamp(
 		bounds.position + bounds_margin,

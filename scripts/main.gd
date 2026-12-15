@@ -171,6 +171,8 @@ func _apply_stage(idx: int) -> void:
 	var stage: StageData = STAGES[_stage_idx]
 	if is_instance_valid(battlefield_layer) and battlefield_layer.has_method("set_floor_style"):
 		battlefield_layer.set_floor_style(stage.floor_style, stage.scroll_speed)
+	if is_instance_valid(player) and "stage_drift" in player:
+		player.stage_drift = Vector2(0.0, 18.0) if stage.scroll_speed.y > 0.0 else Vector2.ZERO
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("apply_palette"):
 		pal.apply_palette(stage.palette_index)
@@ -181,6 +183,9 @@ func _spawn_covers(rects: Array[Rect2] = [], cover_style: int = 0) -> void:
 	for c in _cover_nodes:
 		if is_instance_valid(c):
 			c.queue_free()
+	for sc in get_tree().get_nodes_in_group("scrolling_cargos"):
+		if is_instance_valid(sc):
+			sc.queue_free()
 	_cover_nodes.clear()
 	_obstacle_rects.clear()
 	var source_rects: Array[Rect2] = rects

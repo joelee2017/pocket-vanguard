@@ -16,6 +16,7 @@ const DATA_INTERCEPTOR: EnemyData = preload("res://data/enemies/interceptor.tres
 const DATA_SEEK_MINE: EnemyData = preload("res://data/enemies/seek_mine.tres")
 const DATA_GUNSHIP: EnemyData = preload("res://data/enemies/gunship.tres")
 const BOMB_ZONE_SCRIPT := preload("res://scripts/vfx/bomb_zone.gd")
+const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 const SUPPLY_DROP_SCRIPT := preload("res://scripts/drops/supply_drop.gd")
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
@@ -44,6 +45,7 @@ var _rush_done: bool = false
 var _current_boss: Node2D = null
 var _supply_timer: float = 25.0
 var _hazard_timer: float = 0.0
+var _cargo_timer: float = 2.6
 
 
 func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = false) -> void:
@@ -56,6 +58,7 @@ func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = fal
 	_current_boss = null
 	_supply_timer = 22.0
 	_hazard_timer = p_stage.forward_hazard_interval if p_stage else 0.0
+	_cargo_timer = 2.6
 	if reset_all:
 		_wave = 1
 	if p_stage and _wave >= 2:
@@ -118,6 +121,12 @@ func _physics_process(delta: float) -> void:
 		if _hazard_timer <= 0.0:
 			_spawn_forward_airstrike_lane()
 			_hazard_timer = stage_data.forward_hazard_interval
+
+	if stage_data and stage_data.scroll_speed != Vector2.ZERO:
+		_cargo_timer -= delta
+		if _cargo_timer <= 0.0:
+			_spawn_scrolling_cargo()
+			_cargo_timer = 2.8
 
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
@@ -216,6 +225,24 @@ func _spawn_forward_airstrike_lane() -> void:
 	bz.warn_duration = 1.25
 	bz.zone_size = Vector2(340.0, 36.0)
 	projectile_container.add_child(bz)
+
+
+func _spawn_scrolling_cargo() -> void:
+	if not enemies_container or not is_instance_valid(player):
+		return
+	var parent_node := enemies_container.get_parent()
+	if not parent_node:
+		return
+	var cargo := StaticBody2D.new()
+	cargo.set_script(COVER_SCRIPT)
+	parent_node.add_child(cargo)
+	var x_pos := randf_range(340.0, 812.0)
+	var y_pos := maxf(battlefield.position.y + 18.0, view_rect.position.y - 24.0)
+	var w := 64.0 if randf() < 0.5 else 44.0
+	cargo.setup(Vector2(x_pos, y_pos), Vector2(w, 24.0), 3)
+	cargo.scroll_velocity = Vector2(0.0, 95.0)
+	cargo.max_y = battlefield.end.y + 40.0
+	cargo.add_to_group("scrolling_cargos")
 
 
 func _random_edge_pos() -> Vector2:

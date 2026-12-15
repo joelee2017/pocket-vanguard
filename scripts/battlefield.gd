@@ -150,19 +150,26 @@ func _draw() -> void:
 			draw_line(c + dir * 54.0, c + dir * 240.0, S1, 1.0)
 
 	elif floor_style == 3:
-		# 高空強襲甲板：高速向下捲動的跑道箭頭與兩側風壓氣流線
+		# 高空強襲甲板：全幅向下高速捲動的鋼板接縫、中央跑道虛線、雲影塊與氣流速度線
 		var cx := c.x
 		var oy := _scroll_offset.y
 		for lane_x in [cx - 180.0, cx + 180.0]:
 			draw_line(Vector2(lane_x, 0.0), Vector2(lane_x, WORLD_RECT.size.y), S3, 3.0)
 		var y_start := -128.0 + oy
-		while y_start < WORLD_RECT.size.y + 64.0:
-			# 中央高速推進箭頭 (^^)
-			draw_line(Vector2(cx - 26.0, y_start + 18.0), Vector2(cx, y_start), S2, 2.5)
-			draw_line(Vector2(cx, y_start), Vector2(cx + 26.0, y_start + 18.0), S2, 2.5)
-			# 兩側氣流速度線
-			for wx in [110.0, 190.0, 962.0, 1042.0]:
-				draw_line(Vector2(wx, y_start), Vector2(wx, y_start + 36.0), S0, 1.5)
+		while y_start < WORLD_RECT.size.y + 128.0:
+			# 橫向甲板接縫與鉚釘帶（讓整個畫面明顯感覺在高速移動）
+			draw_line(Vector2(cx - 178.0, y_start), Vector2(cx + 178.0, y_start), S2, 2.0)
+			draw_line(Vector2(cx - 178.0, y_start + 64.0), Vector2(cx + 178.0, y_start + 64.0), S2, 1.0)
+			# 中央高速推進雙箭頭 (^^)
+			draw_line(Vector2(cx - 28.0, y_start + 22.0), Vector2(cx, y_start + 4.0), S1, 2.5)
+			draw_line(Vector2(cx, y_start + 4.0), Vector2(cx + 28.0, y_start + 22.0), S1, 2.5)
+			draw_rect(Rect2(cx - 3.0, y_start + 72.0, 6.0, 26.0), S0)
+			# 兩側高空雲影塊與密集氣流速度線
+			draw_rect(Rect2(60.0, y_start + 12.0, 74.0, 22.0), Color(0.0, 0.0, 0.0, 0.28))
+			draw_rect(Rect2(WORLD_RECT.size.x - 134.0, y_start + 52.0, 74.0, 22.0), Color(0.0, 0.0, 0.0, 0.28))
+			for wx in [42.0, 110.0, 196.0, 956.0, 1042.0, 1110.0]:
+				draw_line(Vector2(wx, y_start), Vector2(wx, y_start + 42.0), S0, 1.5)
+				draw_line(Vector2(wx + 18.0, y_start + 64.0), Vector2(wx + 18.0, y_start + 96.0), S1, 1.0)
 			y_start += 128.0
 
 	# 戰場最外圍 4px 基地裝甲圍牆邊框

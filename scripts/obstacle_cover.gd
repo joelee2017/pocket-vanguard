@@ -9,6 +9,16 @@ const S3 := Color(0.0, 0.0, 0.0)
 var box_size: Vector2 = Vector2(48, 32)
 var world_rect: Rect2 = Rect2()
 var style: int = 0
+var scroll_velocity: Vector2 = Vector2.ZERO
+var max_y: float = 960.0
+
+
+func _physics_process(delta: float) -> void:
+	if scroll_velocity != Vector2.ZERO:
+		global_position += scroll_velocity * delta
+		world_rect = Rect2(global_position - box_size * 0.5, box_size)
+		if global_position.y > max_y:
+			queue_free()
 
 
 func setup(center_pos: Vector2, p_size: Vector2, p_style: int = 0) -> void:
@@ -52,8 +62,20 @@ func _draw() -> void:
 		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S0, false, 1.0)
 		if box_size.x >= box_size.y:
 			draw_line(Vector2(-half.x + 6, 0), Vector2(half.x - 6, 0), S0, 2.0)
-		else:
+		elif style == 3:
+		# 高空強襲貨櫃路障：銀灰裝甲貨櫃 + 亮白方向箭頭
+		draw_rect(full, S3)
+		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S1)
+		draw_rect(Rect2(-half + Vector2(4, 4), box_size - Vector2(8, 8)), S2)
+		draw_line(Vector2(-half.x + 4, 0), Vector2(half.x - 4, 0), S0, 2.0)
+	else:
 			draw_line(Vector2(0, -half.y + 6), Vector2(0, half.y - 6), S0, 2.0)
+	elif style == 3:
+		# 高空強襲貨櫃路障：銀灰裝甲貨櫃 + 亮白方向箭頭
+		draw_rect(full, S3)
+		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S1)
+		draw_rect(Rect2(-half + Vector2(4, 4), box_size - Vector2(8, 8)), S2)
+		draw_line(Vector2(-half.x + 4, 0), Vector2(half.x - 4, 0), S0, 2.0)
 	else:
 		# 前線基地裝甲箱
 		draw_rect(full, S3)
