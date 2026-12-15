@@ -7,13 +7,14 @@ const S3 := Color(0.0, 0.0, 0.0)
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	resized.connect(queue_redraw)
 
 
 func _process(_delta: float) -> void:
-	var show_deck := size.y > 340.0
+	var vp := get_viewport_rect().size
+	var show_deck := vp.y > 340.0
 	if visible != show_deck:
 		visible = show_deck
 	if visible:
@@ -21,15 +22,16 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if size.y <= 340.0:
+	var vp := get_viewport_rect().size
+	if vp.y <= 340.0:
 		return
-	var deck_rect := Rect2(0.0, 320.0, size.x, size.y - 320.0)
+	var deck_rect := Rect2(0.0, 320.0, vp.x, vp.y - 320.0)
 	draw_rect(deck_rect, S3)
 	# 螢幕下緣雙層掌機邊框
-	draw_line(Vector2(0.0, 320.0), Vector2(size.x, 320.0), S1, 2.0)
-	draw_line(Vector2(0.0, 323.0), Vector2(size.x, 323.0), S2, 1.0)
+	draw_line(Vector2(0.0, 320.0), Vector2(vp.x, 320.0), S1, 2.0)
+	draw_line(Vector2(0.0, 323.0), Vector2(vp.x, 323.0), S2, 1.0)
 	# 掌機面板外框裝飾
-	var inner := Rect2(8.0, 330.0, size.x - 16.0, size.y - 340.0)
+	var inner := Rect2(8.0, 330.0, vp.x - 16.0, vp.y - 340.0)
 	draw_rect(inner, S2, false, 1.0)
 	var font := PixelFontHelper.get_crisp_font()
-	draw_string(font, Vector2(12.0, size.y - 16.0), "POCKET VANGUARD // TACTICAL DECK", HORIZONTAL_ALIGNMENT_CENTER, size.x - 24.0, 10, S2)
+	draw_string(font, Vector2(12.0, vp.y - 16.0), "POCKET VANGUARD // TACTICAL DECK", HORIZONTAL_ALIGNMENT_CENTER, vp.x - 24.0, 10, S2)

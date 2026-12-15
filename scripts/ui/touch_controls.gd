@@ -19,6 +19,7 @@ var _shoot_active: bool = false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_touch_enabled = DisplayServer.is_touchscreen_available()
 	visible = _touch_enabled
@@ -30,8 +31,9 @@ func _ready() -> void:
 
 
 func _get_layout() -> Dictionary:
-	var w := maxf(384.0, size.x)
-	var h := maxf(320.0, size.y)
+	var vp := get_viewport_rect().size
+	var w := maxf(384.0, vp.x)
+	var h := maxf(320.0, vp.y)
 	var is_portrait := h >= 400.0
 	if is_portrait:
 		var cy := 320.0 + clampf((h - 320.0) * 0.48, 62.0, 150.0)
@@ -113,7 +115,7 @@ func _handle_touch_down(idx: int, pos: Vector2) -> void:
 		Input.parse_input_event(ev)
 		return
 
-	var half_w := maxf(384.0, size.x) * 0.5
+	var half_w := maxf(384.0, get_viewport_rect().size.x) * 0.5
 	var joy_top: float = l["joy_top"]
 	if pos.y > joy_top and pos.x < half_w and _joy_touch_id == -1:
 		_joy_touch_id = idx
