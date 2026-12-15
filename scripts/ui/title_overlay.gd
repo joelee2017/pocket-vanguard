@@ -53,7 +53,7 @@ func _refresh() -> void:
 		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
 		palette_btn.text = "色盤：%s" % p_str
 	if game and "campaign_mode" in game:
-		mode_btn.text = "模式：戰役3關" if game.campaign_mode else "模式：無盡生存"
+		mode_btn.text = "模式：戰役4關" if game.campaign_mode else "模式：無盡生存"
 
 
 func _on_mecha_pressed() -> void:

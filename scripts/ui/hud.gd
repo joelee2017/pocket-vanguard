@@ -80,4 +80,7 @@ func _refresh() -> void:
 	var mecha_name := "機甲"
 	if is_instance_valid(_player) and _player.has_method("get_mecha_short_name"):
 		mecha_name = "狗" if _player.get_mecha_short_name() == "DOG" else "重砲"
-	info_label.text = "F1:%s F2:%s" % [pal_name, mecha_name]
+	var is_touch := DisplayServer.is_touchscreen_available()
+	if not is_touch and is_instance_valid(_player) and "touch_controls" in _player and is_instance_valid(_player.touch_controls) and "_touch_enabled" in _player.touch_controls:
+		is_touch = bool(_player.touch_controls._touch_enabled)
+	info_label.text = "" if is_touch else ("F1:%s F2:%s" % [pal_name, mecha_name])

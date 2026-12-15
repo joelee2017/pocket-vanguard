@@ -12,6 +12,10 @@ const DATA_BOSS_VANGUARD: EnemyData = preload("res://data/enemies/boss_vanguard.
 const DATA_BOSS_CRIMSON: EnemyData = preload("res://data/enemies/boss_crimson.tres")
 const DATA_BOSS_FORTRESS: EnemyData = preload("res://data/enemies/boss_fortress.tres")
 const DATA_TURRET: EnemyData = preload("res://data/enemies/bunker_turret.tres")
+const DATA_INTERCEPTOR: EnemyData = preload("res://data/enemies/interceptor.tres")
+const DATA_SEEK_MINE: EnemyData = preload("res://data/enemies/seek_mine.tres")
+const DATA_GUNSHIP: EnemyData = preload("res://data/enemies/gunship.tres")
+const BOMB_ZONE_SCRIPT := preload("res://scripts/vfx/bomb_zone.gd")
 const SUPPLY_DROP_SCRIPT := preload("res://scripts/drops/supply_drop.gd")
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
@@ -39,6 +43,7 @@ var _spawn_timer: float = 0.6
 var _rush_done: bool = false
 var _current_boss: Node2D = null
 var _supply_timer: float = 25.0
+var _hazard_timer: float = 0.0
 
 
 func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = false) -> void:
@@ -50,6 +55,7 @@ func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = fal
 	_rush_done = false
 	_current_boss = null
 	_supply_timer = 22.0
+	_hazard_timer = p_stage.forward_hazard_interval if p_stage else 0.0
 	if reset_all:
 		_wave = 1
 	if p_stage and _wave >= 2:
@@ -107,6 +113,12 @@ func _physics_process(delta: float) -> void:
 		_try_spawn_supply_drop()
 		_supply_timer = randf_range(35.0, 45.0)
 
+	if stage_data and stage_data.forward_hazard_interval > 0.0:
+		_hazard_timer -= delta
+		if _hazard_timer <= 0.0:
+			_spawn_forward_airstrike_lane()
+			_hazard_timer = stage_data.forward_hazard_interval
+
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		spawn_enemy(_pick_enemy_data())
@@ -161,15 +173,49 @@ func _spawn_scout_squad(count: int) -> void:
 
 func _pick_enemy_data() -> EnemyData:
 	var r := randf()
+	if stage_data and stage_data.floor_style == 3:
+		if r < 0.35:
+			return DATA_INTERCEPTOR
+		if r < 0.65:
+			return DATA_SEEK_MINE
+		if r < 0.85:
+			return DATA_TROOPER
+		return DATA_GUNSHIP
 	if _wave < 2:
 		return DATA_SCOUT
 	if _wave < 3:
 		return DATA_SCOUT if r < 0.72 else DATA_TROOPER
-	if r < 0.50:
+	if _wave < 5:
+		if r < 0.42:
+			return DATA_SCOUT
+		if r < 0.72:
+			return DATA_TROOPER
+		if r < 0.88:
+			return DATA_INTERCEPTOR
+		return DATA_TANK
+	if r < 0.28:
 		return DATA_SCOUT
-	if r < 0.82:
+	if r < 0.50:
 		return DATA_TROOPER
-	return DATA_TANK
+	if r < 0.68:
+		return DATA_INTERCEPTOR
+	if r < 0.82:
+		return DATA_SEEK_MINE
+	if r < 0.93:
+		return DATA_TANK
+	return DATA_GUNSHIP
+
+
+func _spawn_forward_airstrike_lane() -> void:
+	if not projectile_container or not is_instance_valid(player):
+		return
+	var bz := Node2D.new()
+	bz.set_script(BOMB_ZONE_SCRIPT)
+	bz.global_position = Vector2(view_rect.get_center().x, clampf(player.global_position.y + randf_range(-44.0, 44.0), battlefield.position.y + 40.0, battlefield.end.y - 40.0))
+	bz.player = player
+	bz.warn_duration = 1.25
+	bz.zone_size = Vector2(340.0, 36.0)
+	projectile_container.add_child(bz)
 
 
 func _random_edge_pos() -> Vector2:

@@ -6,7 +6,9 @@ extends Resource
 @export var stage_id: StringName = &"sector_01"
 @export var stage_name: String = "SECTOR 01：前線補給基地"
 @export var palette_index: int = 0
-@export var floor_style: int = 0  ## 0=基地十字, 1=工業廢墟, 2=要塞核心
+@export var floor_style: int = 0  ## 0=基地十字, 1=工業廢墟, 2=要塞核心, 3=高空強襲甲板
+@export var scroll_speed: Vector2 = Vector2.ZERO
+@export var forward_hazard_interval: float = 0.0
 @export var obstacle_rects: Array[Rect2] = []
 @export var waves_to_clear: int = 3
 @export var boss_tier_override: int = 0  ## 0=VANGUARD, 1=CRIMSON, 2=FORTRESS

@@ -6,6 +6,8 @@ signal hp_changed(hp: int, max_hp: int)
 signal summon_requested(pos: Vector2)
 
 const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_shell.tscn")
+const BOMB_ZONE_SCRIPT := preload("res://scripts/vfx/bomb_zone.gd")
+const RING_SCRIPT := preload("res://scripts/vfx/explosion_ring.gd")
 
 @export var data: EnemyData
 
@@ -26,6 +28,9 @@ var _anim_frame: int = 0
 var _boss_pattern: int = 0
 var _dash_timer: float = 0.0
 var _dash_cooldown: float = 5.0
+var _pass_dir: Vector2 = Vector2.ZERO
+var _mine_armed: bool = false
+var _mine_fuse: float = 0.65
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var barrel: Sprite2D = $Barrel
@@ -89,7 +94,43 @@ func _physics_process(delta: float) -> void:
 					for a in [-0.28, 0.0, 0.28]:
 						_fire_shell(dir.rotated(float(a)))
 				_shoot_timer = data.shoot_interval
+		elif data.behavior == EnemyData.Behavior.INTERCEPTOR:
+			var dist_sq := to_player.length_squared()
+			if _pass_dir == Vector2.ZERO or (dist_sq > 240.0 * 240.0 and _pass_dir.dot(dir) < 0.2):
+				_pass_dir = dir
+			velocity = _pass_dir * data.move_speed
+			global_position += velocity * delta
+			sprite.rotation = 0.0
+			if absf(velocity.x) > 1.0:
+				sprite.flip_h = velocity.x < 0.0
+			_shoot_timer -= delta
+			if _shoot_timer <= 0.0:
+				if dist_sq <= 220.0 * 220.0:
+					_fire_shell(dir)
+				_shoot_timer = data.shoot_interval
+		elif data.behavior == EnemyData.Behavior.GUNSHIP:
+			var dist := to_player.length()
+			var radial := dir * (1.0 if dist > 155.0 else (-0.8 if dist < 115.0 else 0.0))
+			var tangent := Vector2(-dir.y, dir.x) * 0.75
+			velocity = (radial + tangent).normalized() * data.move_speed
+			global_position += velocity * delta
+			sprite.rotation = 0.0
+			if absf(to_player.x) > 1.0:
+				sprite.flip_h = to_player.x < 0.0
+			_shoot_timer -= delta
+			if _shoot_timer <= 0.0:
+				_drop_bomb_zone(player.global_position)
+				_shoot_timer = data.shoot_interval
 		else:
+			if data.behavior == EnemyData.Behavior.SEEK_MINE:
+				if not _mine_armed and to_player.length_squared() <= 58.0 * 58.0:
+					_mine_armed = true
+				if _mine_armed:
+					_mine_fuse -= delta
+					speed_mult = 1.45
+					if _mine_fuse <= 0.0:
+						_detonate_mine(true)
+						return
 			velocity = dir * (data.move_speed * speed_mult)
 			global_position += velocity * delta
 			_resolve_obstacles()
@@ -210,10 +251,53 @@ func take_damage(amount: int) -> void:
 		_die()
 
 
+func _drop_bomb_zone(target_pos: Vector2) -> void:
+	if not projectile_container:
+		return
+	var bz := Node2D.new()
+	bz.set_script(BOMB_ZONE_SCRIPT)
+	bz.global_position = target_pos
+	bz.player = player
+	bz.warn_duration = 1.05
+	bz.zone_size = Vector2(52.0, 52.0)
+	projectile_container.add_child(bz)
+
+
+func _mine_splash() -> void:
+	if projectile_container:
+		var ring := Node2D.new()
+		ring.set_script(RING_SCRIPT)
+		ring.radius = 46.0
+		ring.duration = 0.24
+		ring.global_position = global_position
+		projectile_container.add_child(ring)
+	var r_sq := 46.0 * 46.0
+	for n in get_tree().get_nodes_in_group("enemies"):
+		var e := n as Node2D
+		if is_instance_valid(e) and not e.is_queued_for_deletion() and e.global_position.distance_squared_to(global_position) <= r_sq:
+			if e.has_method("take_damage"):
+				e.take_damage(2)
+
+
+func _detonate_mine(hurt_player: bool) -> void:
+	if not _alive:
+		return
+	_alive = false
+	remove_from_group("enemies")
+	_mine_splash()
+	if hurt_player and is_instance_valid(player) and player.global_position.distance_squared_to(global_position) <= 42.0 * 42.0:
+		if player.has_method("take_damage"):
+			player.take_damage(1)
+	killed.emit(self)
+	queue_free()
+
+
 func _die() -> void:
 	_alive = false
 	remove_from_group("enemies")
 	if data:
+		if data.behavior == EnemyData.Behavior.SEEK_MINE:
+			_mine_splash()
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
 			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop, data.is_boss)

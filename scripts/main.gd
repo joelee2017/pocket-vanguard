@@ -15,6 +15,7 @@ const HANDHELD_DECK_SCRIPT := preload("res://scripts/ui/handheld_deck.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
+	preload("res://data/stages/stage_03_sky_convoy.tres"),
 	preload("res://data/stages/stage_03_citadel.tres"),
 ]
 
@@ -169,7 +170,7 @@ func _apply_stage(idx: int) -> void:
 	_stage_idx = clampi(idx, 0, STAGES.size() - 1)
 	var stage: StageData = STAGES[_stage_idx]
 	if is_instance_valid(battlefield_layer) and battlefield_layer.has_method("set_floor_style"):
-		battlefield_layer.set_floor_style(stage.floor_style)
+		battlefield_layer.set_floor_style(stage.floor_style, stage.scroll_speed)
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("apply_palette"):
 		pal.apply_palette(stage.palette_index)

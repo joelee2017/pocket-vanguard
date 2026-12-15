@@ -2,7 +2,7 @@ class_name EnemyData
 extends Resource
 ## 敵兵數值資料（Resource）
 
-enum Behavior { CHASE, TANK, BOSS, TURRET }
+enum Behavior { CHASE, TANK, BOSS, TURRET, INTERCEPTOR, SEEK_MINE, GUNSHIP }
 enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
 
 @export var id: StringName = &"scout"

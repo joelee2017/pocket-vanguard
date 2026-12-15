@@ -5,6 +5,7 @@ const S0 := Color(1.0, 1.0, 1.0)
 const S1 := Color(0.66, 0.66, 0.66)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0, 0.72)
+const S3_SOLID := Color(0.0, 0.0, 0.0, 1.0)
 
 const MAP_ORIGIN := Vector2(6.0, 28.0)
 const MAP_SIZE := Vector2(72.0, 56.0)
@@ -111,7 +112,7 @@ func _draw() -> void:
 	var ty := MAP_ORIGIN.y + MAP_SIZE.y + 3.0
 	var panel_w := 112.0
 	var panel_h := 56.0
-	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S3)
+	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S3_SOLID)
 	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S1, false, 1.0)
 	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 12.0), "時間 %s" % time_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, S0)
 

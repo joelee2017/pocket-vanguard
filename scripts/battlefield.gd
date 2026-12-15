@@ -12,12 +12,23 @@ const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
 var floor_style: int = 0
+var scroll_speed: Vector2 = Vector2.ZERO
+var _scroll_offset: Vector2 = Vector2.ZERO
 
 
-func set_floor_style(style: int) -> void:
+func set_floor_style(style: int, p_scroll_speed: Vector2 = Vector2.ZERO) -> void:
 	floor_style = style
+	scroll_speed = p_scroll_speed
+	_scroll_offset = Vector2.ZERO
 	_populate_floor()
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if scroll_speed != Vector2.ZERO:
+		_scroll_offset.x = fposmod(_scroll_offset.x + scroll_speed.x * delta, 128.0)
+		_scroll_offset.y = fposmod(_scroll_offset.y + scroll_speed.y * delta, 128.0)
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -80,6 +91,14 @@ func _populate_floor() -> void:
 					tile_id = 3
 				elif dx % 6 == 0 and dy % 6 == 0:
 					tile_id = 1
+			elif floor_style == 3:
+				# 高空強襲輸送艦甲板：中央寬闊飛行跑道 + 兩側護欄警示帶
+				if x == 16 or x == COLS - 17:
+					tile_id = 2
+				elif x < 16 or x > COLS - 17:
+					tile_id = 1
+				elif x >= 35 and x <= 36 and (y % 4 != 0):
+					tile_id = 3
 			else:
 				if (x >= 34 and x <= 37) or (y >= 26 and y <= 29):
 					# 中央十字戰術通道
@@ -129,6 +148,22 @@ func _draw() -> void:
 			var dir := Vector2.from_angle(ang)
 			draw_line(c + dir * 54.0, c + dir * 240.0, S3, 4.0)
 			draw_line(c + dir * 54.0, c + dir * 240.0, S1, 1.0)
+
+	elif floor_style == 3:
+		# 高空強襲甲板：高速向下捲動的跑道箭頭與兩側風壓氣流線
+		var cx := c.x
+		var oy := _scroll_offset.y
+		for lane_x in [cx - 180.0, cx + 180.0]:
+			draw_line(Vector2(lane_x, 0.0), Vector2(lane_x, WORLD_RECT.size.y), S3, 3.0)
+		var y_start := -128.0 + oy
+		while y_start < WORLD_RECT.size.y + 64.0:
+			# 中央高速推進箭頭 (^^)
+			draw_line(Vector2(cx - 26.0, y_start + 18.0), Vector2(cx, y_start), S2, 2.5)
+			draw_line(Vector2(cx, y_start), Vector2(cx + 26.0, y_start + 18.0), S2, 2.5)
+			# 兩側氣流速度線
+			for wx in [110.0, 190.0, 962.0, 1042.0]:
+				draw_line(Vector2(wx, y_start), Vector2(wx, y_start + 36.0), S0, 1.5)
+			y_start += 128.0
 
 	# 戰場最外圍 4px 基地裝甲圍牆邊框
 	draw_rect(Rect2(Vector2.ZERO, WORLD_RECT.size), S3, false, 6.0)

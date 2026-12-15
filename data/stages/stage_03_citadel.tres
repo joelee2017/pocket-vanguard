@@ -4,14 +4,14 @@
 
 [resource]
 script = ExtResource("1")
-stage_index = 3
-stage_id = &"sector_03"
-stage_name = "SECTOR 03：軌道要塞核心"
-palette_index = 1
+stage_index = 4
+stage_id = &"sector_04"
+stage_name = "SECTOR 04：軌道要塞核心"
+palette_index = 0
 floor_style = 2
 obstacle_rects = Array[Rect2]([Rect2(496, 336, 160, 24), Rect2(496, 536, 160, 24), Rect2(416, 396, 24, 104), Rect2(712, 396, 24, 104), Rect2(200, 180, 64, 64), Rect2(888, 180, 64, 64), Rect2(200, 652, 64, 64), Rect2(888, 652, 64, 64)])
 waves_to_clear = 3
 boss_tier_override = 2
 turret_base_count = 2
-briefing_title = "最終作戰 // SECTOR 03"
+briefing_title = "最終作戰 // SECTOR 04"
 briefing_lines = PackedStringArray("警報！已深入敵軍軌道要塞中樞，反應爐外圍戒備森嚴。", "徹底摧毀「移動重裝要塞」，終結敵軍增援！")
