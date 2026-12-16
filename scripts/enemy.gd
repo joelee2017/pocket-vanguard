@@ -30,7 +30,7 @@ var _dash_timer: float = 0.0
 var _dash_cooldown: float = 5.0
 var _pass_dir: Vector2 = Vector2.ZERO
 var _mine_armed: bool = false
-var _mine_fuse: float = 0.85
+var _mine_fuse: float = 1.0
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var barrel: Sprite2D = $Barrel
@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 					_mine_armed = true
 				if _mine_armed:
 					_mine_fuse -= delta
-					speed_mult = 1.20
+					speed_mult = 1.05
 					if _mine_fuse <= 0.0:
 						_detonate_mine(true)
 						return
@@ -258,8 +258,8 @@ func _drop_bomb_zone(target_pos: Vector2) -> void:
 	bz.set_script(BOMB_ZONE_SCRIPT)
 	bz.global_position = target_pos
 	bz.player = player
-	bz.warn_duration = 1.35
-	bz.zone_size = Vector2(36.0, 36.0)
+	bz.warn_duration = 1.6
+	bz.zone_size = Vector2(28.0, 28.0)
 	projectile_container.add_child(bz)
 
 

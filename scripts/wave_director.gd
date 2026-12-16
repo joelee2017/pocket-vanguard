@@ -189,7 +189,7 @@ func _pick_enemy_data() -> EnemyData:
 			return DATA_SEEK_MINE
 		if r < 0.90:
 			return DATA_TROOPER
-		if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) < 2:
+		if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) < 1:
 			return DATA_GUNSHIP
 		return DATA_SCOUT
 	if _wave < 2:
@@ -224,8 +224,8 @@ func _spawn_forward_airstrike_lane() -> void:
 	bz.set_script(BOMB_ZONE_SCRIPT)
 	bz.global_position = Vector2(view_rect.get_center().x, clampf(player.global_position.y + randf_range(-44.0, 44.0), battlefield.position.y + 40.0, battlefield.end.y - 40.0))
 	bz.player = player
-	bz.warn_duration = 1.5
-	bz.zone_size = Vector2(200.0, 26.0)
+	bz.warn_duration = 1.75
+	bz.zone_size = Vector2(140.0, 22.0)
 	projectile_container.add_child(bz)
 
 

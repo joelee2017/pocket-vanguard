@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"seek_mine"
 display_name = "自爆推進機雷"
-move_speed = 48.0
+move_speed = 34.0
 base_hp = 2
 hp_wave_step = 5
 score_value = 20
