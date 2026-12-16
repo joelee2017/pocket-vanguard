@@ -169,9 +169,13 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
-		_apply_stage((_stage_idx + 1) % STAGES.size())
-		minimap.obstacle_rects = _obstacle_rects
-		wave_director.obstacle_rects = _obstacle_rects
+		var next_idx := (_stage_idx + 1) % STAGES.size()
+		_advance_to_stage(next_idx, false)
+		var target_wave := 1 + next_idx * 3
+		wave_director._wave = target_wave
+		var game := get_tree().get_first_node_in_group("game_state")
+		if game and game.has_method("set_wave"):
+			game.set_wave(target_wave)
 
 
 func _apply_stage(idx: int) -> void:
