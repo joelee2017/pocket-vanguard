@@ -157,9 +157,9 @@ func _draw() -> void:
 			draw_line(Vector2(lane_x, 0.0), Vector2(lane_x, WORLD_RECT.size.y), S3, 3.0)
 		var y_start := -128.0 + oy
 		while y_start < WORLD_RECT.size.y + 128.0:
-			# 橫向甲板接縫與鉚釘帶（讓整個畫面明顯感覺在高速移動）
-			draw_line(Vector2(cx - 178.0, y_start), Vector2(cx + 178.0, y_start), S2, 2.0)
-			draw_line(Vector2(cx - 178.0, y_start + 64.0), Vector2(cx + 178.0, y_start + 64.0), S2, 1.0)
+			# 全幅橫向甲板接縫（無論飛到地圖哪一側都能感受高速推進）
+			draw_line(Vector2(24.0, y_start), Vector2(WORLD_RECT.size.x - 24.0, y_start), S2, 2.0)
+			draw_line(Vector2(24.0, y_start + 64.0), Vector2(WORLD_RECT.size.x - 24.0, y_start + 64.0), S2, 1.0)
 			# 中央高速推進雙箭頭 (^^)
 			draw_line(Vector2(cx - 28.0, y_start + 22.0), Vector2(cx, y_start + 4.0), S1, 2.5)
 			draw_line(Vector2(cx, y_start + 4.0), Vector2(cx + 28.0, y_start + 22.0), S1, 2.5)
@@ -167,7 +167,7 @@ func _draw() -> void:
 			# 兩側高空雲影塊與密集氣流速度線
 			draw_rect(Rect2(60.0, y_start + 12.0, 74.0, 22.0), Color(0.0, 0.0, 0.0, 0.28))
 			draw_rect(Rect2(WORLD_RECT.size.x - 134.0, y_start + 52.0, 74.0, 22.0), Color(0.0, 0.0, 0.0, 0.28))
-			for wx in [42.0, 110.0, 196.0, 956.0, 1042.0, 1110.0]:
+			for wx in [42.0, 110.0, 196.0, 280.0, 872.0, 956.0, 1042.0, 1110.0]:
 				draw_line(Vector2(wx, y_start), Vector2(wx, y_start + 42.0), S0, 1.5)
 				draw_line(Vector2(wx + 18.0, y_start + 64.0), Vector2(wx + 18.0, y_start + 96.0), S1, 1.0)
 			y_start += 128.0

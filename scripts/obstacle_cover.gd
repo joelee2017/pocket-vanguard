@@ -62,13 +62,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S0, false, 1.0)
 		if box_size.x >= box_size.y:
 			draw_line(Vector2(-half.x + 6, 0), Vector2(half.x - 6, 0), S0, 2.0)
-		elif style == 3:
-		# 高空強襲貨櫃路障：銀灰裝甲貨櫃 + 亮白方向箭頭
-		draw_rect(full, S3)
-		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S1)
-		draw_rect(Rect2(-half + Vector2(4, 4), box_size - Vector2(8, 8)), S2)
-		draw_line(Vector2(-half.x + 4, 0), Vector2(half.x - 4, 0), S0, 2.0)
-	else:
+		else:
 			draw_line(Vector2(0, -half.y + 6), Vector2(0, half.y - 6), S0, 2.0)
 	elif style == 3:
 		# 高空強襲貨櫃路障：銀灰裝甲貨櫃 + 亮白方向箭頭

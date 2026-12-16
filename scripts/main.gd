@@ -12,6 +12,7 @@ const STAGE_EXIT_SCRIPT := preload("res://scripts/drops/stage_exit.gd")
 const RADIO_BRIEFING_SCRIPT := preload("res://scripts/ui/radio_briefing.gd")
 const VICTORY_OVERLAY_SCRIPT := preload("res://scripts/ui/victory_overlay.gd")
 const HANDHELD_DECK_SCRIPT := preload("res://scripts/ui/handheld_deck.gd")
+const WIND_STREAKS_SCRIPT := preload("res://scripts/vfx/wind_streaks.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
@@ -43,6 +44,7 @@ var _cover_nodes: Array[Node] = []
 var _stage_idx: int = 0
 var _radio_briefing: Control
 var _victory_overlay: Control
+var _wind_streaks: Control
 
 
 func _enter_tree() -> void:
@@ -99,6 +101,11 @@ func _ready() -> void:
 	minimap.obstacle_rects = _obstacle_rects
 	minimap.view_rect = vis
 	minimap.wave_director = wave_director
+	_wind_streaks = Control.new()
+	_wind_streaks.set_script(WIND_STREAKS_SCRIPT)
+	$UILayer.add_child(_wind_streaks)
+	$UILayer.move_child(_wind_streaks, 0)
+
 	var deck := Control.new()
 	deck.set_script(HANDHELD_DECK_SCRIPT)
 	$UILayer.add_child(deck)
@@ -173,6 +180,8 @@ func _apply_stage(idx: int) -> void:
 		battlefield_layer.set_floor_style(stage.floor_style, stage.scroll_speed)
 	if is_instance_valid(player) and "stage_drift" in player:
 		player.stage_drift = Vector2(0.0, 18.0) if stage.scroll_speed.y > 0.0 else Vector2.ZERO
+	if is_instance_valid(_wind_streaks) and _wind_streaks.has_method("set_active"):
+		_wind_streaks.set_active(stage.scroll_speed != Vector2.ZERO)
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("apply_palette"):
 		pal.apply_palette(stage.palette_index)
