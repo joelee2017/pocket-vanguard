@@ -258,8 +258,8 @@ func _drop_bomb_zone(target_pos: Vector2) -> void:
 	bz.set_script(BOMB_ZONE_SCRIPT)
 	bz.global_position = target_pos
 	bz.player = player
-	bz.warn_duration = 1.05
-	bz.zone_size = Vector2(52.0, 52.0)
+	bz.warn_duration = 1.35
+	bz.zone_size = Vector2(36.0, 36.0)
 	projectile_container.add_child(bz)
 
 

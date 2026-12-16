@@ -22,7 +22,7 @@ const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
 @export var wave_duration: float = 30.0
 @export var base_spawn_interval: float = 0.95
-@export var min_spawn_interval: float = 0.35
+@export var min_spawn_interval: float = 0.55
 @export var spawn_margin: float = 14.0
 
 var player: Node2D
@@ -131,7 +131,7 @@ func _physics_process(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		spawn_enemy(_pick_enemy_data())
-		_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.12)
+		_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06)
 
 
 func get_time_to_next_wave() -> float:
@@ -183,13 +183,15 @@ func _spawn_scout_squad(count: int) -> void:
 func _pick_enemy_data() -> EnemyData:
 	var r := randf()
 	if stage_data and stage_data.floor_style == 3:
-		if r < 0.35:
+		if r < 0.32:
 			return DATA_INTERCEPTOR
-		if r < 0.65:
+		if r < 0.60:
 			return DATA_SEEK_MINE
-		if r < 0.85:
+		if r < 0.90:
 			return DATA_TROOPER
-		return DATA_GUNSHIP
+		if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) < 2:
+			return DATA_GUNSHIP
+		return DATA_SCOUT
 	if _wave < 2:
 		return DATA_SCOUT
 	if _wave < 3:
@@ -222,9 +224,19 @@ func _spawn_forward_airstrike_lane() -> void:
 	bz.set_script(BOMB_ZONE_SCRIPT)
 	bz.global_position = Vector2(view_rect.get_center().x, clampf(player.global_position.y + randf_range(-44.0, 44.0), battlefield.position.y + 40.0, battlefield.end.y - 40.0))
 	bz.player = player
-	bz.warn_duration = 1.25
-	bz.zone_size = Vector2(340.0, 36.0)
+	bz.warn_duration = 1.5
+	bz.zone_size = Vector2(200.0, 26.0)
 	projectile_container.add_child(bz)
+
+
+func _count_enemies_of_behavior(beh: int) -> int:
+	if not enemies_container:
+		return 0
+	var cnt := 0
+	for c in enemies_container.get_children():
+		if "data" in c and c.data and c.data.behavior == beh:
+			cnt += 1
+	return cnt
 
 
 func _spawn_scrolling_cargo() -> void:

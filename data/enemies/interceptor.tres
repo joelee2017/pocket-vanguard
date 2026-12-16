@@ -8,7 +8,7 @@
 script = ExtResource("1")
 id = &"interceptor"
 display_name = "高速攔截機"
-move_speed = 135.0
+move_speed = 112.0
 base_hp = 2
 hp_wave_step = 4
 score_value = 25
@@ -16,7 +16,7 @@ drop_count = 1
 exp_per_drop = 2
 hurtbox_radius = 8.0
 behavior = 4
-shoot_interval = 1.25
+shoot_interval = 1.8
 projectile_speed = 138.0
 tex_frame_0 = ExtResource("2")
 tex_frame_1 = ExtResource("3")
