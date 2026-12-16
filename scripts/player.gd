@@ -59,6 +59,7 @@ var _thruster_tick: int = 0
 var ult_duration: float = 1.8
 var ult_missile_damage: int = 1
 var _overdrive_timer: float = 0.0
+var _boost_timer: float = 0.0
 var stage_drift: Vector2 = Vector2.ZERO
 var _mecha_frames: Array[SpriteFrames] = []
 var _weapons: Node
@@ -184,11 +185,13 @@ func _physics_process(delta: float) -> void:
 	elif _invuln_timer <= 0.0 and not sprite.visible:
 		sprite.visible = true
 	_overdrive_timer = maxf(_overdrive_timer - delta, 0.0)
+	_boost_timer = maxf(_boost_timer - delta, 0.0)
 
 	if _dash_timer > 0.0:
 		velocity = _dash_dir * 290.0
 	else:
-		velocity = input_dir * move_speed + stage_drift
+		var spd := move_speed * (1.55 if _boost_timer > 0.0 else 1.0)
+		velocity = input_dir * spd + stage_drift
 	move_and_slide()
 	global_position = global_position.clamp(
 		bounds.position + bounds_margin,
@@ -244,6 +247,10 @@ func shoot(target = null) -> void:
 
 func trigger_overdrive(duration: float = 8.0) -> void:
 	_overdrive_timer = maxf(_overdrive_timer, duration)
+
+
+func trigger_boost(duration: float = 1.25) -> void:
+	_boost_timer = maxf(_boost_timer, duration)
 
 
 func _start_dash(dir: Vector2) -> void:

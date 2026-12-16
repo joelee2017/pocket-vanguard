@@ -171,6 +171,19 @@ func _draw() -> void:
 				draw_line(Vector2(wx, y_start), Vector2(wx, y_start + 42.0), S0, 1.5)
 				draw_line(Vector2(wx + 18.0, y_start + 64.0), Vector2(wx + 18.0, y_start + 96.0), S1, 1.0)
 			y_start += 128.0
+		# 甲板固定設施：彈射軌導槽、攔截索與兩側主引擎排氣格柵
+		for rail_x in [cx - 46.0, cx + 46.0]:
+			draw_line(Vector2(rail_x, 40.0), Vector2(rail_x, WORLD_RECT.size.y - 40.0), S3, 3.0)
+			draw_line(Vector2(rail_x, 40.0), Vector2(rail_x, WORLD_RECT.size.y - 40.0), S1, 1.0)
+		for cable_y in [280.0, 616.0]:
+			draw_line(Vector2(cx - 176.0, cable_y), Vector2(cx + 176.0, cable_y), S3, 3.0)
+		for eng_pos in [Vector2(128, 224), Vector2(1024, 224), Vector2(128, 448), Vector2(1024, 448), Vector2(128, 672), Vector2(1024, 672)]:
+			var er := Rect2(eng_pos - Vector2(22, 22), Vector2(44, 44))
+			draw_rect(er, S3)
+			draw_rect(er.grow(-3.0), S2, false, 1.5)
+			for k in range(-14, 15, 7):
+				draw_line(eng_pos + Vector2(-14, k), eng_pos + Vector2(14, k), S1, 1.5)
+			draw_circle(eng_pos + Vector2(0, -18), 2.0, S0)
 
 	# 戰場最外圍 4px 基地裝甲圍牆邊框
 	draw_rect(Rect2(Vector2.ZERO, WORLD_RECT.size), S3, false, 6.0)

@@ -15,6 +15,15 @@ var _magnet_speed: float = 110.0
 var _age: float = 0.0
 
 
+func _ready() -> void:
+	add_to_group("exp_gems")
+
+
+func magnetize() -> void:
+	_magnetized = true
+	_magnet_speed = maxf(_magnet_speed, 220.0)
+
+
 func setup(p_player: Node2D, p_exp: int, p_battlefield: Rect2) -> void:
 	player = p_player
 	exp_value = p_exp

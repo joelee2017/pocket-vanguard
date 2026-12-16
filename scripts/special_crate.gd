@@ -10,6 +10,11 @@ const S3 := Color(0.0, 0.0, 0.0)
 var player: Node2D
 var _age: float = 0.0
 var _collected: bool = false
+var _magnetized: bool = false
+
+
+func magnetize() -> void:
+	_magnetized = true
 
 
 func _physics_process(delta: float) -> void:
@@ -25,6 +30,8 @@ func _physics_process(delta: float) -> void:
 			collected.emit()
 			queue_free()
 			return
+		elif _magnetized:
+			global_position += (to_p / dist) * 240.0 * delta
 		elif dist <= pickup_r:
 			global_position += (to_p / dist) * 160.0 * delta
 	queue_redraw()

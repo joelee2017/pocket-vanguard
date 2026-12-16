@@ -62,7 +62,18 @@ func _draw() -> void:
 		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S0, false, 1.0)
 		if box_size.x >= box_size.y:
 			draw_line(Vector2(-half.x + 6, 0), Vector2(half.x - 6, 0), S0, 2.0)
-		else:
+		elif style == 4:
+		# 艦載渦輪散熱塔 / 通訊塔（Stage 3 固定設施）
+		draw_rect(full, S3)
+		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S2)
+		draw_rect(Rect2(-half + Vector2(3, 3), box_size - Vector2(6, 6)), S1, false, 1.0)
+		var y_fin := -half.y + 8.0
+		while y_fin < half.y - 8.0:
+			draw_line(Vector2(-half.x + 5, y_fin), Vector2(half.x - 5, y_fin), S3, 2.0)
+			y_fin += 7.0
+		draw_circle(Vector2(0, -half.y + 6.0), 2.5, S0)
+		draw_circle(Vector2(0, half.y - 6.0), 2.5, S0)
+	else:
 			draw_line(Vector2(0, -half.y + 6), Vector2(0, half.y - 6), S0, 2.0)
 	elif style == 3:
 		# 高空強襲貨櫃路障：銀灰裝甲貨櫃 + 亮白方向箭頭
@@ -70,6 +81,17 @@ func _draw() -> void:
 		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S1)
 		draw_rect(Rect2(-half + Vector2(4, 4), box_size - Vector2(8, 8)), S2)
 		draw_line(Vector2(-half.x + 4, 0), Vector2(half.x - 4, 0), S0, 2.0)
+	elif style == 4:
+		# 艦載渦輪散熱塔 / 通訊塔（Stage 3 固定設施）
+		draw_rect(full, S3)
+		draw_rect(Rect2(-half + Vector2(2, 2), box_size - Vector2(4, 4)), S2)
+		draw_rect(Rect2(-half + Vector2(3, 3), box_size - Vector2(6, 6)), S1, false, 1.0)
+		var y_fin := -half.y + 8.0
+		while y_fin < half.y - 8.0:
+			draw_line(Vector2(-half.x + 5, y_fin), Vector2(half.x - 5, y_fin), S3, 2.0)
+			y_fin += 7.0
+		draw_circle(Vector2(0, -half.y + 6.0), 2.5, S0)
+		draw_circle(Vector2(0, half.y - 6.0), 2.5, S0)
 	else:
 		# 前線基地裝甲箱
 		draw_rect(full, S3)

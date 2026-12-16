@@ -13,6 +13,7 @@ const RADIO_BRIEFING_SCRIPT := preload("res://scripts/ui/radio_briefing.gd")
 const VICTORY_OVERLAY_SCRIPT := preload("res://scripts/ui/victory_overlay.gd")
 const HANDHELD_DECK_SCRIPT := preload("res://scripts/ui/handheld_deck.gd")
 const WIND_STREAKS_SCRIPT := preload("res://scripts/vfx/wind_streaks.gd")
+const BOOST_PAD_SCRIPT := preload("res://scripts/drops/boost_pad.gd")
 const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
@@ -185,7 +186,18 @@ func _apply_stage(idx: int) -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("apply_palette"):
 		pal.apply_palette(stage.palette_index)
-	_spawn_covers(stage.obstacle_rects, stage.floor_style)
+	var cover_style: int = 4 if stage.floor_style == 3 else stage.floor_style
+	_spawn_covers(stage.obstacle_rects, cover_style)
+	for bp in get_tree().get_nodes_in_group("boost_pads"):
+		if is_instance_valid(bp):
+			bp.queue_free()
+	if stage.floor_style == 3:
+		for pad_pos in [Vector2(576.0, 300.0), Vector2(576.0, 596.0)]:
+			var pad := Node2D.new()
+			pad.set_script(BOOST_PAD_SCRIPT)
+			pad.global_position = pad_pos
+			pad.player = player
+			drops.add_child(pad)
 
 
 func _spawn_covers(rects: Array[Rect2] = [], cover_style: int = 0) -> void:
@@ -235,6 +247,8 @@ func _on_level_up_requested(new_level: int) -> void:
 
 
 func _on_boss_killed(pos: Vector2) -> void:
+	get_tree().call_group("exp_gems", "magnetize")
+
 	var boom := Node2D.new()
 	boom.set_script(EXPLOSION_SCRIPT)
 	boom.scale_factor = 2.0
@@ -245,6 +259,8 @@ func _on_boss_killed(pos: Vector2) -> void:
 	var crate := SPECIAL_CRATE_SCENE.instantiate()
 	crate.global_position = pos.clamp(WORLD_RECT.position + Vector2(20, 20), WORLD_RECT.end - Vector2(20, 20))
 	crate.player = player
+	if crate.has_method("magnetize"):
+		crate.magnetize()
 	crate.collected.connect(func() -> void:
 		level_up_overlay.queue_boss_reward()
 		var g := get_tree().get_first_node_in_group("game_state")
