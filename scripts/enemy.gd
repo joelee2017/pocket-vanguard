@@ -30,7 +30,7 @@ var _dash_timer: float = 0.0
 var _dash_cooldown: float = 5.0
 var _pass_dir: Vector2 = Vector2.ZERO
 var _mine_armed: bool = false
-var _mine_fuse: float = 0.65
+var _mine_fuse: float = 0.85
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var barrel: Sprite2D = $Barrel
@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 					_mine_armed = true
 				if _mine_armed:
 					_mine_fuse -= delta
-					speed_mult = 1.45
+					speed_mult = 1.20
 					if _mine_fuse <= 0.0:
 						_detonate_mine(true)
 						return

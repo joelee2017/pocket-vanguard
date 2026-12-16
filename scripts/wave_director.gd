@@ -292,6 +292,8 @@ func _try_spawn_supply_drop() -> void:
 func _spawn_wave_turrets(override_count: int = -1) -> void:
 	if not enemies_container or not is_instance_valid(player):
 		return
+	if stage_data and stage_data.turret_base_count <= 0:
+		return
 	var active_turrets := 0
 	for child in enemies_container.get_children():
 		if "data" in child and child.data and child.data.behavior == EnemyData.Behavior.TURRET:
