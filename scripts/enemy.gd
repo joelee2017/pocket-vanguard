@@ -309,3 +309,13 @@ func _die() -> void:
 
 func is_alive() -> bool:
 	return _alive
+
+
+func _draw() -> void:
+	if not data:
+		return
+	if data.behavior == EnemyData.Behavior.INTERCEPTOR or data.behavior == EnemyData.Behavior.GUNSHIP:
+		var r := 8.5 if data.behavior == EnemyData.Behavior.GUNSHIP else 5.5
+		draw_set_transform(Vector2(0.0, 12.0), 0.0, Vector2(1.4, 0.55))
+		draw_circle(Vector2.ZERO, r, Color(0.0, 0.0, 0.0, 0.45))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -13,5 +13,7 @@ obstacle_rects = Array[Rect2]([Rect2(220, 220, 128, 28), Rect2(804, 220, 128, 28
 waves_to_clear = 3
 boss_tier_override = 1
 turret_base_count = 2
+enemy_pool = PackedStringArray("trooper", "tank")
+enemy_weights = PackedFloat32Array(0.65, 0.35)
 briefing_title = "作戰簡報 // SECTOR 02"
 briefing_lines = PackedStringArray("已抵達焦土工業廢墟，敵軍在此佈署了重型砲台陣地。", "利用廢墟高牆掩護推進，擊潰高速突擊機「紅肩」！")

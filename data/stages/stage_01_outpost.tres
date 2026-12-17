@@ -13,5 +13,7 @@ obstacle_rects = Array[Rect2]([Rect2(280, 224, 48, 32), Rect2(872, 224, 48, 32),
 waves_to_clear = 3
 boss_tier_override = 0
 turret_base_count = 1
+enemy_pool = PackedStringArray("scout", "trooper")
+enemy_weights = PackedFloat32Array(0.75, 0.25)
 briefing_title = "作戰簡報 // SECTOR 01"
 briefing_lines = PackedStringArray("前線補給基地已遭無人機群滲透。", "守住防線並擊破敵軍先鋒「履帶重工機」，開啟前往工業區的撤離通道！")

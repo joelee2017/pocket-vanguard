@@ -13,5 +13,7 @@ extends Resource
 @export var waves_to_clear: int = 3
 @export var boss_tier_override: int = 0  ## 0=VANGUARD, 1=CRIMSON, 2=FORTRESS
 @export var turret_base_count: int = 1
+@export var enemy_pool: PackedStringArray = PackedStringArray()
+@export var enemy_weights: PackedFloat32Array = PackedFloat32Array()
 @export var briefing_title: String = "通訊頻道：前線指揮部"
 @export var briefing_lines: PackedStringArray = PackedStringArray()

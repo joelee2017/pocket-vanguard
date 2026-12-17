@@ -60,6 +60,8 @@ func _ready() -> void:
 	var show_title := true
 	if game:
 		game.reset()
+		if "stage_count" in game:
+			game.stage_count = STAGES.size()
 		if game.skip_title_once:
 			show_title = false
 			game.skip_title_once = false
@@ -217,8 +219,9 @@ func _spawn_covers(rects: Array[Rect2] = [], cover_style: int = 0) -> void:
 	if source_rects.is_empty():
 		source_rects = STAGES[0].obstacle_rects
 	for rect in source_rects:
-		var cover := StaticBody2D.new()
+		var cover := AnimatableBody2D.new()
 		cover.set_script(COVER_SCRIPT)
+		cover.sync_to_physics = false
 		entities.add_child(cover)
 		cover.setup(rect.position, rect.size, cover_style)
 		_cover_nodes.append(cover)

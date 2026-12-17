@@ -71,45 +71,47 @@ func _physics_process(delta: float) -> void:
 	if _stage_cleared:
 		return
 
-	_wave_timer += delta
-	if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
-		_rush_done = true
-		_spawn_scout_squad(5)
+	var boss_active := is_instance_valid(_current_boss)
+	if not boss_active:
+		_wave_timer += delta
+		if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
+			_rush_done = true
+			_spawn_scout_squad(5)
 
-	if _wave_timer >= wave_duration:
-		_wave_timer -= wave_duration
-		_wave += 1
-		_stage_wave_count += 1
-		_rush_done = false
-		var game := get_tree().get_first_node_in_group("game_state")
-		if game:
-			game.set_wave(_wave)
-		if _wave >= 2:
-			_spawn_wave_turrets()
-		var need_boss: bool = false
-		if campaign_mode and stage_data:
-			need_boss = (_stage_wave_count >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss)
-		else:
-			need_boss = (_wave % 3 == 0) and not is_instance_valid(_current_boss)
+		if _wave_timer >= wave_duration:
+			_wave_timer -= wave_duration
+			_wave += 1
+			_stage_wave_count += 1
+			_rush_done = false
+			var game := get_tree().get_first_node_in_group("game_state")
+			if game:
+				game.set_wave(_wave)
+			if _wave >= 2:
+				_spawn_wave_turrets()
+			var need_boss: bool = false
+			if campaign_mode and stage_data:
+				need_boss = (_stage_wave_count >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss)
+			else:
+				need_boss = (_wave % 3 == 0) and not is_instance_valid(_current_boss)
 
-		if need_boss:
-			var loop_lv := maxi(0, int((_wave - 3) / 9))
-			var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
-			var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
-			if boss.has_signal("summon_requested"):
-				boss.summon_requested.connect(func(pos: Vector2) -> void:
-					spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
-				)
-			if boss.has_signal("killed"):
-				boss.killed.connect(func(_b: Node2D) -> void:
-					_current_boss = null
-					if campaign_mode:
-						_stage_cleared = true
-				)
-			_current_boss = boss
-			boss_spawned.emit(boss)
-			if loop_lv >= 2:
-				spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
+			if need_boss:
+				var loop_lv := maxi(0, int((_wave - 3) / 9))
+				var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
+				var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
+				if boss.has_signal("summon_requested"):
+					boss.summon_requested.connect(func(pos: Vector2) -> void:
+						spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
+					)
+				if boss.has_signal("killed"):
+					boss.killed.connect(func(_b: Node2D) -> void:
+						_current_boss = null
+						if campaign_mode:
+							_stage_cleared = true
+					)
+				_current_boss = boss
+				boss_spawned.emit(boss)
+				if loop_lv >= 2:
+					spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
 
 	_supply_timer -= delta
 	if _supply_timer <= 0.0:
@@ -128,10 +130,11 @@ func _physics_process(delta: float) -> void:
 			_spawn_scrolling_cargo()
 			_cargo_timer = 2.8
 
-	_spawn_timer -= delta
-	if _spawn_timer <= 0.0:
-		spawn_enemy(_pick_enemy_data())
-		_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06)
+	if not boss_active:
+		_spawn_timer -= delta
+		if _spawn_timer <= 0.0:
+			spawn_enemy(_pick_enemy_data())
+			_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06)
 
 
 func get_time_to_next_wave() -> float:
@@ -181,17 +184,15 @@ func _spawn_scout_squad(count: int) -> void:
 
 
 func _pick_enemy_data() -> EnemyData:
+	if campaign_mode and stage_data and not stage_data.enemy_pool.is_empty():
+		var picked_id := _pick_weighted_id(stage_data.enemy_pool, stage_data.enemy_weights)
+		if picked_id == "gunship":
+			var gun_cap := 1 if stage_data.floor_style == 3 else 2
+			if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) >= gun_cap:
+				picked_id = stage_data.enemy_pool[0]
+		return _enemy_by_id(picked_id)
+
 	var r := randf()
-	if stage_data and stage_data.floor_style == 3:
-		if r < 0.32:
-			return DATA_INTERCEPTOR
-		if r < 0.60:
-			return DATA_SEEK_MINE
-		if r < 0.90:
-			return DATA_TROOPER
-		if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) < 1:
-			return DATA_GUNSHIP
-		return DATA_SCOUT
 	if _wave < 2:
 		return DATA_SCOUT
 	if _wave < 3:
@@ -214,7 +215,36 @@ func _pick_enemy_data() -> EnemyData:
 		return DATA_SEEK_MINE
 	if r < 0.93:
 		return DATA_TANK
-	return DATA_GUNSHIP
+	if _count_enemies_of_behavior(EnemyData.Behavior.GUNSHIP) < 2:
+		return DATA_GUNSHIP
+	return DATA_TROOPER
+
+
+func _pick_weighted_id(pool: PackedStringArray, weights: PackedFloat32Array) -> String:
+	if weights.size() != pool.size() or pool.is_empty():
+		return pool[randi() % pool.size()] if not pool.is_empty() else "scout"
+	var total := 0.0
+	for w in weights:
+		total += maxf(0.0, w)
+	if total <= 0.0:
+		return pool[0]
+	var roll := randf() * total
+	var acc := 0.0
+	for i in pool.size():
+		acc += maxf(0.0, weights[i])
+		if roll <= acc:
+			return pool[i]
+	return pool[pool.size() - 1]
+
+
+func _enemy_by_id(eid: String) -> EnemyData:
+	match eid:
+		"trooper": return DATA_TROOPER
+		"tank": return DATA_TANK
+		"interceptor": return DATA_INTERCEPTOR
+		"seek_mine": return DATA_SEEK_MINE
+		"gunship": return DATA_GUNSHIP
+		_: return DATA_SCOUT
 
 
 func _spawn_forward_airstrike_lane() -> void:
@@ -245,11 +275,16 @@ func _spawn_scrolling_cargo() -> void:
 	var parent_node := enemies_container.get_parent()
 	if not parent_node:
 		return
-	var cargo := StaticBody2D.new()
+	var cargo := AnimatableBody2D.new()
 	cargo.set_script(COVER_SCRIPT)
+	cargo.sync_to_physics = false
 	parent_node.add_child(cargo)
-	var x_pos := randf_range(340.0, 812.0)
 	var y_pos := maxf(battlefield.position.y + 18.0, view_rect.position.y - 24.0)
+	var x_pos := randf_range(340.0, 812.0)
+	for attempt in 6:
+		if absf(x_pos - player.global_position.x) >= 80.0 or absf(y_pos - player.global_position.y) >= 80.0:
+			break
+		x_pos = randf_range(340.0, 812.0)
 	var w := 64.0 if randf() < 0.5 else 44.0
 	cargo.setup(Vector2(x_pos, y_pos), Vector2(w, 24.0), 3)
 	cargo.scroll_velocity = Vector2(0.0, 95.0)

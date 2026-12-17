@@ -1,4 +1,4 @@
-extends StaticBody2D
+extends AnimatableBody2D
 ## 基地戰術掩體（Layer 6: Obstacle）：阻擋主角、敵兵與敵我子彈；追蹤飛彈可從上方飛越。
 
 const S0 := Color(1.0, 1.0, 1.0)

@@ -27,6 +27,7 @@ var skip_title_once: bool = false
 var selected_mecha_index: int = 1
 var campaign_mode: bool = true
 var stage_index: int = 0
+var stage_count: int = 4
 
 
 func _enter_tree() -> void:
