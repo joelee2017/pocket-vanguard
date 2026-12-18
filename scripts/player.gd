@@ -291,6 +291,9 @@ func take_damage(amount: int) -> void:
 	hp = maxi(hp - amount, 0)
 	_invuln_timer = invuln_duration
 	hp_changed.emit(hp, max_hp)
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game and "stage_hits" in game:
+		game.stage_hits += 1
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.05)

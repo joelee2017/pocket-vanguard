@@ -28,6 +28,13 @@ var selected_mecha_index: int = 1
 var campaign_mode: bool = true
 var stage_index: int = 0
 var stage_count: int = 4
+var stage_kills: int = 0
+var stage_hits: int = 0
+var stage_time: float = 0.0
+var stage_retry_count: int = 0
+var stage_snapshot: Dictionary = {}
+var resume_campaign_pending: bool = false
+var retry_stage_pending: bool = false
 
 
 func _enter_tree() -> void:
@@ -46,6 +53,10 @@ func reset() -> void:
 	exp_to_next = 10
 	ult_charge = 0
 	stage_index = 0
+	stage_kills = 0
+	stage_hits = 0
+	stage_time = 0.0
+	stage_retry_count = 0
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)
@@ -71,9 +82,130 @@ func commit_high_score() -> void:
 		changed = true
 	if changed:
 		var cfg := ConfigFile.new()
+		cfg.load(SAVE_PATH)
 		cfg.set_value("records", "high_score", high_score)
 		cfg.set_value("records", "best_time", best_time)
 		cfg.save(SAVE_PATH)
+
+
+func reset_stage_stats() -> void:
+	stage_kills = 0
+	stage_hits = 0
+	stage_time = 0.0
+
+
+func capture_player_snapshot(p_stage_idx: int, player: Node) -> Dictionary:
+	var snap: Dictionary = {
+		"stage_index": p_stage_idx,
+		"score": score,
+		"elapsed_time": elapsed_time,
+		"wave": wave,
+		"level": level,
+		"exp": exp,
+		"exp_to_next": exp_to_next,
+		"mecha_index": selected_mecha_index,
+	}
+	if is_instance_valid(player):
+		snap["hp"] = player.hp
+		snap["max_hp"] = player.max_hp
+		snap["move_speed"] = player.move_speed
+		snap["pickup_radius"] = player.pickup_radius
+		snap["fire_cooldown"] = player.fire_cooldown
+		snap["bullet_damage"] = player.bullet_damage
+		snap["bullet_pierce"] = player.bullet_pierce
+		snap["multi_shot"] = player.multi_shot
+		snap["ult_duration"] = player.ult_duration
+		snap["ult_missile_damage"] = player.ult_missile_damage
+		var pod := player.get_node_or_null("MissilePod")
+		if pod:
+			snap["pod_unlocked"] = pod.unlocked
+			snap["pod_salvo"] = pod.salvo_count
+			snap["pod_reload"] = pod.reload_time
+			snap["pod_dmg"] = pod.missile_damage
+		if "_weapons" in player and player._weapons:
+			var w: Node = player._weapons
+			if "funnel_bit" in w and w.funnel_bit:
+				snap["funnel_count"] = w.funnel_bit.bit_count
+				snap["funnel_dmg"] = w.funnel_bit.damage
+			if "emp_emitter" in w and w.emp_emitter and "level" in w.emp_emitter:
+				snap["emp_level"] = w.emp_emitter.level
+	stage_snapshot = snap
+	return snap
+
+
+func apply_player_snapshot(snap: Dictionary, player: Node) -> void:
+	if snap.is_empty():
+		return
+	score = int(snap.get("score", 0))
+	elapsed_time = float(snap.get("elapsed_time", 0.0))
+	wave = int(snap.get("wave", 1))
+	level = int(snap.get("level", 1))
+	exp = int(snap.get("exp", 0))
+	exp_to_next = int(snap.get("exp_to_next", 10))
+	selected_mecha_index = int(snap.get("mecha_index", 1))
+	score_changed.emit(score)
+	wave_changed.emit(wave)
+	exp_changed.emit(exp, exp_to_next, level)
+	if is_instance_valid(player):
+		player.max_hp = int(snap.get("max_hp", player.max_hp))
+		player.hp = mini(player.max_hp, maxi(1, int(snap.get("hp", player.max_hp))))
+		player.move_speed = float(snap.get("move_speed", player.move_speed))
+		player.pickup_radius = float(snap.get("pickup_radius", player.pickup_radius))
+		player.fire_cooldown = float(snap.get("fire_cooldown", player.fire_cooldown))
+		player.bullet_damage = int(snap.get("bullet_damage", player.bullet_damage))
+		player.bullet_pierce = int(snap.get("bullet_pierce", player.bullet_pierce))
+		player.multi_shot = int(snap.get("multi_shot", player.multi_shot))
+		player.ult_duration = float(snap.get("ult_duration", player.ult_duration))
+		player.ult_missile_damage = int(snap.get("ult_missile_damage", player.ult_missile_damage))
+		player.hp_changed.emit(player.hp, player.max_hp)
+		var pod := player.get_node_or_null("MissilePod")
+		if pod:
+			pod.unlocked = bool(snap.get("pod_unlocked", false))
+			pod.salvo_count = int(snap.get("pod_salvo", 1))
+			pod.reload_time = float(snap.get("pod_reload", 3.5))
+			pod.missile_damage = int(snap.get("pod_dmg", 1))
+		if "_weapons" in player and player._weapons:
+			var w: Node = player._weapons
+			if "funnel_bit" in w and w.funnel_bit:
+				w.funnel_bit.bit_count = int(snap.get("funnel_count", 0))
+				w.funnel_bit.damage = int(snap.get("funnel_dmg", 1))
+			var emp_lv := int(snap.get("emp_level", 0))
+			if emp_lv > 0 and "emp_emitter" in w and w.emp_emitter and w.emp_emitter.has_method("activate_or_upgrade"):
+				for _i in emp_lv:
+					w.emp_emitter.activate_or_upgrade()
+
+
+func save_campaign_checkpoint(p_stage_idx: int, player: Node) -> void:
+	var snap := capture_player_snapshot(p_stage_idx, player)
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("campaign", "has_save", true)
+	cfg.set_value("campaign", "snapshot", snap)
+	cfg.save(SAVE_PATH)
+
+
+func has_campaign_checkpoint() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return false
+	return bool(cfg.get_value("campaign", "has_save", false))
+
+
+func load_campaign_checkpoint() -> Dictionary:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return {}
+	if not bool(cfg.get_value("campaign", "has_save", false)):
+		return {}
+	var snap = cfg.get_value("campaign", "snapshot", {})
+	return snap if snap is Dictionary else {}
+
+
+func clear_campaign_checkpoint() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("campaign", "has_save", false)
+	cfg.save(SAVE_PATH)
 
 
 static func format_time(sec: float) -> String:
@@ -103,6 +235,7 @@ func set_wave(new_wave: int) -> void:
 
 
 func notify_enemy_killed(pos: Vector2, score_value: int, drop_count: int, exp_per_drop: int, is_boss: bool = false) -> void:
+	stage_kills += 1
 	add_score(score_value)
 	enemy_killed.emit(pos, drop_count, exp_per_drop)
 	if ult_charge < ult_max:

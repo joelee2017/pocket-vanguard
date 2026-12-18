@@ -39,6 +39,9 @@ var campaign_mode: bool = true
 var _wave: int = 1
 var _stage_wave_count: int = 1
 var _stage_cleared: bool = false
+var _stage_elapsed: float = 0.0
+var _mid_squad_done: bool = false
+var _event_drop_done: bool = false
 var _wave_timer: float = 0.0
 var _spawn_timer: float = 0.6
 var _rush_done: bool = false
@@ -53,6 +56,9 @@ func configure_stage(p_stage: StageData, p_campaign: bool, reset_all: bool = fal
 	campaign_mode = p_campaign
 	_stage_wave_count = 1
 	_stage_cleared = false
+	_stage_elapsed = 0.0
+	_mid_squad_done = false
+	_event_drop_done = false
 	_wave_timer = 0.0
 	_rush_done = false
 	_current_boss = null
@@ -73,10 +79,22 @@ func _physics_process(delta: float) -> void:
 
 	var boss_active := is_instance_valid(_current_boss)
 	if not boss_active:
+		_stage_elapsed += delta
 		_wave_timer += delta
-		if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
-			_rush_done = true
-			_spawn_scout_squad(5)
+		if campaign_mode and stage_data:
+			# 三段式節奏：0~65s 開場編隊、65~130s 中段事件、130s BOSS 登場
+			if not _mid_squad_done and _stage_elapsed >= 35.0:
+				_mid_squad_done = true
+				_spawn_scout_squad(4)
+			if not _event_drop_done and _stage_elapsed >= 70.0:
+				_event_drop_done = true
+				_try_spawn_supply_drop()
+			if _stage_elapsed >= 130.0 and not is_instance_valid(_current_boss):
+				_spawn_stage_boss()
+		else:
+			if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
+				_rush_done = true
+				_spawn_scout_squad(5)
 
 		if _wave_timer >= wave_duration:
 			_wave_timer -= wave_duration
@@ -88,30 +106,8 @@ func _physics_process(delta: float) -> void:
 				game.set_wave(_wave)
 			if _wave >= 2:
 				_spawn_wave_turrets()
-			var need_boss: bool = false
-			if campaign_mode and stage_data:
-				need_boss = (_stage_wave_count >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss)
-			else:
-				need_boss = (_wave % 3 == 0) and not is_instance_valid(_current_boss)
-
-			if need_boss:
-				var loop_lv := maxi(0, int((_wave - 3) / 9))
-				var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
-				var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
-				if boss.has_signal("summon_requested"):
-					boss.summon_requested.connect(func(pos: Vector2) -> void:
-						spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
-					)
-				if boss.has_signal("killed"):
-					boss.killed.connect(func(_b: Node2D) -> void:
-						_current_boss = null
-						if campaign_mode:
-							_stage_cleared = true
-					)
-				_current_boss = boss
-				boss_spawned.emit(boss)
-				if loop_lv >= 2:
-					spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
+			if not campaign_mode and (_wave % 3 == 0) and not is_instance_valid(_current_boss):
+				_spawn_stage_boss()
 
 	_supply_timer -= delta
 	if _supply_timer <= 0.0:
@@ -134,16 +130,47 @@ func _physics_process(delta: float) -> void:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			spawn_enemy(_pick_enemy_data())
-			_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06)
+			var assist_mult := 1.0
+			var g := get_tree().get_first_node_in_group("game_state")
+			if g and "stage_retry_count" in g and g.stage_retry_count >= 2:
+				assist_mult = 1.18
+			var phase_mult := 0.85 if (campaign_mode and _stage_elapsed >= 65.0) else 1.0
+			_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06) * phase_mult * assist_mult
+
+
+func _spawn_stage_boss() -> void:
+	var loop_lv := maxi(0, int((_wave - 3) / 9))
+	var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
+	var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)
+	var g := get_tree().get_first_node_in_group("game_state")
+	if g and "stage_retry_count" in g and g.stage_retry_count >= 2 and "max_hp" in boss:
+		boss.max_hp = maxi(20, roundi(float(boss.max_hp) * 0.85))
+		boss.hp = boss.max_hp
+	if boss.has_signal("summon_requested"):
+		boss.summon_requested.connect(func(pos: Vector2) -> void:
+			spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
+		)
+	if boss.has_signal("killed"):
+		boss.killed.connect(func(_b: Node2D) -> void:
+			_current_boss = null
+			if campaign_mode:
+				_stage_cleared = true
+		)
+	_current_boss = boss
+	boss_spawned.emit(boss)
+	if loop_lv >= 2:
+		spawn_enemy(DATA_BOSS_VANGUARD, Vector2.INF, loop_lv - 1)
 
 
 func get_time_to_next_wave() -> float:
+	if campaign_mode and stage_data:
+		return maxf(0.0, 130.0 - _stage_elapsed)
 	return maxf(0.0, wave_duration - _wave_timer)
 
 
 func is_next_wave_boss() -> bool:
 	if campaign_mode and stage_data:
-		return (_stage_wave_count + 1 >= stage_data.waves_to_clear) and not is_instance_valid(_current_boss) and not _stage_cleared
+		return (130.0 - _stage_elapsed <= 10.0) and not is_instance_valid(_current_boss) and not _stage_cleared
 	return ((_wave + 1) % 3 == 0)
 
 
@@ -174,13 +201,16 @@ func _pick_boss_for_wave(w: int) -> EnemyData:
 
 
 func _spawn_scout_squad(count: int) -> void:
+	var ed: EnemyData = DATA_SCOUT
+	if campaign_mode and stage_data and not stage_data.enemy_pool.is_empty():
+		ed = _enemy_by_id(stage_data.enemy_pool[0])
 	var anchor := _random_edge_pos()
 	var dir_to_center := (view_rect.get_center() - anchor).normalized()
 	var perp := Vector2(-dir_to_center.y, dir_to_center.x)
 	for i in count:
 		var offset := perp * ((float(i) - float(count - 1) * 0.5) * 14.0)
 		var p := (anchor + offset).clamp(battlefield.position - Vector2(spawn_margin, spawn_margin), battlefield.end + Vector2(spawn_margin, spawn_margin))
-		spawn_enemy(DATA_SCOUT, p)
+		spawn_enemy(ed, p)
 
 
 func _pick_enemy_data() -> EnemyData:

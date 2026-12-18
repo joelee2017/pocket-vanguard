@@ -2,6 +2,7 @@ extends Control
 ## 遊戲結束畫面：顯示本局戰績、是否破最高紀錄，提供再次出擊與返回標題。
 
 signal retry_requested
+signal retry_stage_requested
 signal return_to_title_requested
 
 @onready var stats_label: Label = $Panel/Stats
@@ -17,7 +18,11 @@ func _ready() -> void:
 	retry_btn.pressed.connect(func() -> void:
 		visible = false
 		get_tree().paused = false
-		retry_requested.emit()
+		var g := get_tree().get_first_node_in_group("game_state")
+		if g and "campaign_mode" in g and g.campaign_mode:
+			retry_stage_requested.emit()
+		else:
+			retry_requested.emit()
 	)
 	title_btn.pressed.connect(func() -> void:
 		visible = false
@@ -29,6 +34,7 @@ func _ready() -> void:
 func open() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
+		retry_btn.text = "重打本關" if ("campaign_mode" in game and game.campaign_mode) else "再次出擊"
 		game.commit_high_score()
 		var t_total := maxi(0, int(game.elapsed_time))
 		var t_best := maxi(0, int(game.best_time))

@@ -23,6 +23,12 @@ enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
 @export var tex_frame_0: Texture2D
 @export var tex_frame_1: Texture2D
 @export var tex_barrel: Texture2D
+@export var phase2_hp_ratio: float = 0.55
+@export var phase3_hp_ratio: float = 0.0
+@export var tex_phase2_0: Texture2D
+@export var tex_phase2_1: Texture2D
+@export var tex_phase3_0: Texture2D
+@export var tex_phase3_1: Texture2D
 
 
 func get_hp_for_wave(wave: int) -> int:

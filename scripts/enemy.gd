@@ -19,9 +19,11 @@ var hp: int = 1
 var max_hp: int = 1
 var loop_level: int = 0
 var is_enraged: bool = false
+var boss_phase: int = 1
 
 var _alive: bool = true
 var _flash_timer: float = 0.0
+var _transform_invuln: float = 0.0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
@@ -48,6 +50,8 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 	data = enemy_data
 	loop_level = p_loop_level
 	is_enraged = false
+	boss_phase = 1
+	_transform_invuln = 0.0
 	max_hp = data.get_hp_for_wave(wave)
 	if data.is_boss and loop_level > 0:
 		max_hp = roundi(float(max_hp) * (1.0 + float(loop_level) * 2.2))
@@ -158,14 +162,23 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 
 	# 雙幀動畫切換（4 FPS）
+	_transform_invuln = maxf(0.0, _transform_invuln - delta)
 	_anim_timer += delta
 	if _anim_timer >= 0.25:
 		_anim_timer = 0.0
 		_anim_frame = 1 - _anim_frame
-		if _anim_frame == 1 and data.tex_frame_1:
-			sprite.texture = data.tex_frame_1
-		elif data.tex_frame_0:
-			sprite.texture = data.tex_frame_0
+		var f0: Texture2D = data.tex_frame_0
+		var f1: Texture2D = data.tex_frame_1
+		if boss_phase == 2 and data.tex_phase2_0:
+			f0 = data.tex_phase2_0
+			f1 = data.tex_phase2_1 if data.tex_phase2_1 else data.tex_phase2_0
+		elif boss_phase >= 3 and data.tex_phase3_0:
+			f0 = data.tex_phase3_0
+			f1 = data.tex_phase3_1 if data.tex_phase3_1 else data.tex_phase3_0
+		if _anim_frame == 1 and f1:
+			sprite.texture = f1
+		elif f0:
+			sprite.texture = f0
 
 	# 受擊閃白
 	if _flash_timer > 0.0:
@@ -240,15 +253,38 @@ func _fire_boss_tier(dir: Vector2) -> void:
 
 
 func take_damage(amount: int) -> void:
-	if not _alive:
+	if not _alive or _transform_invuln > 0.0:
 		return
 	hp -= amount
 	_flash_timer = 0.07
-	if data and data.is_boss and not is_enraged and hp > 0 and hp <= int(max_hp * 0.5):
-		is_enraged = true
+	if data and data.is_boss and hp > 0:
+		var ratio := float(hp) / maxf(1.0, float(max_hp))
+		if boss_phase == 1 and ratio <= data.phase2_hp_ratio:
+			boss_phase = 2
+			is_enraged = true
+			_trigger_boss_transform()
+		elif boss_phase == 2 and data.phase3_hp_ratio > 0.0 and ratio <= data.phase3_hp_ratio:
+			boss_phase = 3
+			is_enraged = true
+			_trigger_boss_transform()
 	hp_changed.emit(maxi(0, hp), max_hp)
 	if hp <= 0:
 		_die()
+
+
+func _trigger_boss_transform() -> void:
+	_transform_invuln = 0.45
+	var pal := get_node_or_null("/root/Palette")
+	if pal and pal.has_method("flash_invert"):
+		pal.flash_invert(3, 0.045)
+	if projectile_container:
+		for i in 3:
+			var ring := Node2D.new()
+			ring.set_script(RING_SCRIPT)
+			ring.radius = 24.0 + float(i) * 12.0
+			ring.duration = 0.26
+			ring.global_position = global_position + Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0))
+			projectile_container.add_child(ring)
 
 
 func _drop_bomb_zone(target_pos: Vector2) -> void:

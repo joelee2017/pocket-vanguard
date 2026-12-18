@@ -11,6 +11,7 @@ const COVER_SCRIPT := preload("res://scripts/obstacle_cover.gd")
 const STAGE_EXIT_SCRIPT := preload("res://scripts/drops/stage_exit.gd")
 const RADIO_BRIEFING_SCRIPT := preload("res://scripts/ui/radio_briefing.gd")
 const VICTORY_OVERLAY_SCRIPT := preload("res://scripts/ui/victory_overlay.gd")
+const MISSION_CLEAR_SCRIPT := preload("res://scripts/ui/mission_clear_overlay.gd")
 const HANDHELD_DECK_SCRIPT := preload("res://scripts/ui/handheld_deck.gd")
 const WIND_STREAKS_SCRIPT := preload("res://scripts/vfx/wind_streaks.gd")
 const BOOST_PAD_SCRIPT := preload("res://scripts/drops/boost_pad.gd")
@@ -45,6 +46,7 @@ var _cover_nodes: Array[Node] = []
 var _stage_idx: int = 0
 var _radio_briefing: Control
 var _victory_overlay: Control
+var _mission_clear: Control
 var _wind_streaks: Control
 
 
@@ -124,19 +126,30 @@ func _ready() -> void:
 	_victory_overlay.loop_requested.connect(func() -> void: _advance_to_stage(0, false))
 	_victory_overlay.return_to_title_requested.connect(_return_to_title)
 
+	_mission_clear = Control.new()
+	_mission_clear.set_script(MISSION_CLEAR_SCRIPT)
+	$UILayer.add_child(_mission_clear)
+	_mission_clear.continue_requested.connect(func() -> void:
+		_advance_to_stage(_stage_idx + 1, true)
+	)
+
 	minimap.block_display = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible or _mission_clear.visible
 
 	level_up_overlay.player = player
 	title_overlay.player = player
 	if title_overlay.has_signal("start_requested"):
 		title_overlay.start_requested.connect(_on_title_start)
+	if title_overlay.has_signal("continue_requested"):
+		title_overlay.continue_requested.connect(_on_title_continue)
 	pause_overlay.block_toggle = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible or _mission_clear.visible
 	touch_controls.block_controls = func() -> bool:
-		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible
+		return title_overlay.visible or level_up_overlay.visible or pause_overlay.visible or game_over_overlay.visible or _radio_briefing.visible or _victory_overlay.visible or _mission_clear.visible
 	pause_overlay.return_to_title_requested.connect(_return_to_title)
 	game_over_overlay.retry_requested.connect(_retry_game)
+	if game_over_overlay.has_signal("retry_stage_requested"):
+		game_over_overlay.retry_stage_requested.connect(_retry_current_stage)
 	game_over_overlay.return_to_title_requested.connect(_return_to_title)
 
 	if show_title:
@@ -152,6 +165,8 @@ func _process(delta: float) -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "elapsed_time" in game:
 		game.elapsed_time += delta
+	if game and "stage_time" in game:
+		game.stage_time += delta
 	var vp := get_viewport_rect().size
 	if vp.y > 340.0:
 		camera.offset = Vector2(0.0, (vp.y - 320.0) * 0.5 - 12.0)
@@ -172,7 +187,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
 		var next_idx := (_stage_idx + 1) % STAGES.size()
-		_advance_to_stage(next_idx, false)
+		_advance_to_stage(next_idx, false, false)
 		var target_wave := 1 + next_idx * 3
 		wave_director._wave = target_wave
 		var game := get_tree().get_first_node_in_group("game_state")
@@ -280,9 +295,44 @@ func _on_boss_killed(pos: Vector2) -> void:
 func _on_title_start() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
+	if game and game.has_method("reset_stage_stats"):
+		game.reset_stage_stats()
+	if game and "stage_retry_count" in game:
+		game.stage_retry_count = 0
+	if game and is_campaign and game.has_method("capture_player_snapshot"):
+		game.capture_player_snapshot(0, player)
 	wave_director.configure_stage(STAGES[_stage_idx], is_campaign, true)
 	if is_campaign:
 		_show_stage_briefing(_stage_idx)
+
+
+func _on_title_continue() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if not game or not game.has_method("load_campaign_checkpoint"):
+		_on_title_start()
+		return
+	var snap: Dictionary = game.load_campaign_checkpoint()
+	if snap.is_empty():
+		_on_title_start()
+		return
+	game.campaign_mode = true
+	var idx := clampi(int(snap.get("stage_index", 0)), 0, STAGES.size() - 1)
+	if is_instance_valid(player) and player.has_method("_apply_mecha"):
+		player._apply_mecha(int(snap.get("mecha_index", 1)))
+	game.apply_player_snapshot(snap, player)
+	game.stage_snapshot = snap
+	game.stage_retry_count = 0
+	_advance_to_stage(idx, true, false)
+
+
+func _retry_current_stage() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
+	if not game or not ("stage_snapshot" in game) or game.stage_snapshot.is_empty():
+		_retry_game()
+		return
+	game.stage_retry_count += 1
+	game.apply_player_snapshot(game.stage_snapshot, player)
+	_advance_to_stage(_stage_idx, true, false)
 
 
 func _show_stage_briefing(idx: int) -> void:
@@ -311,20 +361,29 @@ func _spawn_stage_exit(near_pos: Vector2) -> void:
 
 
 func _on_stage_exit_entered() -> void:
+	var game := get_tree().get_first_node_in_group("game_state")
 	if _stage_idx >= STAGES.size() - 1:
+		if game and game.has_method("clear_campaign_checkpoint"):
+			game.clear_campaign_checkpoint()
 		_victory_overlay.open()
 	else:
-		_advance_to_stage(_stage_idx + 1, true)
+		var cur_st: StageData = STAGES[_stage_idx]
+		var next_st: StageData = STAGES[_stage_idx + 1]
+		var st_time: float = game.stage_time if (game and "stage_time" in game) else 0.0
+		var st_kills: int = game.stage_kills if (game and "stage_kills" in game) else 0
+		var st_hits: int = game.stage_hits if (game and "stage_hits" in game) else 0
+		_mission_clear.open(cur_st.stage_name, next_st.stage_name, st_time, st_kills, st_hits)
 
 
-func _advance_to_stage(next_idx: int, show_briefing: bool = true) -> void:
+func _advance_to_stage(next_idx: int, show_briefing: bool = true, heal_and_save: bool = true) -> void:
 	for container in [enemies, drops, projectiles, vfx]:
 		if is_instance_valid(container):
 			for child in container.get_children():
 				child.queue_free()
 	if is_instance_valid(player):
-		player.hp = mini(player.max_hp, player.hp + 2)
-		player.hp_changed.emit(player.hp, player.max_hp)
+		if heal_and_save:
+			player.hp = mini(player.max_hp, player.hp + 2)
+			player.hp_changed.emit(player.hp, player.max_hp)
 		player.global_position = WORLD_RECT.get_center()
 	camera.global_position = WORLD_RECT.get_center()
 	camera.reset_smoothing()
@@ -333,10 +392,22 @@ func _advance_to_stage(next_idx: int, show_briefing: bool = true) -> void:
 	minimap.obstacle_rects = _obstacle_rects
 	wave_director.obstacle_rects = _obstacle_rects
 	var game := get_tree().get_first_node_in_group("game_state")
-	if game and "stage_index" in game:
-		game.stage_index = next_idx
+	if game:
+		if game.has_method("reset_stage_stats"):
+			game.reset_stage_stats()
+		if "stage_index" in game:
+			game.stage_index = next_idx
+		if heal_and_save:
+			if "stage_retry_count" in game:
+				game.stage_retry_count = 0
+			if game.has_method("save_campaign_checkpoint"):
+				game.save_campaign_checkpoint(next_idx, player)
 	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
 	wave_director.configure_stage(STAGES[next_idx], is_campaign, false)
+	var target_wave := 1 + next_idx * 3
+	wave_director._wave = target_wave
+	if game and game.has_method("set_wave"):
+		game.set_wave(target_wave)
 	if show_briefing and is_campaign:
 		_show_stage_briefing(next_idx)
 
