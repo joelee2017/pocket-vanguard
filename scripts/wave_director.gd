@@ -21,6 +21,7 @@ const SUPPLY_DROP_SCRIPT := preload("res://scripts/drops/supply_drop.gd")
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
 @export var wave_duration: float = 30.0
+@export var campaign_boss_time: float = 60.0
 @export var base_spawn_interval: float = 0.95
 @export var min_spawn_interval: float = 0.55
 @export var spawn_margin: float = 14.0
@@ -82,14 +83,14 @@ func _physics_process(delta: float) -> void:
 		_stage_elapsed += delta
 		_wave_timer += delta
 		if campaign_mode and stage_data:
-			# 三段式節奏：0~65s 開場編隊、65~130s 中段事件、130s BOSS 登場
-			if not _mid_squad_done and _stage_elapsed >= 35.0:
+			# 開發期濃縮三段式節奏（預設 60s 出 BOSS；正式版調回 130s 即可）
+			if not _mid_squad_done and _stage_elapsed >= campaign_boss_time * 0.25:
 				_mid_squad_done = true
 				_spawn_scout_squad(4)
-			if not _event_drop_done and _stage_elapsed >= 70.0:
+			if not _event_drop_done and _stage_elapsed >= campaign_boss_time * 0.50:
 				_event_drop_done = true
 				_try_spawn_supply_drop()
-			if _stage_elapsed >= 130.0 and not is_instance_valid(_current_boss):
+			if _stage_elapsed >= campaign_boss_time and not is_instance_valid(_current_boss):
 				_spawn_stage_boss()
 		else:
 			if _wave >= 2 and not _rush_done and _wave_timer >= wave_duration * 0.5:
@@ -134,7 +135,7 @@ func _physics_process(delta: float) -> void:
 			var g := get_tree().get_first_node_in_group("game_state")
 			if g and "stage_retry_count" in g and g.stage_retry_count >= 2:
 				assist_mult = 1.18
-			var phase_mult := 0.85 if (campaign_mode and _stage_elapsed >= 65.0) else 1.0
+			var phase_mult := 0.85 if (campaign_mode and _stage_elapsed >= campaign_boss_time * 0.5) else 1.0
 			_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06) * phase_mult * assist_mult
 
 
@@ -164,13 +165,13 @@ func _spawn_stage_boss() -> void:
 
 func get_time_to_next_wave() -> float:
 	if campaign_mode and stage_data:
-		return maxf(0.0, 130.0 - _stage_elapsed)
+		return maxf(0.0, campaign_boss_time - _stage_elapsed)
 	return maxf(0.0, wave_duration - _wave_timer)
 
 
 func is_next_wave_boss() -> bool:
 	if campaign_mode and stage_data:
-		return (130.0 - _stage_elapsed <= 10.0) and not is_instance_valid(_current_boss) and not _stage_cleared
+		return (campaign_boss_time - _stage_elapsed <= 10.0) and not is_instance_valid(_current_boss) and not _stage_cleared
 	return ((_wave + 1) % 3 == 0)
 
 
