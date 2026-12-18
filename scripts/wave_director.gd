@@ -141,6 +141,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _spawn_stage_boss() -> void:
+	if enemies_container:
+		for child in enemies_container.get_children():
+			if is_instance_valid(child) and not ("data" in child and child.data and child.data.is_boss):
+				child.queue_free()
 	var loop_lv := maxi(0, int((_wave - 3) / 9))
 	var boss_data: EnemyData = _pick_boss_by_tier(stage_data.boss_tier_override) if (campaign_mode and stage_data) else _pick_boss_for_wave(_wave)
 	var boss := spawn_enemy(boss_data, Vector2.INF, loop_lv)

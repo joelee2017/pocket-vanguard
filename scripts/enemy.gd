@@ -8,6 +8,7 @@ signal summon_requested(pos: Vector2)
 const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_shell.tscn")
 const BOMB_ZONE_SCRIPT := preload("res://scripts/vfx/bomb_zone.gd")
 const RING_SCRIPT := preload("res://scripts/vfx/explosion_ring.gd")
+const PIXEL_EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
 
 @export var data: EnemyData
 
@@ -24,6 +25,7 @@ var boss_phase: int = 1
 var _alive: bool = true
 var _flash_timer: float = 0.0
 var _transform_invuln: float = 0.0
+var _phase_banner_timer: float = 0.0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
@@ -163,6 +165,9 @@ func _physics_process(delta: float) -> void:
 
 	# 雙幀動畫切換（4 FPS）
 	_transform_invuln = maxf(0.0, _transform_invuln - delta)
+	if _phase_banner_timer > 0.0:
+		_phase_banner_timer = maxf(0.0, _phase_banner_timer - delta)
+		queue_redraw()
 	_anim_timer += delta
 	if _anim_timer >= 0.25:
 		_anim_timer = 0.0
@@ -296,18 +301,33 @@ func take_damage(amount: int) -> void:
 
 
 func _trigger_boss_transform() -> void:
-	_transform_invuln = 0.45
+	_transform_invuln = 0.55
+	_phase_banner_timer = 1.4
+	_anim_timer = 0.0
+	_anim_frame = 0
+	if data:
+		if boss_phase == 2 and data.tex_phase2_0:
+			sprite.texture = data.tex_phase2_0
+		elif boss_phase >= 3 and data.tex_phase3_0:
+			sprite.texture = data.tex_phase3_0
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(3, 0.045)
 	if projectile_container:
-		for i in 3:
-			var ring := Node2D.new()
-			ring.set_script(RING_SCRIPT)
-			ring.radius = 24.0 + float(i) * 12.0
-			ring.duration = 0.26
-			ring.global_position = global_position + Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0))
-			projectile_container.add_child(ring)
+		for i in 4:
+			var off := Vector2(randf_range(-16.0, 16.0), randf_range(-14.0, 14.0))
+			var boom := Node2D.new()
+			boom.set_script(PIXEL_EXPLOSION_SCRIPT)
+			boom.scale_factor = 1.2
+			boom.global_position = global_position + off
+			projectile_container.add_child(boom)
+		var ring := Node2D.new()
+		ring.set_script(RING_SCRIPT)
+		ring.radius = 48.0
+		ring.duration = 0.32
+		ring.global_position = global_position
+		projectile_container.add_child(ring)
+	queue_redraw()
 
 
 func _drop_bomb_zone(target_pos: Vector2) -> void:
@@ -378,3 +398,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0.0, 12.0), 0.0, Vector2(1.4, 0.55))
 		draw_circle(Vector2.ZERO, r, Color(0.0, 0.0, 0.0, 0.45))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if data.is_boss and _phase_banner_timer > 0.0:
+		var font := PixelFontHelper.get_crisp_font()
+		var lift := (1.4 - _phase_banner_timer) * 10.0
+		draw_string(font, Vector2(-50, -32.0 - lift), "PHASE %d!!" % boss_phase, HORIZONTAL_ALIGNMENT_CENTER, 100.0, 12, Color(1.0, 1.0, 1.0))
