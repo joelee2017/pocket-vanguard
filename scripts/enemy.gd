@@ -244,6 +244,30 @@ func _fire_boss_tier(dir: Vector2) -> void:
 					_fire_shell(Vector2.from_angle((TAU / float(ring_n)) * float(i)))
 				summon_requested.emit(global_position + Vector2(-24, 0))
 				summon_requested.emit(global_position + Vector2(24, 0))
+		EnemyData.BossTier.SKY_DREADNOUGHT:
+			# 高空戰艦・暴風雨：第一階段 4 發扇形＋召喚攔截機；第二階段變形展開雙翼齊射＋8 向環彈＋投彈
+			_boss_pattern = (_boss_pattern + 1) % 3
+			if boss_phase == 1:
+				if _boss_pattern != 2:
+					for i in 4:
+						var deg := (float(i) - 1.5) * 14.0
+						_fire_shell(dir.rotated(deg_to_rad(deg)))
+				else:
+					summon_requested.emit(global_position + Vector2(-28, -12))
+					summon_requested.emit(global_position + Vector2(28, -12))
+			else:
+				if _boss_pattern == 0:
+					var perp := Vector2(-dir.y, dir.x)
+					for off in [-14.0, -7.0, 0.0, 7.0, 14.0]:
+						_fire_shell(dir, perp * float(off))
+				elif _boss_pattern == 1:
+					for i in 8:
+						_fire_shell(Vector2.from_angle((TAU / 8.0) * float(i)))
+				else:
+					if is_instance_valid(player):
+						_drop_bomb_zone(player.global_position)
+					for i in 3:
+						_fire_shell(dir.rotated(deg_to_rad((float(i) - 1.0) * 16.0)))
 		_:
 			# 主力型 (CRIMSON)：基礎 4 發交叉扇形彈（Loop 強化加至 5~6 發）
 			var count := mini(6, 4 + loop_level)

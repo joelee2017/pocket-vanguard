@@ -11,6 +11,7 @@ const DATA_TANK: EnemyData = preload("res://data/enemies/tank.tres")
 const DATA_BOSS_VANGUARD: EnemyData = preload("res://data/enemies/boss_vanguard.tres")
 const DATA_BOSS_CRIMSON: EnemyData = preload("res://data/enemies/boss_crimson.tres")
 const DATA_BOSS_FORTRESS: EnemyData = preload("res://data/enemies/boss_fortress.tres")
+const DATA_BOSS_SKY: EnemyData = preload("res://data/enemies/boss_sky_dreadnought.tres")
 const DATA_TURRET: EnemyData = preload("res://data/enemies/bunker_turret.tres")
 const DATA_INTERCEPTOR: EnemyData = preload("res://data/enemies/interceptor.tres")
 const DATA_SEEK_MINE: EnemyData = preload("res://data/enemies/seek_mine.tres")
@@ -149,7 +150,8 @@ func _spawn_stage_boss() -> void:
 		boss.hp = boss.max_hp
 	if boss.has_signal("summon_requested"):
 		boss.summon_requested.connect(func(pos: Vector2) -> void:
-			spawn_enemy(DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT, pos)
+			var minion := DATA_INTERCEPTOR if boss_data.boss_tier == EnemyData.BossTier.SKY_DREADNOUGHT else (DATA_TROOPER if loop_lv >= 1 else DATA_SCOUT)
+			spawn_enemy(minion, pos)
 		)
 	if boss.has_signal("killed"):
 		boss.killed.connect(func(_b: Node2D) -> void:
@@ -190,6 +192,8 @@ func _pick_boss_by_tier(tier: int) -> EnemyData:
 	match tier:
 		0: return DATA_BOSS_VANGUARD
 		1: return DATA_BOSS_CRIMSON
+		2: return DATA_BOSS_FORTRESS
+		4: return DATA_BOSS_SKY
 		_: return DATA_BOSS_FORTRESS
 
 

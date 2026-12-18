@@ -3,7 +3,7 @@ extends Resource
 ## 敵兵數值資料（Resource）
 
 enum Behavior { CHASE, TANK, BOSS, TURRET, INTERCEPTOR, SEEK_MINE, GUNSHIP }
-enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS }
+enum BossTier { NONE, VANGUARD, CRIMSON, FORTRESS, SKY_DREADNOUGHT }
 
 @export var id: StringName = &"scout"
 @export var display_name: String = "Monoeye Scout"
