@@ -24,7 +24,7 @@ const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 @export var wave_duration: float = 30.0
 @export var campaign_boss_time: float = 60.0
 @export var base_spawn_interval: float = 0.95
-@export var min_spawn_interval: float = 0.55
+@export var min_spawn_interval: float = 0.68
 @export var spawn_margin: float = 14.0
 
 var player: Node2D
@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 			var g := get_tree().get_first_node_in_group("game_state")
 			if g and "stage_retry_count" in g and g.stage_retry_count >= 2:
 				assist_mult = 1.18
-			var phase_mult := 0.85 if (campaign_mode and _stage_elapsed >= campaign_boss_time * 0.5) else 1.0
+			var phase_mult := 0.92 if (campaign_mode and _stage_elapsed >= campaign_boss_time * 0.5) else 1.0
 			_spawn_timer = maxf(min_spawn_interval, base_spawn_interval - float(_wave - 1) * 0.06) * phase_mult * assist_mult
 
 

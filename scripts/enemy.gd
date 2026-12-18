@@ -253,16 +253,15 @@ func _fire_boss_tier(dir: Vector2) -> void:
 						var deg := (float(i) - 1.5) * 14.0
 						_fire_shell(dir.rotated(deg_to_rad(deg)))
 				else:
-					summon_requested.emit(global_position + Vector2(-28, -12))
-					summon_requested.emit(global_position + Vector2(28, -12))
+					summon_requested.emit(global_position + Vector2(-24, -10))
 			else:
 				if _boss_pattern == 0:
 					var perp := Vector2(-dir.y, dir.x)
-					for off in [-14.0, -7.0, 0.0, 7.0, 14.0]:
+					for off in [-9.0, 0.0, 9.0]:
 						_fire_shell(dir, perp * float(off))
 				elif _boss_pattern == 1:
-					for i in 8:
-						_fire_shell(Vector2.from_angle((TAU / 8.0) * float(i)))
+					for i in 6:
+						_fire_shell(Vector2.from_angle((TAU / 6.0) * float(i)))
 				else:
 					if is_instance_valid(player):
 						_drop_bomb_zone(player.global_position)
