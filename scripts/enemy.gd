@@ -25,6 +25,9 @@ var boss_phase: int = 1
 var _alive: bool = true
 var _flash_timer: float = 0.0
 var _transform_invuln: float = 0.0
+var _transform_cutscene_timer: float = 0.0
+var _transform_boom_acc: float = 0.0
+var _transform_swapped: bool = false
 var _phase_banner_timer: float = 0.0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
@@ -73,6 +76,9 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 
 
 func _physics_process(delta: float) -> void:
+	if _transform_cutscene_timer > 0.0:
+		_step_transform_cutscene(delta)
+		return
 	if not _alive or not data:
 		return
 
@@ -301,33 +307,90 @@ func take_damage(amount: int) -> void:
 
 
 func _trigger_boss_transform() -> void:
-	_transform_invuln = 0.55
-	_phase_banner_timer = 1.4
+	_transform_invuln = 0.35
+	_transform_cutscene_timer = 2.0
+	_transform_boom_acc = 0.0
+	_transform_swapped = false
+	_phase_banner_timer = 2.6
 	_anim_timer = 0.0
 	_anim_frame = 0
-	if data:
-		if boss_phase == 2 and data.tex_phase2_0:
-			sprite.texture = data.tex_phase2_0
-		elif boss_phase >= 3 and data.tex_phase3_0:
-			sprite.texture = data.tex_phase3_0
+	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	get_tree().paused = true
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
-		pal.flash_invert(3, 0.045)
-	if projectile_container:
-		for i in 4:
-			var off := Vector2(randf_range(-16.0, 16.0), randf_range(-14.0, 14.0))
-			var boom := Node2D.new()
-			boom.set_script(PIXEL_EXPLOSION_SCRIPT)
-			boom.scale_factor = 1.2
-			boom.global_position = global_position + off
-			projectile_container.add_child(boom)
-		var ring := Node2D.new()
-		ring.set_script(RING_SCRIPT)
-		ring.radius = 48.0
-		ring.duration = 0.32
-		ring.global_position = global_position
-		projectile_container.add_child(ring)
+		pal.flash_invert(2, 0.04)
 	queue_redraw()
+
+
+func _step_transform_cutscene(delta: float) -> void:
+	_transform_cutscene_timer -= delta
+	var elapsed := 2.0 - _transform_cutscene_timer
+	if elapsed < 1.1:
+		# 第一階段（0~1.1s）：機體高頻震動＋連續小爆破＋閃爍預告
+		sprite.position = Vector2(randf_range(-2.5, 2.5), randf_range(-1.5, 1.5))
+		sprite.modulate = Color(2.2, 2.2, 2.2) if int(elapsed * 20.0) % 2 == 0 else Color.WHITE
+		_transform_boom_acc += delta
+		if _transform_boom_acc >= 0.22:
+			_transform_boom_acc = 0.0
+			_spawn_cutscene_boom(Vector2(randf_range(-18.0, 18.0), randf_range(-16.0, 16.0)), 1.0)
+	else:
+		if not _transform_swapped:
+			_transform_swapped = true
+			sprite.position = Vector2.ZERO
+			sprite.modulate = Color.WHITE
+			if data:
+				if boss_phase == 2 and data.tex_phase2_0:
+					sprite.texture = data.tex_phase2_0
+				elif boss_phase >= 3 and data.tex_phase3_0:
+					sprite.texture = data.tex_phase3_0
+			var pal := get_node_or_null("/root/Palette")
+			if pal and pal.has_method("flash_invert"):
+				pal.flash_invert(3, 0.05)
+			_spawn_cutscene_boom(Vector2.ZERO, 1.6)
+			_spawn_cutscene_ring(60.0)
+		# 第二階段（1.1~2.0s）：展示變形後新型態
+		_anim_timer += delta
+		if _anim_timer >= 0.2 and data:
+			_anim_timer = 0.0
+			_anim_frame = 1 - _anim_frame
+			var f0: Texture2D = data.tex_phase2_0 if (boss_phase == 2 and data.tex_phase2_0) else (data.tex_phase3_0 if (boss_phase >= 3 and data.tex_phase3_0) else data.tex_frame_0)
+			var f1: Texture2D = data.tex_phase2_1 if (boss_phase == 2 and data.tex_phase2_1) else (data.tex_phase3_1 if (boss_phase >= 3 and data.tex_phase3_1) else data.tex_frame_1)
+			if _anim_frame == 1 and f1:
+				sprite.texture = f1
+			elif f0:
+				sprite.texture = f0
+	queue_redraw()
+	if _transform_cutscene_timer <= 0.0:
+		_transform_cutscene_timer = 0.0
+		sprite.position = Vector2.ZERO
+		sprite.modulate = Color.WHITE
+		process_mode = Node.PROCESS_MODE_INHERIT
+		get_tree().paused = false
+
+
+func _spawn_cutscene_boom(off: Vector2, sc: float) -> void:
+	var parent_n := projectile_container if projectile_container else get_parent()
+	if not parent_n:
+		return
+	var boom := Node2D.new()
+	boom.set_script(PIXEL_EXPLOSION_SCRIPT)
+	boom.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	boom.scale_factor = sc
+	boom.global_position = global_position + off
+	parent_n.add_child(boom)
+
+
+func _spawn_cutscene_ring(r: float) -> void:
+	var parent_n := projectile_container if projectile_container else get_parent()
+	if not parent_n:
+		return
+	var ring := Node2D.new()
+	ring.set_script(RING_SCRIPT)
+	ring.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	ring.radius = r
+	ring.duration = 0.38
+	ring.global_position = global_position
+	parent_n.add_child(ring)
 
 
 func _drop_bomb_zone(target_pos: Vector2) -> void:
@@ -398,7 +461,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0.0, 12.0), 0.0, Vector2(1.4, 0.55))
 		draw_circle(Vector2.ZERO, r, Color(0.0, 0.0, 0.0, 0.45))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if data.is_boss and _phase_banner_timer > 0.0:
+	if data.is_boss and (_phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
 		var font := PixelFontHelper.get_crisp_font()
-		var lift := (1.4 - _phase_banner_timer) * 10.0
-		draw_string(font, Vector2(-50, -32.0 - lift), "PHASE %d!!" % boss_phase, HORIZONTAL_ALIGNMENT_CENTER, 100.0, 12, Color(1.0, 1.0, 1.0))
+		var msg := "FORM SHIFT..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase)
+		draw_string(font, Vector2(-60, -34.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 12, Color(1.0, 1.0, 1.0))
