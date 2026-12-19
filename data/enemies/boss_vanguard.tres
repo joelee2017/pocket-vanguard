@@ -1,24 +1,29 @@
-[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://pegvdirunu5w"]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3 uid="uid://pegvdirunu5w"]
 
 [ext_resource type="Script" uid="uid://dkx3egx8uxit8" path="res://data/enemy_data.gd" id="1"]
-[ext_resource type="Texture2D" uid="uid://dpv0a0ii5ydk0" path="res://art/placeholder/boss_vanguard_0.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://gtwiyfgnhpu6" path="res://art/placeholder/boss_vanguard_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_vanguard_mega_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_vanguard_mega_idle_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_vanguard_mega_dash_0.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_vanguard_mega_fire_0.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = &"boss_vanguard"
-display_name = "履帶重工戰鬥機"
-move_speed = 38.0
-base_hp = 75
+display_name = "巨型履帶攻城戰車"
+move_speed = 36.0
+base_hp = 85
 hp_wave_step = 0
-score_value = 200
-drop_count = 5
+score_value = 240
+drop_count = 6
 exp_per_drop = 3
-hurtbox_radius = 18.0
+hurtbox_radius = 32.0
 behavior = 2
-shoot_interval = 1.7
-projectile_speed = 115.0
+shoot_interval = 1.75
+projectile_speed = 110.0
 is_boss = true
 boss_tier = 1
+phase2_hp_ratio = 0.55
 tex_frame_0 = ExtResource("2")
 tex_frame_1 = ExtResource("3")
+tex_phase2_0 = ExtResource("4")
+tex_phase2_1 = ExtResource("5")

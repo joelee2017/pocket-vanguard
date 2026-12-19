@@ -269,12 +269,24 @@ func _fire_boss_tier(dir: Vector2) -> void:
 		return
 	match data.boss_tier:
 		EnemyData.BossTier.VANGUARD:
-			# 先鋒型：基礎 3 發平行重砲彈（Loop 強化加至 4~5 發）
-			var count := mini(5, 3 + loop_level)
-			var perp := Vector2(-dir.y, dir.x)
-			for i in count:
-				var off := (float(i) - float(count - 1) * 0.5) * 9.0
-				_fire_shell(dir, perp * off)
+			# 先鋒攻城戰車：第一階段 3 發平行重砲彈；第二階段爆甲改為 4 發平行重砲／5 向扇形掃射交替
+			if boss_phase == 1:
+				var count := mini(5, 3 + loop_level)
+				var perp := Vector2(-dir.y, dir.x)
+				for i in count:
+					var off := (float(i) - float(count - 1) * 0.5) * 10.0
+					_fire_shell(dir, perp * off)
+			else:
+				_boss_pattern = (_boss_pattern + 1) % 2
+				if _boss_pattern == 0:
+					var perp := Vector2(-dir.y, dir.x)
+					for i in 4:
+						var off := (float(i) - 1.5) * 10.0
+						_fire_shell(dir, perp * off)
+				else:
+					for i in 5:
+						var deg := (float(i) - 2.0) * 12.0
+						_fire_shell(dir.rotated(deg_to_rad(deg)))
 		EnemyData.BossTier.FORTRESS:
 			# 終極型：交替 5~7 發大扇形 與 12~16 方向環狀彈幕＋召喚護衛
 			_boss_pattern = (_boss_pattern + 1) % 2
