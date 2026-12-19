@@ -9,6 +9,8 @@ const ENEMY_SHELL_SCENE: PackedScene = preload("res://scenes/projectiles/enemy_s
 const BOMB_ZONE_SCRIPT := preload("res://scripts/vfx/bomb_zone.gd")
 const RING_SCRIPT := preload("res://scripts/vfx/explosion_ring.gd")
 const PIXEL_EXPLOSION_SCRIPT := preload("res://scripts/vfx/pixel_explosion.gd")
+const BOSS_LASER_SCRIPT := preload("res://scripts/projectiles/boss_laser.gd")
+const SMOKE_PUFF_SCRIPT := preload("res://scripts/vfx/smoke_puff.gd")
 
 @export var data: EnemyData
 
@@ -29,6 +31,10 @@ var _transform_cutscene_timer: float = 0.0
 var _transform_boom_acc: float = 0.0
 var _transform_swapped: bool = false
 var _phase_banner_timer: float = 0.0
+var _intro_timer: float = 0.0
+var _dying_timer: float = 0.0
+var _dying_boom_acc: float = 0.0
+var _smoke_acc: float = 0.0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
@@ -57,6 +63,8 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 	is_enraged = false
 	boss_phase = 1
 	_transform_invuln = 0.0
+	_intro_timer = 1.2 if data.is_boss else 0.0
+	_dying_timer = 0.0
 	max_hp = data.get_hp_for_wave(wave)
 	if data.is_boss and loop_level > 0:
 		max_hp = roundi(float(max_hp) * (1.0 + float(loop_level) * 2.2))
@@ -76,11 +84,37 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 
 
 func _physics_process(delta: float) -> void:
+	if _dying_timer > 0.0:
+		_step_boss_dying(delta)
+		return
 	if _transform_cutscene_timer > 0.0:
 		_step_transform_cutscene(delta)
 		return
 	if not _alive or not data:
 		return
+	if _intro_timer > 0.0:
+		_intro_timer = maxf(0.0, _intro_timer - delta)
+		if is_instance_valid(player):
+			var to_p := player.global_position - global_position
+			var d := to_p.normalized() if to_p.length_squared() > 0.001 else Vector2.ZERO
+			velocity = d * (data.move_speed * 1.2)
+			global_position += velocity * delta
+			sprite.flip_h = d.x < 0.0
+		queue_redraw()
+		return
+	if data.is_boss and boss_phase >= 2:
+		_smoke_acc += delta
+		if _smoke_acc >= 0.28:
+			_smoke_acc = 0.0
+			var parent_n := projectile_container if projectile_container else get_parent()
+			if parent_n:
+				var puff := Node2D.new()
+				puff.set_script(SMOKE_PUFF_SCRIPT)
+				puff.max_radius = 5.0
+				puff.lifetime = 0.45
+				puff.global_position = global_position + Vector2(randf_range(-16.0, 16.0), randf_range(-16.0, 0.0))
+				puff.velocity = Vector2(randf_range(-8.0, 8.0), -24.0)
+				parent_n.add_child(puff)
 
 	if is_instance_valid(player):
 		var to_player := player.global_position - global_position
@@ -274,10 +308,9 @@ func _fire_boss_tier(dir: Vector2) -> void:
 					for i in 6:
 						_fire_shell(Vector2.from_angle((TAU / 6.0) * float(i)))
 				else:
+					_fire_boss_laser(dir)
 					if is_instance_valid(player):
 						_drop_bomb_zone(player.global_position)
-					for i in 3:
-						_fire_shell(dir.rotated(deg_to_rad((float(i) - 1.0) * 16.0)))
 		_:
 			# 主力型 (CRIMSON)：基礎 4 發交叉扇形彈（Loop 強化加至 5~6 發）
 			var count := mini(6, 4 + loop_level)
@@ -287,7 +320,7 @@ func _fire_boss_tier(dir: Vector2) -> void:
 
 
 func take_damage(amount: int) -> void:
-	if not _alive or _transform_invuln > 0.0:
+	if not _alive or _transform_invuln > 0.0 or _intro_timer > 0.0:
 		return
 	hp -= amount
 	_flash_timer = 0.07
@@ -307,15 +340,15 @@ func take_damage(amount: int) -> void:
 
 
 func _trigger_boss_transform() -> void:
-	_transform_invuln = 0.35
+	# 魂系即時演出：世界保持運作讓玩家能走位閃避，BOSS 原地停止移動與攻擊並進入無敵換裝狀態
+	_transform_invuln = 2.05
 	_transform_cutscene_timer = 2.0
 	_transform_boom_acc = 0.0
 	_transform_swapped = false
 	_phase_banner_timer = 2.6
 	_anim_timer = 0.0
 	_anim_frame = 0
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
-	get_tree().paused = true
+	velocity = Vector2.ZERO
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.04)
@@ -362,10 +395,44 @@ func _step_transform_cutscene(delta: float) -> void:
 	queue_redraw()
 	if _transform_cutscene_timer <= 0.0:
 		_transform_cutscene_timer = 0.0
+		_transform_invuln = 0.0
 		sprite.position = Vector2.ZERO
 		sprite.modulate = Color.WHITE
-		process_mode = Node.PROCESS_MODE_INHERIT
-		get_tree().paused = false
+
+
+func _fire_boss_laser(dir: Vector2) -> void:
+	if not projectile_container or dir == Vector2.ZERO:
+		return
+	var laser := Node2D.new()
+	laser.set_script(BOSS_LASER_SCRIPT)
+	laser.global_position = global_position + dir * 24.0
+	laser.dir = dir
+	laser.player = player
+	projectile_container.add_child(laser)
+
+
+func _step_boss_dying(delta: float) -> void:
+	_dying_timer -= delta
+	sprite.position = Vector2(randf_range(-3.0, 3.0), randf_range(-2.0, 2.0))
+	sprite.modulate = Color(2.5, 2.5, 2.5) if int(_dying_timer * 18.0) % 2 == 0 else Color.WHITE
+	_dying_boom_acc += delta
+	if _dying_boom_acc >= 0.18:
+		_dying_boom_acc = 0.0
+		_spawn_cutscene_boom(Vector2(randf_range(-26.0, 26.0), randf_range(-22.0, 22.0)), 1.3)
+	if _dying_timer <= 0.0:
+		_dying_timer = 0.0
+		_finish_boss_death()
+
+
+func _finish_boss_death() -> void:
+	if data:
+		var game := get_tree().get_first_node_in_group("game_state")
+		if game:
+			game.notify_enemy_killed(global_position, data.score_value, data.drop_count, data.exp_per_drop, data.is_boss)
+			if data.ult_bonus > 0 and game.has_method("add_ult_charge"):
+				game.add_ult_charge(data.ult_bonus)
+	killed.emit(self)
+	queue_free()
 
 
 func _spawn_cutscene_boom(off: Vector2, sc: float) -> void:
@@ -374,7 +441,6 @@ func _spawn_cutscene_boom(off: Vector2, sc: float) -> void:
 		return
 	var boom := Node2D.new()
 	boom.set_script(PIXEL_EXPLOSION_SCRIPT)
-	boom.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	boom.scale_factor = sc
 	boom.global_position = global_position + off
 	parent_n.add_child(boom)
@@ -386,7 +452,6 @@ func _spawn_cutscene_ring(r: float) -> void:
 		return
 	var ring := Node2D.new()
 	ring.set_script(RING_SCRIPT)
-	ring.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	ring.radius = r
 	ring.duration = 0.38
 	ring.global_position = global_position
@@ -437,6 +502,13 @@ func _detonate_mine(hurt_player: bool) -> void:
 func _die() -> void:
 	_alive = false
 	remove_from_group("enemies")
+	if data and data.is_boss:
+		_dying_timer = 1.2
+		_dying_boom_acc = 0.18
+		if hurtbox:
+			hurtbox.set_deferred("monitoring", false)
+			hurtbox.set_deferred("monitorable", false)
+		return
 	if data:
 		if data.behavior == EnemyData.Behavior.SEEK_MINE:
 			_mine_splash()
@@ -461,7 +533,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0.0, 12.0), 0.0, Vector2(1.4, 0.55))
 		draw_circle(Vector2.ZERO, r, Color(0.0, 0.0, 0.0, 0.45))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if data.is_boss and (_phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
+	if data.is_boss and (_intro_timer > 0.0 or _phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
 		var font := PixelFontHelper.get_crisp_font()
-		var msg := "FORM SHIFT..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase)
-		draw_string(font, Vector2(-60, -34.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 120.0, 12, Color(1.0, 1.0, 1.0))
+		var msg := "WARNING!!" if _intro_timer > 0.0 else ("TRANSFORMING..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase))
+		draw_string(font, Vector2(-70, -44.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 140.0, 12, Color(1.0, 1.0, 1.0))
