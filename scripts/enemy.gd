@@ -35,6 +35,7 @@ var _intro_timer: float = 0.0
 var _dying_timer: float = 0.0
 var _dying_boom_acc: float = 0.0
 var _smoke_acc: float = 0.0
+var _armor_hit_acc: int = 0
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
@@ -334,7 +335,16 @@ func _fire_boss_tier(dir: Vector2) -> void:
 func take_damage(amount: int) -> void:
 	if not _alive or _transform_invuln > 0.0 or _intro_timer > 0.0:
 		return
-	hp -= amount
+	var final_dmg := amount
+	if data and data.is_boss and boss_phase >= 2:
+		if final_dmg >= 2:
+			final_dmg = maxi(1, final_dmg - 1)
+		else:
+			_armor_hit_acc = (_armor_hit_acc + 1) % 3
+			if _armor_hit_acc == 0:
+				_flash_timer = 0.03
+				return
+	hp -= final_dmg
 	_flash_timer = 0.07
 	if data and data.is_boss and hp > 0:
 		var ratio := float(hp) / maxf(1.0, float(max_hp))
@@ -361,6 +371,9 @@ func _trigger_boss_transform() -> void:
 	_anim_timer = 0.0
 	_anim_frame = 0
 	velocity = Vector2.ZERO
+	var bonus := maxi(15, roundi(float(max_hp) * 0.25))
+	hp = mini(max_hp, hp + bonus)
+	hp_changed.emit(hp, max_hp)
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.04)
@@ -548,4 +561,5 @@ func _draw() -> void:
 	if data.is_boss and (_intro_timer > 0.0 or _phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
 		var font := PixelFontHelper.get_crisp_font()
 		var msg := "WARNING!!" if _intro_timer > 0.0 else ("TRANSFORMING..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase))
-		draw_string(font, Vector2(-70, -44.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 140.0, 12, Color(1.0, 1.0, 1.0))
+		draw_rect(Rect2(-64.0, -72.0, 128.0, 16.0), Color(0.0, 0.0, 0.0, 0.85))
+		draw_string(font, Vector2(-64.0, -59.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 128.0, 12, Color(1.0, 1.0, 1.0))
