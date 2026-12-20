@@ -62,6 +62,8 @@ func play_bgm(bgm_name: StringName) -> void:
 		return
 	var stream: AudioStreamWAV = _bgm_streams.get(bgm_name)
 	if stream:
+		_bgm_player.stop()
+		_bgm_player.volume_db = -14.0 if bgm_name == &"boss" else -18.0
 		_bgm_player.stream = stream
 		_bgm_player.play()
 
@@ -138,7 +140,7 @@ func _build_bgm() -> void:
 	]
 	_bgm_streams[&"battle"] = _make_space_loop(battle_lead, battle_bass, 0.25, 0.34)
 
-	# BOSS 決戰：低沉重壓太空魔王脈動（壓迫低音為主，不刺耳高頻）
+	# BOSS 決戰：低沉重壓太空魔王脈動（加入鋸齒/脈衝質感＋加快節拍，與一般探索明顯區隔）
 	var boss_lead := [
 		220.0, 233.08, 0.0, 261.63, 293.66, 0.0, 233.08, 0.0,
 		220.0, 0.0, 261.63, 311.13, 293.66, 0.0, 261.63, 233.08,
@@ -146,15 +148,15 @@ func _build_bgm() -> void:
 		196.0, 0.0, 233.08, 220.0, 196.0, 174.61, 196.0, 0.0,
 	]
 	var boss_bass := [
-		82.41, 82.41, 0.0, 87.31, 82.41, 0.0, 98.0, 0.0,
-		82.41, 82.41, 0.0, 92.50, 87.31, 0.0, 82.41, 0.0,
-		73.42, 73.42, 0.0, 82.41, 87.31, 0.0, 82.41, 0.0,
-		73.42, 73.42, 0.0, 87.31, 82.41, 0.0, 73.42, 0.0,
+		82.41, 82.41, 110.0, 87.31, 82.41, 110.0, 98.0, 82.41,
+		82.41, 82.41, 110.0, 92.50, 87.31, 110.0, 82.41, 82.41,
+		73.42, 73.42, 98.0, 82.41, 87.31, 98.0, 82.41, 73.42,
+		73.42, 73.42, 98.0, 87.31, 82.41, 98.0, 73.42, 73.42,
 	]
-	_bgm_streams[&"boss"] = _make_space_loop(boss_lead, boss_bass, 0.19, 0.40)
+	_bgm_streams[&"boss"] = _make_space_loop(boss_lead, boss_bass, 0.15, 0.45, true)
 
 
-func _make_space_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float) -> AudioStreamWAV:
+func _make_space_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float, intense: bool = false) -> AudioStreamWAV:
 	var per_step := maxi(1, int(step_sec * float(SAMPLE_RATE)))
 	var steps := mini(lead_notes.size(), bass_notes.size())
 	var total := per_step * steps
@@ -167,16 +169,21 @@ func _make_space_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp
 		var fb := float(bass_notes[s])
 		for j in per_step:
 			var t := float(j) / float(per_step)
-			# 柔和包絡線（淡入 10%、長尾衰減），消除尖銳方波感
 			var env := minf(1.0, t * 10.0) * (1.0 - t * 0.55)
 			var val := 0.0
 			if fl > 1.0:
 				ph_lead += fl / float(SAMPLE_RATE)
 				var s_l := sin(ph_lead * TAU) * 0.78 + sin(ph_lead * TAU * 2.0) * 0.22
+				if intense:
+					var tri := 1.0 - 4.0 * absf(fposmod(ph_lead, 1.0) - 0.5)
+					s_l = lerpf(s_l, tri, 0.55)
 				val += s_l * 0.55
 			if fb > 1.0:
 				ph_bass += fb / float(SAMPLE_RATE)
 				var s_b := sin(ph_bass * TAU) * 0.85 + sin(ph_bass * TAU * 3.0) * 0.15
+				if intense:
+					var saw := fposmod(ph_bass, 1.0) * 2.0 - 1.0
+					s_b = lerpf(s_b, saw, 0.45)
 				val += s_b * 0.55
 			var sample := clampi(int(roundf((val * env * amp * 0.5 + 0.5) * 255.0)), 0, 255)
 			buf[s * per_step + j] = sample
