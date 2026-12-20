@@ -101,6 +101,11 @@ func _ready() -> void:
 	wave_director.view_rect = vis
 	wave_director.obstacle_rects = _obstacle_rects
 	wave_director.boss_spawned.connect(boss_bar.bind_boss)
+	wave_director.boss_spawned.connect(func(_b: Node2D) -> void:
+		var sfx := get_tree().get_first_node_in_group("sfx_player")
+		if sfx and sfx.has_method("play_bgm"):
+			sfx.play_bgm(&"boss")
+	)
 	var is_campaign: bool = game.campaign_mode if (game and "campaign_mode" in game) else true
 	wave_director.configure_stage(STAGES[0], is_campaign, true)
 
@@ -158,11 +163,18 @@ func _ready() -> void:
 
 	if show_title:
 		title_overlay.open()
+		var sfx := get_tree().get_first_node_in_group("sfx_player")
+		if sfx and sfx.has_method("play_bgm"):
+			sfx.play_bgm(&"title")
 	else:
 		title_overlay.visible = false
 		get_tree().paused = false
 		if is_campaign:
 			_show_stage_briefing(0)
+		else:
+			var sfx := get_tree().get_first_node_in_group("sfx_player")
+			if sfx and sfx.has_method("play_bgm"):
+				sfx.play_bgm(&"battle")
 
 
 func _process(delta: float) -> void:
@@ -291,6 +303,9 @@ func _on_boss_killed(pos: Vector2) -> void:
 	boom.global_position = pos
 	vfx.add_child(boom)
 
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play_bgm"):
+		sfx.play_bgm(&"battle")
 	var crate := SPECIAL_CRATE_SCENE.instantiate()
 	crate.global_position = pos.clamp(WORLD_RECT.position + Vector2(20, 20), WORLD_RECT.end - Vector2(20, 20))
 	crate.player = player
@@ -317,6 +332,10 @@ func _on_title_start() -> void:
 	wave_director.configure_stage(STAGES[_stage_idx], is_campaign, true)
 	if is_campaign:
 		_show_stage_briefing(_stage_idx)
+	else:
+		var sfx := get_tree().get_first_node_in_group("sfx_player")
+		if sfx and sfx.has_method("play_bgm"):
+			sfx.play_bgm(&"battle")
 
 
 func _on_title_continue() -> void:
@@ -352,7 +371,11 @@ func _show_stage_briefing(idx: int) -> void:
 	if idx < 0 or idx >= STAGES.size() or not is_instance_valid(_radio_briefing):
 		return
 	var st: StageData = STAGES[idx]
-	_radio_briefing.open(st.briefing_title, st.briefing_lines)
+	_radio_briefing.open(st.briefing_title, st.briefing_lines, func() -> void:
+		var sfx := get_tree().get_first_node_in_group("sfx_player")
+		if sfx and sfx.has_method("play_bgm"):
+			sfx.play_bgm(&"battle")
+	)
 
 
 func _spawn_stage_exit(near_pos: Vector2) -> void:

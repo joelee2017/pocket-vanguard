@@ -129,3 +129,9 @@ func open() -> void:
 	_stats_lbl.text = "最終分數：%05d  LV.%d\n破台時間：%s%s (最快 %s)\n各關評價：%s" % [sc, lv, t_str, tag, best_c, grades_line.strip_edges()]
 	visible = true
 	get_tree().paused = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx:
+		if sfx.has_method("stop_bgm"):
+			sfx.stop_bgm()
+		if sfx.has_method("play"):
+			sfx.play(&"victory", 1.0, 200)

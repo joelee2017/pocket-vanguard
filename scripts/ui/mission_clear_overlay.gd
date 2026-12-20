@@ -112,6 +112,12 @@ func open(stage_name: String, next_stage_name: String, st_time: float, kills: in
 	_lock_timer = 0.35
 	visible = true
 	get_tree().paused = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx:
+		if sfx.has_method("stop_bgm"):
+			sfx.stop_bgm()
+		if sfx.has_method("play"):
+			sfx.play(&"mission_clear", 1.0, 200)
 
 
 func _process(delta: float) -> void:

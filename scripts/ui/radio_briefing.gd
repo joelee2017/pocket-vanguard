@@ -34,6 +34,11 @@ func open(title_text: String, lines: PackedStringArray, on_closed: Callable = Ca
 	_age = 0.0
 	visible = true
 	get_tree().paused = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"radio_open", 0.0, 120)
+	if sfx and sfx.has_method("play_bgm"):
+		sfx.play_bgm(&"title")
 	queue_redraw()
 
 
@@ -43,7 +48,13 @@ func _process(delta: float) -> void:
 	_age += delta
 	var cur: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
 	if _char_count < float(cur.length()):
+		var prev_i := int(_char_count)
 		_char_count = minf(float(cur.length()), _char_count + delta * 36.0)
+		var next_i := int(_char_count)
+		if next_i > prev_i and next_i % 3 == 0:
+			var sfx := get_tree().get_first_node_in_group("sfx_player")
+			if sfx and sfx.has_method("play"):
+				sfx.play(&"type_blip", -3.0, 65)
 	queue_redraw()
 
 

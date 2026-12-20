@@ -11,6 +11,7 @@ var block_toggle: Callable  ## 外部回呼：若正在標題/升級/結算畫�
 @onready var title_btn: Button = $Panel/TitleBtn
 
 var _sfx_btn: Button
+var _bgm_btn: Button
 
 
 func _ready() -> void:
@@ -20,15 +21,25 @@ func _ready() -> void:
 	resume_btn.pressed.connect(_resume)
 	palette_btn.pressed.connect(_cycle_palette)
 	_sfx_btn = Button.new()
-	_sfx_btn.position = Vector2(36.0, 106.0)
-	_sfx_btn.size = Vector2(96.0, 30.0)
+	_sfx_btn.position = Vector2(20.0, 106.0)
+	_sfx_btn.size = Vector2(74.0, 30.0)
 	_sfx_btn.add_theme_font_size_override("font_size", 11)
 	_sfx_btn.pressed.connect(_toggle_sfx)
 	$Panel.add_child(_sfx_btn)
 	PixelFontHelper.style_button(_sfx_btn)
 	_sfx_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
-	palette_btn.position = Vector2(138.0, 106.0)
-	palette_btn.size = Vector2(98.0, 30.0)
+
+	_bgm_btn = Button.new()
+	_bgm_btn.position = Vector2(99.0, 106.0)
+	_bgm_btn.size = Vector2(74.0, 30.0)
+	_bgm_btn.add_theme_font_size_override("font_size", 11)
+	_bgm_btn.pressed.connect(_toggle_bgm)
+	$Panel.add_child(_bgm_btn)
+	PixelFontHelper.style_button(_bgm_btn)
+	_bgm_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
+
+	palette_btn.position = Vector2(178.0, 106.0)
+	palette_btn.size = Vector2(74.0, 30.0)
 	palette_btn.add_theme_font_size_override("font_size", 11)
 	title_btn.pressed.connect(func() -> void:
 		visible = false
@@ -66,6 +77,13 @@ func _toggle_sfx() -> void:
 		_refresh()
 
 
+func _toggle_bgm() -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("set_bgm_enabled"):
+		sfx.set_bgm_enabled(not sfx.bgm_enabled)
+		_refresh()
+
+
 func _cycle_palette() -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
@@ -89,3 +107,5 @@ func _refresh() -> void:
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if _sfx_btn and sfx and "enabled" in sfx:
 		_sfx_btn.text = "音效:開" if sfx.enabled else "音效:關"
+	if _bgm_btn and sfx and "bgm_enabled" in sfx:
+		_bgm_btn.text = "音樂:開" if sfx.bgm_enabled else "音樂:關"

@@ -1,13 +1,17 @@
 extends Node
-## Game Boy 風格 8-bit 程式合成音效系統（Autoload: Sfx）
-## 啟動時即以純 GDScript 生成 AudioStreamWAV，免外部音檔、支援 Web/HTML5 與桌面版。
+## Game Boy 風格 8-bit 程式合成音效與動態情境配樂系統（Autoload: Sfx）
+## 啟動時以純 GDScript 生成 AudioStreamWAV，免外部音檔、支援 Web/HTML5 與桌面版。
 
 const SAMPLE_RATE: int = 22050
 const POOL_SIZE: int = 8
 
 var enabled: bool = true
+var bgm_enabled: bool = true
 var _streams: Dictionary = {}
+var _bgm_streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
+var _bgm_player: AudioStreamPlayer
+var _current_bgm: StringName = &""
 var _pool_idx: int = 0
 var _last_play_ms: Dictionary = {}
 
@@ -23,7 +27,12 @@ func _ready() -> void:
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(p)
 		_players.append(p)
+	_bgm_player = AudioStreamPlayer.new()
+	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	_bgm_player.volume_db = -14.0
+	add_child(_bgm_player)
 	_build_sounds()
+	_build_bgm()
 
 
 func play(sound_name: StringName, db_offset: float = 0.0, min_gap_ms: int = 35) -> void:
@@ -45,11 +54,42 @@ func play(sound_name: StringName, db_offset: float = 0.0, min_gap_ms: int = 35) 
 	p.play()
 
 
+func play_bgm(bgm_name: StringName) -> void:
+	if _current_bgm == bgm_name and _bgm_player and _bgm_player.playing:
+		return
+	_current_bgm = bgm_name
+	if not bgm_enabled or not _bgm_player:
+		return
+	var stream: AudioStreamWAV = _bgm_streams.get(bgm_name)
+	if stream:
+		_bgm_player.stream = stream
+		_bgm_player.play()
+
+
+func stop_bgm() -> void:
+	_current_bgm = &""
+	if _bgm_player:
+		_bgm_player.stop()
+
+
 func set_enabled(v: bool) -> void:
 	enabled = v
 	if not enabled:
 		for p in _players:
 			p.stop()
+
+
+func set_bgm_enabled(v: bool) -> void:
+	bgm_enabled = v
+	if not _bgm_player:
+		return
+	if not bgm_enabled:
+		_bgm_player.stop()
+	elif _current_bgm != &"":
+		var stream: AudioStreamWAV = _bgm_streams.get(_current_bgm)
+		if stream:
+			_bgm_player.stream = stream
+			_bgm_player.play()
 
 
 func _build_sounds() -> void:
@@ -63,6 +103,80 @@ func _build_sounds() -> void:
 	_streams[&"warning"] = _make_notes([620.0, 440.0, 620.0, 440.0], 0.09, 0.45)
 	_streams[&"transform"] = _make_sweep(0.45, 220.0, 880.0, 0.45, false)
 	_streams[&"ultimate"] = _make_notes([440.0, 660.0, 880.0, 1320.0], 0.06, 0.50)
+	# 劇情與情境音效
+	_streams[&"radio_open"] = _make_notes([1046.5, 1318.5, 1568.0], 0.045, 0.35)
+	_streams[&"type_blip"] = _make_notes([980.0], 0.025, 0.22)
+	_streams[&"mission_clear"] = _make_notes([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 0.09, 0.45)
+	_streams[&"victory"] = _make_notes([523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.51, 1567.98], 0.11, 0.48)
+	_streams[&"game_over"] = _make_notes([392.0, 349.23, 329.63, 261.63], 0.18, 0.42)
+
+
+func _build_bgm() -> void:
+	# 標題／無線電簡報曲（沉穩科技脈動）
+	var title_lead := [293.66, 0.0, 349.23, 440.0, 392.0, 0.0, 349.23, 329.63, 293.66, 0.0, 440.0, 523.25, 440.0, 392.0, 349.23, 0.0]
+	var title_bass := [146.83, 146.83, 174.61, 174.61, 196.0, 196.0, 164.81, 164.81, 146.83, 146.83, 220.0, 220.0, 196.0, 174.61, 164.81, 146.83]
+	_bgm_streams[&"title"] = _make_chiptune_loop(title_lead, title_bass, 0.22, 0.34)
+
+	# 關卡戰鬥進行曲（緊湊推進感）
+	var battle_lead := [
+		329.63, 0.0, 392.0, 493.88, 659.25, 0.0, 587.33, 493.88,
+		392.0, 440.0, 493.88, 0.0, 440.0, 392.0, 329.63, 0.0,
+		329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 392.0,
+		440.0, 0.0, 392.0, 329.63, 293.66, 329.63, 392.0, 0.0,
+	]
+	var battle_bass := [
+		164.81, 164.81, 196.0, 196.0, 164.81, 164.81, 146.83, 146.83,
+		196.0, 196.0, 220.0, 220.0, 196.0, 196.0, 164.81, 164.81,
+		164.81, 164.81, 196.0, 196.0, 246.94, 246.94, 196.0, 196.0,
+		220.0, 220.0, 196.0, 196.0, 146.83, 146.83, 164.81, 164.81,
+	]
+	_bgm_streams[&"battle"] = _make_chiptune_loop(battle_lead, battle_bass, 0.14, 0.36)
+
+	# BOSS 決戰曲（高張力快節奏）
+	var boss_lead := [
+		329.63, 349.23, 415.30, 493.88, 659.25, 493.88, 415.30, 349.23,
+		329.63, 349.23, 493.88, 659.25, 698.46, 659.25, 587.33, 493.88,
+		440.0, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88,
+		415.30, 440.0, 493.88, 587.33, 659.25, 587.33, 493.88, 415.30,
+	]
+	var boss_bass := [
+		164.81, 329.63, 174.61, 349.23, 164.81, 329.63, 174.61, 349.23,
+		164.81, 329.63, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
+		220.0, 440.0, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
+		207.65, 415.30, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
+	]
+	_bgm_streams[&"boss"] = _make_chiptune_loop(boss_lead, boss_bass, 0.105, 0.38)
+
+
+func _make_chiptune_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float) -> AudioStreamWAV:
+	var per_step := maxi(1, int(step_sec * float(SAMPLE_RATE)))
+	var steps := mini(lead_notes.size(), bass_notes.size())
+	var total := per_step * steps
+	var buf := PackedByteArray()
+	buf.resize(total)
+	var ph_lead := 0.0
+	var ph_bass := 0.0
+	for s in steps:
+		var fl := float(lead_notes[s])
+		var fb := float(bass_notes[s])
+		for j in per_step:
+			var t := float(j) / float(per_step)
+			var val := 0.0
+			if fl > 1.0:
+				ph_lead += fl / float(SAMPLE_RATE)
+				var sq_l := 1.0 if fposmod(ph_lead, 1.0) < 0.28 else -1.0
+				val += sq_l * (1.0 - t * 0.35) * 0.6
+			if fb > 1.0:
+				ph_bass += fb / float(SAMPLE_RATE)
+				var sq_b := 1.0 if fposmod(ph_bass, 1.0) < 0.5 else -1.0
+				val += sq_b * (1.0 - t * 0.25) * 0.4
+			var sample := clampi(int(roundf((val * amp * 0.5 + 0.5) * 255.0)), 0, 255)
+			buf[s * per_step + j] = sample
+	var wav := _wrap_wav(buf)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = total
+	return wav
 
 
 func _make_sweep(dur: float, f0: float, f1: float, amp: float, add_noise: bool) -> AudioStreamWAV:

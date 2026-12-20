@@ -47,3 +47,9 @@ func open() -> void:
 			record_label.text = "最高分：%05d (最長 %s)" % [game.high_score, b_str]
 	visible = true
 	get_tree().paused = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx:
+		if sfx.has_method("stop_bgm"):
+			sfx.stop_bgm()
+		if sfx.has_method("play"):
+			sfx.play(&"game_over", 1.0, 200)
