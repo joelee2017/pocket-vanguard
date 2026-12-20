@@ -142,6 +142,7 @@ func capture_player_snapshot(p_stage_idx: int, player: Node) -> Dictionary:
 		"exp_to_next": exp_to_next,
 		"mecha_index": selected_mecha_index,
 		"ult_cooldown": ult_cooldown,
+		"run_stage_grades": run_stage_grades.duplicate(),
 	}
 	if is_instance_valid(player):
 		snap["hp"] = player.hp
@@ -183,6 +184,11 @@ func apply_player_snapshot(snap: Dictionary, player: Node) -> void:
 	selected_mecha_index = int(snap.get("mecha_index", 1))
 	ult_cooldown = float(snap.get("ult_cooldown", 15.0))
 	ult_cooldown_left = minf(ult_cooldown_left, ult_cooldown)
+	run_stage_grades.clear()
+	var saved_grades = snap.get("run_stage_grades", {})
+	if saved_grades is Dictionary:
+		for k in saved_grades:
+			run_stage_grades[int(k)] = str(saved_grades[k])
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)
