@@ -4,6 +4,7 @@ extends Node
 
 const SAMPLE_RATE: int = 22050
 const POOL_SIZE: int = 8
+const SAVE_PATH: String = "user://save_data.cfg"
 
 var enabled: bool = true
 var bgm_enabled: bool = true
@@ -22,6 +23,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	_load_settings()
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -79,10 +81,12 @@ func set_enabled(v: bool) -> void:
 	if not enabled:
 		for p in _players:
 			p.stop()
+	_save_settings()
 
 
 func set_bgm_enabled(v: bool) -> void:
 	bgm_enabled = v
+	_save_settings()
 	if not _bgm_player:
 		return
 	if not bgm_enabled:
@@ -92,6 +96,21 @@ func set_bgm_enabled(v: bool) -> void:
 		if stream:
 			_bgm_player.stream = stream
 			_bgm_player.play()
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		enabled = bool(cfg.get_value("audio", "sfx_enabled", true))
+		bgm_enabled = bool(cfg.get_value("audio", "bgm_enabled", true))
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("audio", "sfx_enabled", enabled)
+	cfg.set_value("audio", "bgm_enabled", bgm_enabled)
+	cfg.save(SAVE_PATH)
 
 
 func _build_sounds() -> void:

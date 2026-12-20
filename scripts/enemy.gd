@@ -303,6 +303,9 @@ func _fire_boss_tier(raw_dir: Vector2) -> void:
 	match data.boss_tier:
 		EnemyData.BossTier.VANGUARD:
 			# 先鋒攻城戰車：第一階段 3 發平行重砲彈；第二階段爆甲改為 4 發平行重砲／5 向扇形掃射交替
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
+				return
 			if boss_phase == 1:
 				var count := mini(5, 3 + loop_level)
 				var perp := Vector2(-dir.y, dir.x)
@@ -320,8 +323,6 @@ func _fire_boss_tier(raw_dir: Vector2) -> void:
 					for i in 5:
 						var deg := (float(i) - 2.0) * 12.0
 						_fire_shell(dir.rotated(deg_to_rad(deg)))
-			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
-				_start_aoe_charge()
 		EnemyData.BossTier.FORTRESS:
 			# 獄翼魔機神・終焉魔王（3 階段變形）
 			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
@@ -385,6 +386,9 @@ func _fire_boss_tier(raw_dir: Vector2) -> void:
 						_drop_bomb_zone(player.global_position)
 		_:
 			# 焦土巨神 (CRIMSON/FOUNDRY)：Phase 1 單臂液壓重砲 3 連平行彈；Phase 2 雙臂雙聯重砲＋雙肩焦土爆破＋蓄力雷射
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
+				return
 			if boss_phase == 1:
 				var perp := Vector2(-dir.y, dir.x)
 				var count := mini(5, 3 + loop_level)
@@ -405,8 +409,6 @@ func _fire_boss_tier(raw_dir: Vector2) -> void:
 						_fire_shell(dir.rotated(deg_to_rad((float(i) - 1.0) * 16.0)))
 				else:
 					_fire_boss_laser(dir)
-			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
-				_start_aoe_charge()
 
 
 func take_damage(amount: int) -> void:

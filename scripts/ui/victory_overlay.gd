@@ -122,9 +122,14 @@ func open() -> void:
 	var best_c: String = game.format_time(game.best_clear_time) if (game and "best_clear_time" in game and game.best_clear_time > 0.0) else t_str
 	var tag := " [新紀錄]" if (game and "is_new_best_clear" in game and game.is_new_best_clear) else ""
 	var grades_line := ""
-	if game and "stage_grades" in game:
+	var grade_src: Dictionary = {}
+	if game and "run_stage_grades" in game and not game.run_stage_grades.is_empty():
+		grade_src = game.run_stage_grades
+	elif game and "stage_grades" in game:
+		grade_src = game.stage_grades
+	if not grade_src.is_empty():
 		for i in range(1, 5):
-			var g: String = str(game.stage_grades.get(i, "-"))
+			var g: String = str(grade_src.get(i, "-"))
 			grades_line += "S%d:%s  " % [i, g]
 	_stats_lbl.text = "最終分數：%05d  LV.%d\n破台時間：%s%s (最快 %s)\n各關評價：%s" % [sc, lv, t_str, tag, best_c, grades_line.strip_edges()]
 	visible = true

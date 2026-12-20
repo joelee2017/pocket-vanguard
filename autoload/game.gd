@@ -20,6 +20,7 @@ var is_new_best_time: bool = false
 var best_clear_time: float = 0.0
 var is_new_best_clear: bool = false
 var stage_grades: Dictionary = {}
+var run_stage_grades: Dictionary = {}
 var wave: int = 1
 var level: int = 1
 var exp: int = 0
@@ -65,6 +66,7 @@ func reset() -> void:
 	stage_hits = 0
 	stage_time = 0.0
 	stage_retry_count = 0
+	run_stage_grades.clear()
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)
@@ -101,6 +103,7 @@ func commit_high_score() -> void:
 
 
 func record_stage_grade(stage_num: int, grade: String) -> void:
+	run_stage_grades[stage_num] = grade
 	var rank := {"S": 3, "A": 2, "B": 1}
 	var prev: String = str(stage_grades.get(stage_num, ""))
 	if int(rank.get(grade, 0)) > int(rank.get(prev, 0)):
@@ -138,6 +141,7 @@ func capture_player_snapshot(p_stage_idx: int, player: Node) -> Dictionary:
 		"exp": exp,
 		"exp_to_next": exp_to_next,
 		"mecha_index": selected_mecha_index,
+		"ult_cooldown": ult_cooldown,
 	}
 	if is_instance_valid(player):
 		snap["hp"] = player.hp
@@ -177,6 +181,8 @@ func apply_player_snapshot(snap: Dictionary, player: Node) -> void:
 	exp = int(snap.get("exp", 0))
 	exp_to_next = int(snap.get("exp_to_next", 10))
 	selected_mecha_index = int(snap.get("mecha_index", 1))
+	ult_cooldown = float(snap.get("ult_cooldown", 15.0))
+	ult_cooldown_left = minf(ult_cooldown_left, ult_cooldown)
 	score_changed.emit(score)
 	wave_changed.emit(wave)
 	exp_changed.emit(exp, exp_to_next, level)

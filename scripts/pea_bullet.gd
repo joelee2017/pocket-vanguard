@@ -67,7 +67,7 @@ func _on_area_entered(area: Area2D) -> void:
 		if owner_node.has_method("take_damage"):
 			var dealt := damage
 			if not is_rail_beam and "data" in owner_node and owner_node.data and owner_node.data.is_boss:
-				dealt = maxi(1, int(floorf(float(damage) * 0.5)))
+				dealt = ceili(float(damage) * 0.5)
 			owner_node.take_damage(dealt)
 
 	if pierce_left > 0:
