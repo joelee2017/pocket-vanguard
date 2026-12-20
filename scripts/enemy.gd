@@ -549,18 +549,33 @@ func _step_aoe_charge(delta: float) -> void:
 			pal.flash_invert(3, 0.05)
 		_spawn_cutscene_ring(140.0)
 		_spawn_cutscene_ring(240.0)
-		var blocked := false
 		if is_instance_valid(player):
-			for rect in obstacle_rects:
-				if rect.intersects_segment(global_position, player.global_position):
-					blocked = true
-					break
+			var blocked := _is_cover_blocking(global_position, player.global_position)
 			if blocked:
 				_aoe_result_text = "SAFE! 掩體遮蔽"
 			elif player.has_method("take_damage"):
 				player.take_damage(1)
 				_aoe_result_text = "受到毀滅衝擊!"
 			_aoe_result_timer = 1.2
+
+
+func _is_cover_blocking(from_p: Vector2, to_p: Vector2) -> bool:
+	for rect in obstacle_rects:
+		if rect.has_point(from_p) or rect.has_point(to_p):
+			return true
+		var tl := rect.position
+		var tr := Vector2(rect.end.x, rect.position.y)
+		var br := rect.end
+		var bl := Vector2(rect.position.x, rect.end.y)
+		if Geometry2D.segment_intersects_segment(from_p, to_p, tl, tr) != null:
+			return true
+		if Geometry2D.segment_intersects_segment(from_p, to_p, tr, br) != null:
+			return true
+		if Geometry2D.segment_intersects_segment(from_p, to_p, br, bl) != null:
+			return true
+		if Geometry2D.segment_intersects_segment(from_p, to_p, bl, tl) != null:
+			return true
+	return false
 
 
 func _spawn_cutscene_boom(off: Vector2, sc: float) -> void:
@@ -668,11 +683,7 @@ func _draw() -> void:
 		var r_in := 18.0 + (_aoe_timer / 2.2) * 58.0
 		draw_arc(Vector2.ZERO, r_in, 0.0, TAU, 32, col, 2.5)
 		if is_instance_valid(player):
-			var blocked := false
-			for rect in obstacle_rects:
-				if rect.intersects_segment(global_position, player.global_position):
-					blocked = true
-					break
+			var blocked := _is_cover_blocking(global_position, player.global_position)
 			var line_col := Color(0.66, 0.66, 0.66, 0.4) if blocked else col
 			draw_line(Vector2.ZERO, to_local(player.global_position), line_col, 1.0 if blocked else 2.0)
 		draw_rect(Rect2(-96.0, -76.0, 192.0, 18.0), Color(0.0, 0.0, 0.0, 0.9))
