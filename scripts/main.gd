@@ -303,7 +303,6 @@ func _on_boss_killed(pos: Vector2) -> void:
 	boom.global_position = pos
 	vfx.add_child(boom)
 
-	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if sfx and sfx.has_method("play_bgm"):
 		sfx.play_bgm(&"battle")
 	var crate := SPECIAL_CRATE_SCENE.instantiate()
