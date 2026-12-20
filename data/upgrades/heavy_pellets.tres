@@ -6,5 +6,5 @@
 script = ExtResource("1")
 upgrade_id = 1
 title = "重裝穿甲彈丸"
-description = "豆豆機槍單發傷害 +1"
+description = "主武器傷害提升（機槍 +1／重砲 +2，最多強化 2 次）"
 tag = "主武"

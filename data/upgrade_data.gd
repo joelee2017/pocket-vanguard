@@ -26,7 +26,10 @@ func can_offer(player: Node) -> bool:
 		return true
 	match upgrade_id:
 		UpgradeId.RAPID_PEA_GUN:
-			return player.fire_cooldown > 0.068  # > 4 frames (0.0667s)
+			return player.fire_cooldown > 0.125
+		UpgradeId.HEAVY_PELLETS:
+			var max_dmg: int = 8 if player.is_rail_beam else 3
+			return player.bullet_damage < max_dmg
 		UpgradeId.AUTO_LOADER:
 			var pod := player.get_node_or_null("MissilePod")
 			return pod != null and pod.unlocked and pod.reload_time > pod.min_reload_time + 0.01
@@ -44,10 +47,10 @@ func apply(player: Node) -> void:
 	var pod := player.get_node_or_null("MissilePod")
 	match upgrade_id:
 		UpgradeId.RAPID_PEA_GUN:
-			# -2 幀 (2/60s = 0.03333s)，最低 4 幀 (4/60s = 0.06667s)
-			player.fire_cooldown = maxf(4.0 / 60.0, player.fire_cooldown - 2.0 / 60.0)
+			# 等比例縮短射擊冷卻 14%，最低 0.12s（約每秒 8.3 發）
+			player.fire_cooldown = maxf(0.12, player.fire_cooldown * 0.86)
 		UpgradeId.HEAVY_PELLETS:
-			player.bullet_damage += 1
+			player.bullet_damage += 2 if player.is_rail_beam else 1
 		UpgradeId.POD_SALVO:
 			if pod and pod.has_method("unlock_or_add_salvo"):
 				pod.unlock_or_add_salvo(2)
@@ -79,4 +82,4 @@ func apply(player: Node) -> void:
 			if "ult_duration" in player:
 				player.ult_duration = minf(3.6, player.ult_duration + 0.6)
 			if "ult_missile_damage" in player:
-				player.ult_missile_damage = mini(3, player.ult_missile_damage + 1)
+				player.ult_missile_damage = mini(6, player.ult_missile_damage + 1)

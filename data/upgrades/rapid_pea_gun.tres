@@ -6,5 +6,5 @@
 script = ExtResource("1")
 upgrade_id = 0
 title = "高速豆豆機槍"
-description = "主武器射擊冷卻 -2 幀（最低 4 幀）"
+description = "主武器射擊冷卻 -14%（最低 0.12 秒）"
 tag = "主武"
