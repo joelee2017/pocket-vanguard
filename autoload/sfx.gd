@@ -63,7 +63,7 @@ func play_bgm(bgm_name: StringName) -> void:
 	var stream: AudioStreamWAV = _bgm_streams.get(bgm_name)
 	if stream:
 		_bgm_player.stop()
-		_bgm_player.volume_db = -1.0 if bgm_name == &"boss" else -4.0
+		_bgm_player.volume_db = -3.0 if bgm_name == &"boss" else -4.0
 		_bgm_player.stream = stream
 		_bgm_player.play()
 
@@ -143,7 +143,7 @@ func _build_bgm() -> void:
 		[92.50, 185.00, 277.18, 369.99],   # F#5
 		[61.74, 123.47, 185.00, 246.94],   # B5
 	]
-	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.28, 0.85, true)
+	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.28, 0.68, true)
 
 
 func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) -> AudioStreamWAV:
@@ -161,17 +161,19 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 			var env := minf(1.0, t * 12.0) * minf(1.0, (1.0 - t) * 12.0)
 			var val := 0.0
 			if pulse:
-				# BOSS 專用：強拍低音戰鼓 + 方波重低音 + 急促高音張力切分
+				# BOSS 專用：強拍低音戰鼓 + 方波重低音 + 急促高音張力切分（總振幅控制在 0.98 內防破音）
 				var sub_step := int(t * 4.0)
 				var sub_t := fposmod(t * 4.0, 1.0)
 				var kick := 0.0
 				if sub_step == 0 or sub_step == 2:
-					var k_freq := lerpf(150.0, 48.0, minf(1.0, sub_t * 3.5))
+					if sub_t < 0.01:
+						kick_phase = 0.0
+					var k_freq := lerpf(140.0, 48.0, minf(1.0, sub_t * 3.5))
 					kick_phase = fposmod(kick_phase + k_freq / float(SAMPLE_RATE), 1.0)
-					kick = sin(kick_phase * TAU) * maxf(0.0, 1.0 - sub_t * 2.8) * 0.55
+					kick = sin(kick_phase * TAU) * maxf(0.0, 1.0 - sub_t * 2.8) * 0.36
 				var hihat := 0.0
 				if sub_step == 1 or sub_step == 3:
-					hihat = randf_range(-1.0, 1.0) * maxf(0.0, 1.0 - sub_t * 6.0) * 0.14
+					hihat = randf_range(-1.0, 1.0) * maxf(0.0, 1.0 - sub_t * 6.0) * 0.09
 				var bass_gate := 0.35 + 0.65 * (1.0 - sub_t * 0.65)
 				for v in mini(3, chord.size()):
 					var freq := float(chord[v])
@@ -180,12 +182,12 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 					var sq: float = 1.0 if ph < 0.5 else -1.0
 					var saw: float = 1.0 - 2.0 * ph
 					var s: float = (sq * 0.55 + saw * 0.45) if v == 0 else sin(ph * TAU) * 0.7 + sq * 0.3
-					val += s * (0.34 if v == 0 else 0.18) * bass_gate
+					val += s * (0.24 if v == 0 else 0.12) * bass_gate
 				var arp_idx: int = (sub_step + c_idx) % chord.size()
 				var arp_freq := float(chord[arp_idx]) * 2.0
 				arp_phase = fposmod(arp_phase + arp_freq / float(SAMPLE_RATE), 1.0)
 				var arp_sq := 1.0 if arp_phase < 0.35 else -1.0
-				val += arp_sq * maxf(0.0, 1.0 - sub_t * 1.8) * 0.22 + kick + hihat
+				val += arp_sq * maxf(0.0, 1.0 - sub_t * 1.8) * 0.14 + kick + hihat
 			else:
 				for v in mini(4, chord.size()):
 					var freq := float(chord[v])
