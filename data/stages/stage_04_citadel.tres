@@ -16,4 +16,4 @@ turret_base_count = 2
 enemy_pool = PackedStringArray("scout", "trooper", "tank", "interceptor", "seek_mine", "gunship")
 enemy_weights = PackedFloat32Array(0.22, 0.25, 0.15, 0.18, 0.12, 0.08)
 briefing_title = "最終作戰 // SECTOR 04"
-briefing_lines = PackedStringArray("警報！已深入敵軍軌道要塞中樞，反應爐外圍戒備森嚴。", "徹底摧毀「獄翼魔機神・終焉魔王」，終結敵軍增援！")
+briefing_lines = PackedStringArray("警報！已深入敵軍軌道要塞中樞，反應爐外圍戒備森嚴。", "徹底摧毀「魔機神・獄翼」，終結敵軍增援！")

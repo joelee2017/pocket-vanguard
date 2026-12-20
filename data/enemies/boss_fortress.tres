@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1")
 id = &"boss_fortress"
-display_name = "獄翼魔機神・終焉魔王"
+display_name = "魔機神・獄翼"
 move_speed = 24.0
 base_hp = 200
 hp_wave_step = 3

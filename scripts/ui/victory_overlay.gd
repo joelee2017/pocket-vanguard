@@ -61,7 +61,7 @@ func _build_ui() -> void:
 	sub.position = Vector2(10, 38)
 	sub.size = Vector2(308, 20)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.text = "獄翼魔機神已擊破，全戰區解放！"
+	sub.text = "魔機神・獄翼已擊破，全戰區解放！"
 	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", S1)
 	panel.add_child(sub)
