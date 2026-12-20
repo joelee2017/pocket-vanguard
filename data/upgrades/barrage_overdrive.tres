@@ -6,5 +6,5 @@
 script = ExtResource("1")
 upgrade_id = 9
 title = "全彈齊射延時"
-description = "爆發全彈發射持續 +0.6秒、飛彈傷害 +1（上限 3.6秒 / 傷3）"
+description = "爆發持續 +0.6秒、飛彈傷害 +1、冷卻 -2.0秒"
 tag = "爆發"

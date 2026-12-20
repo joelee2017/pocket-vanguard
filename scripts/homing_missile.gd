@@ -121,19 +121,25 @@ func _spawn_smoke() -> void:
 	vfx_container.add_child(puff)
 
 
-func _on_area_entered(_area: Area2D) -> void:
-	_explode()
+func _on_area_entered(area: Area2D) -> void:
+	_explode(area.get_parent())
 
 
-func _explode() -> void:
+func _explode(direct_hit: Node = null) -> void:
 	if _exploded:
 		return
 	_exploded = true
 
-	var r_sq := explosion_radius * explosion_radius
+	if is_instance_valid(direct_hit) and _is_valid_target(direct_hit) and direct_hit.has_method("take_damage"):
+		direct_hit.take_damage(damage)
+
 	for n in get_tree().get_nodes_in_group("enemies"):
 		var e := n as Node2D
-		if _is_valid_target(e) and e.global_position.distance_squared_to(global_position) <= r_sq:
+		if e == direct_hit or not _is_valid_target(e):
+			continue
+		var body_r: float = e.data.hurtbox_radius if ("data" in e and e.data and "hurtbox_radius" in e.data) else 0.0
+		var eff_r := explosion_radius + body_r
+		if e.global_position.distance_squared_to(global_position) <= eff_r * eff_r:
 			if e.has_method("take_damage"):
 				e.take_damage(damage)
 
