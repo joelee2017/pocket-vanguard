@@ -5,7 +5,7 @@ extends CanvasLayer
 signal palette_changed(index: int)
 
 const PALETTES: Array[Dictionary] = [
-	{"name": "DMG GREEN", "colors": [Color("#9BBC0F"), Color("#8BAC0F"), Color("#306230"), Color("#0F380F")]},
+	{"name": "CLASSIC GREEN", "colors": [Color("#9BBC0F"), Color("#8BAC0F"), Color("#306230"), Color("#0F380F")]},
 	{"name": "POCKET GREY", "colors": [Color("#E0F8D0"), Color("#88C070"), Color("#346856"), Color("#081820")]},
 	{"name": "AMBER TACTICAL", "colors": [Color("#F8D878"), Color("#D08828"), Color("#783810"), Color("#280800")]},
 ]

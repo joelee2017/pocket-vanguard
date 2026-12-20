@@ -101,7 +101,7 @@ func _refresh() -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
 		var idx: int = pal.current_index
-		var p_names := ["DMG綠", "冷白灰", "琥珀棕"]
+		var p_names := ["經典綠", "冷白灰", "琥珀棕"]
 		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
 		palette_btn.text = "色:%s" % p_str
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
