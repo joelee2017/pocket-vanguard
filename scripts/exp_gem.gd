@@ -56,6 +56,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _collect() -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"pickup", -3.0, 60)
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
 		game.add_exp(exp_value)

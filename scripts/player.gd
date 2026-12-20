@@ -257,6 +257,9 @@ func _start_dash(dir: Vector2) -> void:
 	_dash_dir = dir
 	_dash_timer = 0.22
 	dash_cooldown_left = 2.4
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"dash", 0.0, 120)
 
 
 func _update_visual(input_dir: Vector2) -> void:
@@ -294,6 +297,9 @@ func take_damage(amount: int) -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "stage_hits" in game:
 		game.stage_hits += 1
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"hit", 0.0, 80)
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.05)

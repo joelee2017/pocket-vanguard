@@ -10,6 +10,8 @@ var block_toggle: Callable  ## 外部回呼：若正在標題/升級/結算畫�
 @onready var palette_btn: Button = $Panel/PaletteBtn
 @onready var title_btn: Button = $Panel/TitleBtn
 
+var _sfx_btn: Button
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -17,6 +19,17 @@ func _ready() -> void:
 	PixelFontHelper.apply_to_tree(self)
 	resume_btn.pressed.connect(_resume)
 	palette_btn.pressed.connect(_cycle_palette)
+	_sfx_btn = Button.new()
+	_sfx_btn.position = Vector2(36.0, 106.0)
+	_sfx_btn.size = Vector2(96.0, 30.0)
+	_sfx_btn.add_theme_font_size_override("font_size", 11)
+	_sfx_btn.pressed.connect(_toggle_sfx)
+	$Panel.add_child(_sfx_btn)
+	PixelFontHelper.style_button(_sfx_btn)
+	_sfx_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
+	palette_btn.position = Vector2(138.0, 106.0)
+	palette_btn.size = Vector2(98.0, 30.0)
+	palette_btn.add_theme_font_size_override("font_size", 11)
 	title_btn.pressed.connect(func() -> void:
 		visible = false
 		get_tree().paused = false
@@ -46,6 +59,13 @@ func _resume() -> void:
 	get_tree().paused = false
 
 
+func _toggle_sfx() -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("set_enabled"):
+		sfx.set_enabled(not sfx.enabled)
+		_refresh()
+
+
 func _cycle_palette() -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
@@ -63,6 +83,9 @@ func _refresh() -> void:
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
 		var idx: int = pal.current_index
-		var p_names := ["DMG 經典綠", "掌機冷白灰", "琥珀戰術"]
+		var p_names := ["DMG綠", "冷白灰", "琥珀棕"]
 		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
-		palette_btn.text = "切換色盤：%s" % p_str
+		palette_btn.text = "色:%s" % p_str
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if _sfx_btn and sfx and "enabled" in sfx:
+		_sfx_btn.text = "音效:開" if sfx.enabled else "音效:關"

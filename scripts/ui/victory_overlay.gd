@@ -1,5 +1,5 @@
 extends Control
-## 戰役通關結算面板：顯示最終戰績，並可選擇進入 Loop 輪迴挑戰或返回標題。
+## 戰役通關結算與製作名單（Credits）：顯示破台時間、各關評價、最快紀錄與 Loop 挑戰選項。
 
 signal loop_requested
 signal return_to_title_requested
@@ -12,6 +12,7 @@ const S3 := Color(0.0, 0.0, 0.0)
 var _loop_btn: Button
 var _title_btn: Button
 var _stats_lbl: Label
+var _credits_lbl: Label
 
 
 func _ready() -> void:
@@ -24,57 +25,66 @@ func _ready() -> void:
 func _build_ui() -> void:
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0, 0.0, 0.0, 0.82)
+	dim.color = Color(0.0, 0.0, 0.0, 0.85)
 	add_child(dim)
 
 	var panel := ColorRect.new()
-	panel.position = Vector2(36, 40)
-	panel.size = Vector2(312, 240)
+	panel.position = Vector2(28, 28)
+	panel.size = Vector2(328, 264)
 	panel.color = S3
 	add_child(panel)
 
 	var frame := ColorRect.new()
 	frame.position = Vector2(2, 2)
-	frame.size = Vector2(308, 236)
+	frame.size = Vector2(324, 260)
 	frame.color = S0
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(frame)
 
 	var inner := ColorRect.new()
 	inner.position = Vector2(4, 4)
-	inner.size = Vector2(304, 232)
+	inner.size = Vector2(320, 256)
 	inner.color = S3
 	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(inner)
 
 	var title := Label.new()
-	title.position = Vector2(10, 16)
-	title.size = Vector2(292, 26)
+	title.position = Vector2(10, 12)
+	title.size = Vector2(308, 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.text = "戰役任務達成！"
-	title.add_theme_font_size_override("font_size", 16)
+	title.text = "作戰任務達成！ // VICTORY"
+	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", S0)
 	panel.add_child(title)
 
 	var sub := Label.new()
-	sub.position = Vector2(10, 44)
-	sub.size = Vector2(292, 22)
+	sub.position = Vector2(10, 38)
+	sub.size = Vector2(308, 20)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.text = "軌道要塞核心已摧毀，全戰區解放"
+	sub.text = "獄翼魔機神已擊破，全戰區解放！"
 	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", S1)
 	panel.add_child(sub)
 
 	_stats_lbl = Label.new()
-	_stats_lbl.position = Vector2(20, 76)
-	_stats_lbl.size = Vector2(272, 66)
+	_stats_lbl.position = Vector2(16, 62)
+	_stats_lbl.size = Vector2(296, 86)
 	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_lbl.add_theme_font_size_override("font_size", 12)
+	_stats_lbl.add_theme_font_size_override("font_size", 11)
 	_stats_lbl.add_theme_color_override("font_color", S0)
 	panel.add_child(_stats_lbl)
 
+	_credits_lbl = Label.new()
+	_credits_lbl.position = Vector2(14, 150)
+	_credits_lbl.size = Vector2(300, 30)
+	_credits_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_credits_lbl.text = "CREDITS: JOELEE2017 & ANTIGRAVITY\nFONT: CUBIC 11 (OFL-1.1) | GODOT 4.8"
+	_credits_lbl.add_theme_font_size_override("font_size", 10)
+	_credits_lbl.add_theme_color_override("font_color", S1)
+	panel.add_child(_credits_lbl)
+
 	_loop_btn = Button.new()
-	_loop_btn.position = Vector2(46, 152)
+	_loop_btn.position = Vector2(54, 186)
 	_loop_btn.size = Vector2(220, 30)
 	_loop_btn.text = "進入 Loop 輪迴無盡挑戰"
 	_loop_btn.add_theme_font_size_override("font_size", 12)
@@ -86,7 +96,7 @@ func _build_ui() -> void:
 	panel.add_child(_loop_btn)
 
 	_title_btn = Button.new()
-	_title_btn.position = Vector2(46, 190)
+	_title_btn.position = Vector2(54, 222)
 	_title_btn.size = Vector2(220, 28)
 	_title_btn.text = "返回標題畫面"
 	_title_btn.add_theme_font_size_override("font_size", 12)
@@ -102,11 +112,20 @@ func _build_ui() -> void:
 
 func open() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
-	if game and game.has_method("commit_high_score"):
+	if game and game.has_method("commit_campaign_clear"):
+		game.commit_campaign_clear()
+	elif game and game.has_method("commit_high_score"):
 		game.commit_high_score()
 	var sc: int = game.score if game else 0
 	var lv: int = game.level if game else 1
 	var t_str: String = game.format_time(game.elapsed_time) if (game and game.has_method("format_time")) else "00:00"
-	_stats_lbl.text = "最終分數：%05d\n通關時間：%s\n機體等級：LV.%d" % [sc, t_str, lv]
+	var best_c: String = game.format_time(game.best_clear_time) if (game and "best_clear_time" in game and game.best_clear_time > 0.0) else t_str
+	var tag := " [新紀錄]" if (game and "is_new_best_clear" in game and game.is_new_best_clear) else ""
+	var grades_line := ""
+	if game and "stage_grades" in game:
+		for i in range(1, 5):
+			var g: String = str(game.stage_grades.get(i, "-"))
+			grades_line += "S%d:%s  " % [i, g]
+	_stats_lbl.text = "最終分數：%05d  LV.%d\n破台時間：%s%s (最快 %s)\n各關評價：%s" % [sc, lv, t_str, tag, best_c, grades_line.strip_edges()]
 	visible = true
 	get_tree().paused = true

@@ -20,6 +20,9 @@ func try_activate(player: Node2D, projectile_container: Node2D, vfx_container: N
 	if not game or not game.has_method("consume_ult") or not game.consume_ult():
 		return false
 
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"ultimate", 1.0, 200)
 	var pal := get_node_or_null("/root/Palette")
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.04)

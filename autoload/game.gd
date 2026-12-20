@@ -17,6 +17,9 @@ var is_new_record: bool = false
 var elapsed_time: float = 0.0
 var best_time: float = 0.0
 var is_new_best_time: bool = false
+var best_clear_time: float = 0.0
+var is_new_best_clear: bool = false
+var stage_grades: Dictionary = {}
 var wave: int = 1
 var level: int = 1
 var exp: int = 0
@@ -47,6 +50,7 @@ func reset() -> void:
 	is_new_record = false
 	elapsed_time = 0.0
 	is_new_best_time = false
+	is_new_best_clear = false
 	wave = 1
 	level = 1
 	exp = 0
@@ -68,6 +72,10 @@ func load_high_score() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		high_score = int(cfg.get_value("records", "high_score", 0))
 		best_time = float(cfg.get_value("records", "best_time", 0.0))
+		best_clear_time = float(cfg.get_value("records", "best_clear_time", 0.0))
+		var g = cfg.get_value("records", "stage_grades", {})
+		if g is Dictionary:
+			stage_grades = g
 
 
 func commit_high_score() -> void:
@@ -85,6 +93,28 @@ func commit_high_score() -> void:
 		cfg.load(SAVE_PATH)
 		cfg.set_value("records", "high_score", high_score)
 		cfg.set_value("records", "best_time", best_time)
+		cfg.save(SAVE_PATH)
+
+
+func record_stage_grade(stage_num: int, grade: String) -> void:
+	var rank := {"S": 3, "A": 2, "B": 1}
+	var prev: String = str(stage_grades.get(stage_num, ""))
+	if int(rank.get(grade, 0)) > int(rank.get(prev, 0)):
+		stage_grades[stage_num] = grade
+		var cfg := ConfigFile.new()
+		cfg.load(SAVE_PATH)
+		cfg.set_value("records", "stage_grades", stage_grades)
+		cfg.save(SAVE_PATH)
+
+
+func commit_campaign_clear() -> void:
+	commit_high_score()
+	if best_clear_time <= 0.0 or elapsed_time < best_clear_time:
+		best_clear_time = elapsed_time
+		is_new_best_clear = true
+		var cfg := ConfigFile.new()
+		cfg.load(SAVE_PATH)
+		cfg.set_value("records", "best_clear_time", best_clear_time)
 		cfg.save(SAVE_PATH)
 
 

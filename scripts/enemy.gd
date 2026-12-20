@@ -69,6 +69,10 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 	boss_phase = 1
 	_transform_invuln = 0.0
 	_intro_timer = 1.2 if data.is_boss else 0.0
+	if data.is_boss:
+		var sfx := get_tree().get_first_node_in_group("sfx_player")
+		if sfx and sfx.has_method("play"):
+			sfx.play(&"warning", 1.0, 200)
 	_dying_timer = 0.0
 	_aoe_timer = 0.0
 	_aoe_cooldown = 10.0
@@ -431,6 +435,9 @@ func _trigger_boss_transform() -> void:
 	_anim_timer = 0.0
 	_anim_frame = 0
 	velocity = Vector2.ZERO
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"transform", 1.0, 200)
 	var bonus := maxi(15, roundi(float(max_hp) * 0.25))
 	hp = mini(max_hp, hp + bonus)
 	hp_changed.emit(hp, max_hp)
@@ -531,6 +538,9 @@ func _start_aoe_charge() -> void:
 	_aoe_timer = 2.2
 	_aoe_cooldown = 16.0
 	velocity = Vector2.ZERO
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"warning", 1.5, 200)
 	queue_redraw()
 
 

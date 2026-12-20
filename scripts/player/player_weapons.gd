@@ -71,6 +71,9 @@ func shoot_primary(player: Node2D, target: Node2D, projectile_container: Node2D,
 		flash.set_script(MUZZLE_FLASH_SCRIPT)
 		flash.global_position = spawn_pos
 		vfx_container.add_child(flash)
+	var sfx := player.get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"shoot", -4.0, 55)
 
 
 func grant_special(player: Node, special_id: StringName) -> void:

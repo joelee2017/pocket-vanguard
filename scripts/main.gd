@@ -19,7 +19,7 @@ const STAGES: Array[StageData] = [
 	preload("res://data/stages/stage_01_outpost.tres"),
 	preload("res://data/stages/stage_02_foundry.tres"),
 	preload("res://data/stages/stage_03_sky_convoy.tres"),
-	preload("res://data/stages/stage_03_citadel.tres"),
+	preload("res://data/stages/stage_04_citadel.tres"),
 ]
 
 @onready var camera: Camera2D = $Camera2D
@@ -55,6 +55,10 @@ func _enter_tree() -> void:
 		var g: Node = load("res://autoload/game.gd").new()
 		g.name = "Game"
 		add_child(g)
+	if not get_tree().root.has_node("Sfx") and not get_tree().get_first_node_in_group("sfx_player"):
+		var s: Node = load("res://autoload/sfx.gd").new()
+		s.name = "Sfx"
+		add_child(s)
 
 
 func _ready() -> void:
@@ -185,7 +189,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
+	if (OS.has_feature("editor") or OS.is_debug_build()) and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4:
 		var next_idx := (_stage_idx + 1) % STAGES.size()
 		_advance_to_stage(next_idx, false, false)
 		var target_wave := 1 + next_idx * 3
@@ -251,6 +255,9 @@ func get_visible_battlefield() -> Rect2:
 
 
 func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"explosion", -2.0, 55)
 	var boom := Node2D.new()
 	boom.set_script(EXPLOSION_SCRIPT)
 	boom.scale_factor = 0.85 if drop_count <= 1 else (1.0 if drop_count == 2 else 1.25)
@@ -265,10 +272,16 @@ func _on_enemy_killed(pos: Vector2, drop_count: int, exp_per_drop: int) -> void:
 
 
 func _on_level_up_requested(new_level: int) -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"level_up", 0.0, 120)
 	level_up_overlay.queue_level_up(new_level)
 
 
 func _on_boss_killed(pos: Vector2) -> void:
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"big_explosion", 2.0, 200)
 	get_tree().call_group("exp_gems", "magnetize")
 
 	var boom := Node2D.new()
@@ -362,6 +375,10 @@ func _spawn_stage_exit(near_pos: Vector2) -> void:
 
 func _on_stage_exit_entered() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
+	var st_hits: int = game.stage_hits if (game and "stage_hits" in game) else 0
+	var grade := "S" if st_hits <= 1 else ("A" if st_hits <= 4 else "B")
+	if game and game.has_method("record_stage_grade"):
+		game.record_stage_grade(_stage_idx + 1, grade)
 	if _stage_idx >= STAGES.size() - 1:
 		if game and game.has_method("clear_campaign_checkpoint"):
 			game.clear_campaign_checkpoint()
@@ -371,7 +388,6 @@ func _on_stage_exit_entered() -> void:
 		var next_st: StageData = STAGES[_stage_idx + 1]
 		var st_time: float = game.stage_time if (game and "stage_time" in game) else 0.0
 		var st_kills: int = game.stage_kills if (game and "stage_kills" in game) else 0
-		var st_hits: int = game.stage_hits if (game and "stage_hits" in game) else 0
 		_mission_clear.open(cur_st.stage_name, next_st.stage_name, st_time, st_kills, st_hits)
 
 

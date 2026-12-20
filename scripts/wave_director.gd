@@ -22,7 +22,7 @@ const SUPPLY_DROP_SCRIPT := preload("res://scripts/drops/supply_drop.gd")
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/drops/exp_gem.tscn")
 
 @export var wave_duration: float = 30.0
-@export var campaign_boss_time: float = 60.0
+@export var campaign_boss_time: float = 90.0
 @export var base_spawn_interval: float = 0.95
 @export var min_spawn_interval: float = 0.68
 @export var spawn_margin: float = 14.0

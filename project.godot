@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 Palette="*res://scenes/palette_layer.tscn"
 Game="*res://autoload/game.gd"
+Sfx="*res://autoload/sfx.gd"
 
 [display]
 
