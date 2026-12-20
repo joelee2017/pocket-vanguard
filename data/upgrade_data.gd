@@ -36,9 +36,7 @@ func can_offer(player: Node) -> bool:
 		UpgradeId.PIERCE_AMMO:
 			return player.bullet_pierce < 3
 		UpgradeId.BARRAGE_EXT:
-			var game := player.get_tree().get_first_node_in_group("game_state") if player.is_inside_tree() else null
-			var cd_ok := game != null and "ult_cooldown" in game and game.ult_cooldown > 7.5
-			return ("ult_duration" in player and player.ult_duration < 3.55) or cd_ok
+			return "ult_duration" in player and player.ult_duration < 3.55
 		_:
 			return true
 
@@ -87,6 +85,4 @@ func apply(player: Node) -> void:
 				player.ult_missile_damage = mini(6, player.ult_missile_damage + 1)
 			var game := player.get_tree().get_first_node_in_group("game_state") if player.is_inside_tree() else null
 			if game and "ult_cooldown" in game:
-				game.ult_cooldown = maxf(7.0, game.ult_cooldown - 2.0)
-				if "ult_cooldown_left" in game:
-					game.ult_cooldown_left = minf(game.ult_cooldown_left, game.ult_cooldown)
+				game.ult_cooldown = minf(25.0, game.ult_cooldown + 2.5)
