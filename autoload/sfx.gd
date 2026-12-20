@@ -150,7 +150,7 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 	var per_chord := maxi(1, int(chord_sec * float(SAMPLE_RATE)))
 	var total := per_chord * chords.size()
 	var buf := PackedByteArray()
-	buf.resize(total)
+	buf.resize(total * 2)
 	var phases := [0.0, 0.0, 0.0, 0.0]
 	for c_idx in chords.size():
 		var chord: Array = chords[c_idx]
@@ -164,13 +164,13 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 			var val := 0.0
 			for v in mini(4, chord.size()):
 				var freq := float(chord[v])
-				phases[v] += freq / float(SAMPLE_RATE)
+				phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
 				var s := sin(phases[v] * TAU)
 				if pulse and v == 0:
-					s = s * 0.7 + (1.0 - 4.0 * absf(fposmod(phases[v], 1.0) - 0.5)) * 0.3
+					s = s * 0.7 + (1.0 - 4.0 * absf(phases[v] - 0.5)) * 0.3
 				val += s * (0.34 if v == 0 else 0.22)
-			var sample := clampi(int(roundf((val * env * amp * 0.5 + 0.5) * 255.0)), 0, 255)
-			buf[c_idx * per_chord + j] = sample
+			var sample := clampi(int(roundf(val * env * amp * 32767.0)), -32767, 32767)
+			buf.encode_s16((c_idx * per_chord + j) * 2, sample)
 	var wav := _wrap_wav(buf)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
@@ -181,26 +181,26 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 func _make_sweep(dur: float, f0: float, f1: float, amp: float, add_noise: bool) -> AudioStreamWAV:
 	var n := maxi(1, int(dur * float(SAMPLE_RATE)))
 	var buf := PackedByteArray()
-	buf.resize(n)
+	buf.resize(n * 2)
 	var phase := 0.0
 	for i in n:
 		var t := float(i) / float(n)
 		var freq := lerpf(f0, f1, t)
-		phase += freq / float(SAMPLE_RATE)
-		var sq := 1.0 if fposmod(phase, 1.0) < 0.5 else -1.0
+		phase = fposmod(phase + freq / float(SAMPLE_RATE), 1.0)
+		var sq := 1.0 if phase < 0.5 else -1.0
 		var val := sq
 		if add_noise:
 			val = lerpf(sq, randf_range(-1.0, 1.0), 0.45)
 		var env := (1.0 - t) * amp
-		var sample := clampi(int(roundf((val * env * 0.5 + 0.5) * 255.0)), 0, 255)
-		buf[i] = sample
+		var sample := clampi(int(roundf(val * env * 32767.0)), -32767, 32767)
+		buf.encode_s16(i * 2, sample)
 	return _wrap_wav(buf)
 
 
 func _make_noise(dur: float, amp: float, pitch_step: float) -> AudioStreamWAV:
 	var n := maxi(1, int(dur * float(SAMPLE_RATE)))
 	var buf := PackedByteArray()
-	buf.resize(n)
+	buf.resize(n * 2)
 	var hold := 0.0
 	var hold_len := maxi(2, int(6.0 * pitch_step))
 	for i in n:
@@ -210,8 +210,8 @@ func _make_noise(dur: float, amp: float, pitch_step: float) -> AudioStreamWAV:
 			if t > 0.4:
 				hold_len = maxi(3, int(10.0 * pitch_step))
 		var env := pow(1.0 - t, 1.2) * amp
-		var sample := clampi(int(roundf((hold * env * 0.5 + 0.5) * 255.0)), 0, 255)
-		buf[i] = sample
+		var sample := clampi(int(roundf(hold * env * 32767.0)), -32767, 32767)
+		buf.encode_s16(i * 2, sample)
 	return _wrap_wav(buf)
 
 
@@ -219,23 +219,23 @@ func _make_notes(freqs: Array, note_dur: float, amp: float) -> AudioStreamWAV:
 	var per_note := maxi(1, int(note_dur * float(SAMPLE_RATE)))
 	var total := per_note * freqs.size()
 	var buf := PackedByteArray()
-	buf.resize(total)
+	buf.resize(total * 2)
 	var phase := 0.0
 	for idx in freqs.size():
 		var freq := float(freqs[idx])
 		for j in per_note:
 			var t := float(j) / float(per_note)
-			phase += freq / float(SAMPLE_RATE)
-			var sq := 1.0 if fposmod(phase, 1.0) < 0.5 else -1.0
+			phase = fposmod(phase + freq / float(SAMPLE_RATE), 1.0)
+			var sq := 1.0 if phase < 0.5 else -1.0
 			var env := (1.0 - t * 0.65) * amp
-			var sample := clampi(int(roundf((sq * env * 0.5 + 0.5) * 255.0)), 0, 255)
-			buf[idx * per_note + j] = sample
+			var sample := clampi(int(roundf(sq * env * 32767.0)), -32767, 32767)
+			buf.encode_s16((idx * per_note + j) * 2, sample)
 	return _wrap_wav(buf)
 
 
 func _wrap_wav(data: PackedByteArray) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_8_BITS
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = SAMPLE_RATE
 	wav.stereo = false
 	wav.data = data
