@@ -364,8 +364,6 @@ func _fire_boss_tier(dir: Vector2) -> void:
 						_fire_shell(Vector2.from_angle((TAU / 6.0) * float(i)))
 				else:
 					_fire_boss_laser(dir)
-			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
-				_start_aoe_charge()
 					if is_instance_valid(player):
 						_drop_bomb_zone(player.global_position)
 		_:
