@@ -83,6 +83,7 @@ func grant_special(player: Node, special_id: StringName) -> void:
 			player.multi_shot = mini(4, player.multi_shot + 1)
 		&"overdrive_dmg":
 			player.bullet_damage += 1
+			player.ult_missile_damage += 1
 			if pod:
 				pod.missile_damage += 1
 			if funnel_bit:

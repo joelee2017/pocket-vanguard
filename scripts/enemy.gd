@@ -134,15 +134,22 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(player):
 		var to_player := player.global_position - global_position
 		var dir := to_player.normalized() if to_player.length_squared() > 0.001 else Vector2.ZERO
-		var speed_mult := 1.25 if is_enraged else 1.0
-		if data.behavior == EnemyData.Behavior.BOSS and data.boss_tier == EnemyData.BossTier.CRIMSON:
-			_dash_cooldown -= delta
-			if _dash_cooldown <= 0.0:
-				_dash_timer = 0.55
-				_dash_cooldown = 3.8 if not is_enraged else 2.8
+		var speed_mult := 1.28 if (is_enraged or boss_phase >= 3) else (1.15 if boss_phase == 2 else 1.0)
+		var move_dir := dir
+		if data.behavior == EnemyData.Behavior.BOSS:
+			var dist_to_p := to_player.length()
+			if dist_to_p > 130.0 or boss_phase >= 2:
+				_dash_cooldown -= delta
+				if _dash_cooldown <= 0.0:
+					_dash_timer = 0.52
+					_dash_cooldown = 2.3 if (is_enraged or boss_phase >= 2) else 3.4
 			if _dash_timer > 0.0:
 				_dash_timer -= delta
-				speed_mult *= 2.1
+				speed_mult *= 2.5 if data.boss_tier == EnemyData.BossTier.CRIMSON else 2.25
+			elif dist_to_p > 85.0 and dist_to_p < 165.0:
+				# 側翼包抄切線移動，避免單純直線走位被玩家放風箏
+				var flank_sign := 1.0 if (_boss_pattern % 2 == 0) else -1.0
+				move_dir = (dir + Vector2(-dir.y, dir.x) * (0.45 * flank_sign)).normalized()
 
 		if data.behavior == EnemyData.Behavior.TURRET:
 			velocity = Vector2.ZERO
@@ -192,7 +199,7 @@ func _physics_process(delta: float) -> void:
 					if _mine_fuse <= 0.0:
 						_detonate_mine(true)
 						return
-			velocity = dir * (data.move_speed * speed_mult)
+			velocity = move_dir * (data.move_speed * speed_mult)
 			global_position += velocity * delta
 			_resolve_obstacles()
 			if data.behavior == EnemyData.Behavior.TANK:
@@ -213,8 +220,8 @@ func _physics_process(delta: float) -> void:
 					_shoot_timer -= delta
 					if _shoot_timer <= 0.0:
 						_fire_boss_tier(dir)
-						var cd := data.shoot_interval * (0.7 if is_enraged else 1.0)
-						_shoot_timer = maxf(0.85, cd * pow(0.88, float(loop_level)))
+						var cd := data.shoot_interval * (0.68 if is_enraged else (0.82 if boss_phase >= 2 else 1.0))
+						_shoot_timer = maxf(0.62, cd * pow(0.88, float(loop_level)))
 	else:
 		velocity = Vector2.ZERO
 
@@ -284,9 +291,15 @@ func _fire_shell(dir: Vector2, spawn_offset: Vector2 = Vector2.ZERO) -> void:
 	projectile_container.add_child(shell)
 
 
-func _fire_boss_tier(dir: Vector2) -> void:
-	if dir == Vector2.ZERO:
+func _fire_boss_tier(raw_dir: Vector2) -> void:
+	if raw_dir == Vector2.ZERO:
 		return
+	var dir := raw_dir
+	if is_instance_valid(player) and "velocity" in player:
+		var lead_factor := 0.65 if boss_phase == 1 else 0.92
+		var lead := InterceptMath.solve_direction(global_position, maxf(1.0, data.projectile_speed), player.global_position, player.velocity * lead_factor)
+		if lead != Vector2.ZERO:
+			dir = lead
 	match data.boss_tier:
 		EnemyData.BossTier.VANGUARD:
 			# 先鋒攻城戰車：第一階段 3 發平行重砲彈；第二階段爆甲改為 4 發平行重砲／5 向扇形掃射交替

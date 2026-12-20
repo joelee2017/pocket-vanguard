@@ -29,7 +29,7 @@ func _ready() -> void:
 		_players.append(p)
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	_bgm_player.volume_db = -8.0
+	_bgm_player.volume_db = -4.0
 	add_child(_bgm_player)
 	_build_sounds()
 	_build_bgm()
@@ -63,7 +63,7 @@ func play_bgm(bgm_name: StringName) -> void:
 	var stream: AudioStreamWAV = _bgm_streams.get(bgm_name)
 	if stream:
 		_bgm_player.stop()
-		_bgm_player.volume_db = -5.0 if bgm_name == &"boss" else -8.0
+		_bgm_player.volume_db = -1.0 if bgm_name == &"boss" else -4.0
 		_bgm_player.stream = stream
 		_bgm_player.play()
 
@@ -132,18 +132,18 @@ func _build_bgm() -> void:
 	]
 	_bgm_streams[&"battle"] = _make_chord_loop(battle_chords, 1.2, 0.70, false)
 
-	# BOSS 決戰：明顯切換為緊湊低音強力和弦脈衝（Em → F → Dm → B5，每拍 0.42s 壓迫感明顯）
+	# BOSS 決戰：高壓迫感 8-bit 戰鼓＋方波重低音＋半音階張力琶音（每拍 0.28s）
 	var boss_chords := [
-		[82.41, 164.81, 246.94, 329.63],   # Em power
-		[87.31, 174.61, 261.63, 349.23],   # F tension
-		[82.41, 164.81, 246.94, 329.63],   # Em power
-		[73.42, 146.83, 220.0, 293.66],    # Dm
-		[82.41, 164.81, 246.94, 329.63],   # Em power
-		[87.31, 174.61, 261.63, 349.23],   # F tension
-		[77.78, 155.56, 233.08, 311.13],   # D#dim tension
-		[61.74, 123.47, 185.00, 246.94],   # B5 resolve
+		[82.41, 164.81, 246.94, 329.63],   # Em
+		[87.31, 174.61, 261.63, 349.23],   # F (半音壓迫)
+		[77.78, 155.56, 233.08, 311.13],   # D#dim
+		[82.41, 164.81, 246.94, 329.63],   # Em
+		[82.41, 164.81, 246.94, 349.23],   # Em(b6)
+		[98.00, 196.00, 293.66, 392.00],   # G5
+		[92.50, 185.00, 277.18, 369.99],   # F#5
+		[61.74, 123.47, 185.00, 246.94],   # B5
 	]
-	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.42, 0.78, true)
+	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.28, 0.85, true)
 
 
 func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) -> AudioStreamWAV:
@@ -152,23 +152,45 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 	var buf := PackedByteArray()
 	buf.resize(total * 2)
 	var phases := [0.0, 0.0, 0.0, 0.0]
+	var arp_phase := 0.0
+	var kick_phase := 0.0
 	for c_idx in chords.size():
 		var chord: Array = chords[c_idx]
 		for j in per_chord:
 			var t := float(j) / float(per_chord)
-			# 滑順淡入淡出避免接縫爆音；BOSS 曲加上雙拍脈衝感
-			var env := minf(1.0, t * 8.0) * minf(1.0, (1.0 - t) * 8.0)
-			if pulse:
-				var beat := fposmod(t * 2.0, 1.0)
-				env *= 0.45 + 0.55 * (1.0 - beat * 0.7)
+			var env := minf(1.0, t * 12.0) * minf(1.0, (1.0 - t) * 12.0)
 			var val := 0.0
-			for v in mini(4, chord.size()):
-				var freq := float(chord[v])
-				phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
-				var s := sin(phases[v] * TAU) * 0.78 + sin(phases[v] * 2.0 * TAU) * 0.22
-				if pulse and v == 0:
-					s = s * 0.6 + (1.0 - 4.0 * absf(phases[v] - 0.5)) * 0.4
-				val += s * (0.34 if v == 0 else 0.22)
+			if pulse:
+				# BOSS 專用：強拍低音戰鼓 + 方波重低音 + 急促高音張力切分
+				var sub_step := int(t * 4.0)
+				var sub_t := fposmod(t * 4.0, 1.0)
+				var kick := 0.0
+				if sub_step == 0 or sub_step == 2:
+					var k_freq := lerpf(150.0, 48.0, minf(1.0, sub_t * 3.5))
+					kick_phase = fposmod(kick_phase + k_freq / float(SAMPLE_RATE), 1.0)
+					kick = sin(kick_phase * TAU) * maxf(0.0, 1.0 - sub_t * 2.8) * 0.55
+				var hihat := 0.0
+				if sub_step == 1 or sub_step == 3:
+					hihat = randf_range(-1.0, 1.0) * maxf(0.0, 1.0 - sub_t * 6.0) * 0.14
+				var bass_gate := 0.35 + 0.65 * (1.0 - sub_t * 0.65)
+				for v in mini(3, chord.size()):
+					var freq := float(chord[v])
+					phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
+					var sq := 1.0 if phases[v] < 0.5 else -1.0
+					var saw := 1.0 - 2.0 * phases[v]
+					var s := (sq * 0.55 + saw * 0.45) if v == 0 else sin(phases[v] * TAU) * 0.7 + sq * 0.3
+					val += s * (0.34 if v == 0 else 0.18) * bass_gate
+				var arp_idx := (sub_step + c_idx) % chord.size()
+				var arp_freq := float(chord[arp_idx]) * 2.0
+				arp_phase = fposmod(arp_phase + arp_freq / float(SAMPLE_RATE), 1.0)
+				var arp_sq := 1.0 if arp_phase < 0.35 else -1.0
+				val += arp_sq * maxf(0.0, 1.0 - sub_t * 1.8) * 0.22 + kick + hihat
+			else:
+				for v in mini(4, chord.size()):
+					var freq := float(chord[v])
+					phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
+					var s := sin(phases[v] * TAU) * 0.78 + sin(phases[v] * 2.0 * TAU) * 0.22
+					val += s * (0.34 if v == 0 else 0.22)
 			var sample := clampi(int(roundf(val * env * amp * 32767.0)), -32767, 32767)
 			buf.encode_s16((c_idx * per_chord + j) * 2, sample)
 	var wav := _wrap_wav(buf)

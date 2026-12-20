@@ -12,11 +12,11 @@ const MISSILE_SCENE: PackedScene = preload("res://scenes/projectiles/homing_miss
 @export var unlocked: bool = false
 ## 基礎裝填冷卻（初期 5.0 秒，升級可縮短至最低 1.25 秒 = 75 幀）
 ## 基礎裝填冷卻（初期 5.5 秒，升級可縮短至最低 1.25 秒 = 75 幀）
-@export var reload_time: float = 5.5
-@export var min_reload_time: float = 1.25
-@export var missile_damage: int = 1
-@export var explosion_radius: float = 12.0
-@export var turn_rate_per_frame: float = 0.045
+@export var reload_time: float = 3.2
+@export var min_reload_time: float = 1.0
+@export var missile_damage: int = 3
+@export var explosion_radius: float = 18.0
+@export var turn_rate_per_frame: float = 0.065
 @export var launch_offset: Vector2 = Vector2(-6.0, -14.0)
 
 var player: Node2D
@@ -35,7 +35,7 @@ func _ready() -> void:
 func unlock_or_add_salvo(add_count: int = 2) -> void:
 	if not unlocked:
 		unlocked = true
-		salvo_count = 1  # 1 級僅發射 1 枚試作飛彈
+		salvo_count = 2  # 解鎖即齊射 2 枚追蹤飛彈
 		_timer = reload_time * 0.75
 	else:
 		salvo_count += add_count

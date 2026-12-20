@@ -27,8 +27,8 @@ func try_activate(player: Node2D, projectile_container: Node2D, vfx_container: N
 	if pal and pal.has_method("flash_invert"):
 		pal.flash_invert(2, 0.04)
 
-	# 1. 清除周圍 85px 敵彈並震傷近身敵兵
-	var r_sq := 85.0 * 85.0
+	# 1. 清除周圍 130px 敵彈並震傷近身敵兵
+	var r_sq := 130.0 * 130.0
 	for n in get_tree().root.find_children("*", "Area2D", true, false):
 		var a := n as Area2D
 		if (a.collision_layer & 8) != 0 and a.global_position.distance_squared_to(player.global_position) <= r_sq:
@@ -37,21 +37,21 @@ func try_activate(player: Node2D, projectile_container: Node2D, vfx_container: N
 		var e := n as Node2D
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			if e.global_position.distance_squared_to(player.global_position) <= r_sq and e.has_method("take_damage"):
-				e.take_damage(2)
+				e.take_damage(8)
 	if vfx_container:
 		var ring := Node2D.new()
 		ring.set_script(RING_SCRIPT)
-		ring.radius = 85.0
-		ring.duration = 0.28
+		ring.radius = 130.0
+		ring.duration = 0.32
 		ring.global_position = player.global_position
 		vfx_container.add_child(ring)
 
-	# 2. 啟動持續型全彈發射（每 0.45 秒齊射 4 發追蹤飛彈）
-	var dur: float = player.ult_duration if "ult_duration" in player else 1.8
+	# 2. 啟動持續型全彈發射（每 0.32 秒齊射 6 發高傷追蹤飛彈）
+	var dur: float = player.ult_duration if "ult_duration" in player else 2.0
 	active_timer = dur
 	_wave_index = 0
 	_fire_wave(player, projectile_container, vfx_container)
-	_wave_timer = 0.45
+	_wave_timer = 0.32
 	return true
 
 
@@ -62,7 +62,7 @@ func step(delta: float, player: Node2D, projectile_container: Node2D, vfx_contai
 	_wave_timer -= delta
 	if _wave_timer <= 0.0:
 		_fire_wave(player, projectile_container, vfx_container)
-		_wave_timer = 0.45
+		_wave_timer = 0.32
 	return true
 
 
@@ -70,15 +70,15 @@ func _fire_wave(player: Node2D, projectile_container: Node2D, vfx_container: Nod
 	if not projectile_container:
 		return
 	var targets := get_tree().get_nodes_in_group("enemies")
-	var base_ang: float = (TAU / 8.0) if (_wave_index % 2 == 1) else 0.0
-	var dmg: int = player.ult_missile_damage if "ult_missile_damage" in player else 1
-	for i in 4:
+	var base_ang: float = (TAU / 12.0) if (_wave_index % 2 == 1) else 0.0
+	var dmg: int = player.ult_missile_damage if "ult_missile_damage" in player else 3
+	for i in 6:
 		var m := MISSILE_SCENE.instantiate() as Area2D
 		m.damage = dmg
-		m.explosion_radius = 18.0
-		m.turn_rate_per_frame = 0.085
+		m.explosion_radius = 24.0
+		m.turn_rate_per_frame = 0.11
 		m.global_position = player.global_position + Vector2(0, -10)
-		var ang := base_ang + (TAU / 4.0) * float(i)
+		var ang := base_ang + (TAU / 6.0) * float(i)
 		var assigned: Node2D = targets[(i + _wave_index) % targets.size()] as Node2D if not targets.is_empty() else null
 		m.setup(Vector2.from_angle(ang), assigned, vfx_container)
 		projectile_container.add_child(m)
