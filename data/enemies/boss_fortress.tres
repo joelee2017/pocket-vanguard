@@ -1,24 +1,31 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://data/enemy_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/placeholder/boss_fortress_0.png" id="2"]
-[ext_resource type="Texture2D" path="res://art/placeholder/boss_fortress_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_demon_god_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_demon_god_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_demon_god_2.png" id="4"]
 
 [resource]
 script = ExtResource("1")
 id = &"boss_fortress"
-display_name = "重裝移動要塞"
-move_speed = 20.0
-base_hp = 220
+display_name = "獄翼魔機神・終焉魔王"
+move_speed = 24.0
+base_hp = 200
 hp_wave_step = 3
 score_value = 600
-drop_count = 10
+drop_count = 12
 exp_per_drop = 4
-hurtbox_radius = 22.0
+hurtbox_radius = 38.0
 behavior = 2
-shoot_interval = 1.5
+shoot_interval = 1.75
 projectile_speed = 105.0
 is_boss = true
 boss_tier = 3
+phase2_hp_ratio = 0.66
+phase3_hp_ratio = 0.33
 tex_frame_0 = ExtResource("2")
-tex_frame_1 = ExtResource("3")
+tex_frame_1 = ExtResource("2")
+tex_phase2_0 = ExtResource("3")
+tex_phase2_1 = ExtResource("3")
+tex_phase3_0 = ExtResource("4")
+tex_phase3_1 = ExtResource("4")

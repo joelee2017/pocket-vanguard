@@ -36,6 +36,10 @@ var _dying_timer: float = 0.0
 var _dying_boom_acc: float = 0.0
 var _smoke_acc: float = 0.0
 var _armor_hit_acc: int = 0
+var _aoe_timer: float = 0.0
+var _aoe_cooldown: float = 10.0
+var _aoe_result_timer: float = 0.0
+var _aoe_result_text: String = ""
 var _shoot_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _anim_frame: int = 0
@@ -66,6 +70,9 @@ func apply_data(enemy_data: EnemyData, wave: int, p_loop_level: int = 0) -> void
 	_transform_invuln = 0.0
 	_intro_timer = 1.2 if data.is_boss else 0.0
 	_dying_timer = 0.0
+	_aoe_timer = 0.0
+	_aoe_cooldown = 10.0
+	_aoe_result_timer = 0.0
 	max_hp = data.get_hp_for_wave(wave)
 	if data.is_boss and loop_level > 0:
 		max_hp = roundi(float(max_hp) * (1.0 + float(loop_level) * 2.2))
@@ -90,6 +97,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if _transform_cutscene_timer > 0.0:
 		_step_transform_cutscene(delta)
+		return
+	if _aoe_timer > 0.0:
+		_step_aoe_charge(delta)
 		return
 	if not _alive or not data:
 		return
@@ -209,6 +219,11 @@ func _physics_process(delta: float) -> void:
 	if _phase_banner_timer > 0.0:
 		_phase_banner_timer = maxf(0.0, _phase_banner_timer - delta)
 		queue_redraw()
+	if _aoe_result_timer > 0.0:
+		_aoe_result_timer = maxf(0.0, _aoe_result_timer - delta)
+		queue_redraw()
+	if data.is_boss and boss_phase >= 2 and not obstacle_rects.is_empty():
+		_aoe_cooldown = maxf(0.0, _aoe_cooldown - delta)
 	_anim_timer += delta
 	if _anim_timer >= 0.25:
 		_anim_timer = 0.0
@@ -288,20 +303,47 @@ func _fire_boss_tier(dir: Vector2) -> void:
 					for i in 5:
 						var deg := (float(i) - 2.0) * 12.0
 						_fire_shell(dir.rotated(deg_to_rad(deg)))
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
 		EnemyData.BossTier.FORTRESS:
-			# 終極型：交替 5~7 發大扇形 與 12~16 方向環狀彈幕＋召喚護衛
-			_boss_pattern = (_boss_pattern + 1) % 2
-			if _boss_pattern == 0:
-				var fan_n := 5 + mini(4, loop_level * 2)
-				for i in fan_n:
-					var deg := (float(i) - float(fan_n - 1) * 0.5) * 14.0
-					_fire_shell(dir.rotated(deg_to_rad(deg)))
+			# 獄翼魔機神・終焉魔王（3 階段變形）
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
+				return
+			_boss_pattern = (_boss_pattern + 1) % 3
+			if boss_phase == 1:
+				if _boss_pattern != 2:
+					var fan_n := 5 + mini(4, loop_level * 2)
+					for i in fan_n:
+						var deg := (float(i) - float(fan_n - 1) * 0.5) * 14.0
+						_fire_shell(dir.rotated(deg_to_rad(deg)))
+				else:
+					summon_requested.emit(global_position + Vector2(-28, 0))
+					summon_requested.emit(global_position + Vector2(28, 0))
+			elif boss_phase == 2:
+				if _boss_pattern == 0:
+					var perp := Vector2(-dir.y, dir.x)
+					for i in 3:
+						_fire_shell(dir, perp * ((float(i) - 1.0) * 10.0))
+				elif _boss_pattern == 1:
+					var ring_n := 12 + mini(6, loop_level * 2)
+					for i in ring_n:
+						_fire_shell(Vector2.from_angle((TAU / float(ring_n)) * float(i)))
+				else:
+					_fire_boss_laser(dir)
 			else:
-				var ring_n := 12 + mini(8, loop_level * 4)
-				for i in ring_n:
-					_fire_shell(Vector2.from_angle((TAU / float(ring_n)) * float(i)))
-				summon_requested.emit(global_position + Vector2(-24, 0))
-				summon_requested.emit(global_position + Vector2(24, 0))
+				if _boss_pattern == 0:
+					_fire_boss_laser(dir.rotated(deg_to_rad(-12.0)))
+					_fire_boss_laser(dir.rotated(deg_to_rad(12.0)))
+				elif _boss_pattern == 1:
+					var ring_n := 16 + mini(8, loop_level * 4)
+					for i in ring_n:
+						_fire_shell(Vector2.from_angle((TAU / float(ring_n)) * float(i) + 0.15 * float(_anim_frame)))
+				else:
+					if is_instance_valid(player):
+						_drop_bomb_zone(player.global_position)
+					for i in 5:
+						_fire_shell(dir.rotated(deg_to_rad((float(i) - 2.0) * 14.0)))
 		EnemyData.BossTier.SKY_DREADNOUGHT:
 			# 高空戰艦・暴風雨：第一階段 4 發扇形＋召喚攔截機；第二階段變形展開雙翼齊射＋8 向環彈＋投彈
 			_boss_pattern = (_boss_pattern + 1) % 3
@@ -322,6 +364,8 @@ func _fire_boss_tier(dir: Vector2) -> void:
 						_fire_shell(Vector2.from_angle((TAU / 6.0) * float(i)))
 				else:
 					_fire_boss_laser(dir)
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
 					if is_instance_valid(player):
 						_drop_bomb_zone(player.global_position)
 		_:
@@ -346,6 +390,8 @@ func _fire_boss_tier(dir: Vector2) -> void:
 						_fire_shell(dir.rotated(deg_to_rad((float(i) - 1.0) * 16.0)))
 				else:
 					_fire_boss_laser(dir)
+			if boss_phase >= 2 and _aoe_cooldown <= 0.0 and not obstacle_rects.is_empty():
+				_start_aoe_charge()
 
 
 func take_damage(amount: int) -> void:
@@ -454,18 +500,25 @@ func _fire_boss_laser(dir: Vector2) -> void:
 
 func _step_boss_dying(delta: float) -> void:
 	_dying_timer -= delta
-	sprite.position = Vector2(randf_range(-3.0, 3.0), randf_range(-2.0, 2.0))
+	sprite.position = Vector2(randf_range(-4.0, 4.0), randf_range(-3.0, 3.0))
 	sprite.modulate = Color(2.5, 2.5, 2.5) if int(_dying_timer * 18.0) % 2 == 0 else Color.WHITE
 	_dying_boom_acc += delta
-	if _dying_boom_acc >= 0.18:
+	if _dying_boom_acc >= 0.16:
 		_dying_boom_acc = 0.0
-		_spawn_cutscene_boom(Vector2(randf_range(-26.0, 26.0), randf_range(-22.0, 22.0)), 1.3)
+		_spawn_cutscene_boom(Vector2(randf_range(-38.0, 38.0), randf_range(-34.0, 34.0)), 1.8)
 	if _dying_timer <= 0.0:
 		_dying_timer = 0.0
 		_finish_boss_death()
 
 
 func _finish_boss_death() -> void:
+	var pal := get_node_or_null("/root/Palette")
+	if pal and pal.has_method("flash_invert"):
+		pal.flash_invert(3, 0.05)
+	_spawn_cutscene_ring(96.0)
+	for i in 4:
+		var ang := (TAU / 4.0) * float(i) + 0.4
+		_spawn_cutscene_boom(Vector2.from_angle(ang) * 26.0, 1.6)
 	if data:
 		var game := get_tree().get_first_node_in_group("game_state")
 		if game:
@@ -474,6 +527,42 @@ func _finish_boss_death() -> void:
 				game.add_ult_charge(data.ult_bonus)
 	killed.emit(self)
 	queue_free()
+
+
+func _start_aoe_charge() -> void:
+	_aoe_timer = 2.2
+	_aoe_cooldown = 16.0
+	velocity = Vector2.ZERO
+	queue_redraw()
+
+
+func _step_aoe_charge(delta: float) -> void:
+	_aoe_timer -= delta
+	velocity = Vector2.ZERO
+	sprite.position = Vector2(randf_range(-1.5, 1.5), 0.0)
+	sprite.modulate = Color(2.0, 2.0, 2.0) if int(_aoe_timer * 14.0) % 2 == 0 else Color.WHITE
+	queue_redraw()
+	if _aoe_timer <= 0.0:
+		_aoe_timer = 0.0
+		sprite.position = Vector2.ZERO
+		sprite.modulate = Color.WHITE
+		var pal := get_node_or_null("/root/Palette")
+		if pal and pal.has_method("flash_invert"):
+			pal.flash_invert(3, 0.05)
+		_spawn_cutscene_ring(140.0)
+		_spawn_cutscene_ring(240.0)
+		var blocked := false
+		if is_instance_valid(player):
+			for rect in obstacle_rects:
+				if rect.intersects_segment(global_position, player.global_position):
+					blocked = true
+					break
+			if blocked:
+				_aoe_result_text = "SAFE! 掩體遮蔽"
+			elif player.has_method("take_damage"):
+				player.take_damage(1)
+				_aoe_result_text = "受到毀滅衝擊!"
+			_aoe_result_timer = 1.2
 
 
 func _spawn_cutscene_boom(off: Vector2, sc: float) -> void:
@@ -574,7 +663,27 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0.0, 12.0), 0.0, Vector2(1.4, 0.55))
 		draw_circle(Vector2.ZERO, r, Color(0.0, 0.0, 0.0, 0.45))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if data.is_boss and (_intro_timer > 0.0 or _phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
+	if data.is_boss and _aoe_timer > 0.0:
+		var font := PixelFontHelper.get_crisp_font()
+		var blink := int(_aoe_timer * 14.0) % 2 == 0
+		var col := Color(1.0, 1.0, 1.0) if blink else Color(0.66, 0.66, 0.66)
+		var r_in := 18.0 + (_aoe_timer / 2.2) * 58.0
+		draw_arc(Vector2.ZERO, r_in, 0.0, TAU, 32, col, 2.5)
+		if is_instance_valid(player):
+			var blocked := false
+			for rect in obstacle_rects:
+				if rect.intersects_segment(global_position, player.global_position):
+					blocked = true
+					break
+			var line_col := Color(0.66, 0.66, 0.66, 0.4) if blocked else col
+			draw_line(Vector2.ZERO, to_local(player.global_position), line_col, 1.0 if blocked else 2.0)
+		draw_rect(Rect2(-96.0, -76.0, 192.0, 18.0), Color(0.0, 0.0, 0.0, 0.9))
+		draw_string(font, Vector2(-96.0, -62.0), "!!! 警告：躲至掩體後方 %.1fs !!!" % _aoe_timer, HORIZONTAL_ALIGNMENT_CENTER, 192.0, 11, col)
+	elif data.is_boss and _aoe_result_timer > 0.0:
+		var font := PixelFontHelper.get_crisp_font()
+		draw_rect(Rect2(-64.0, -72.0, 128.0, 16.0), Color(0.0, 0.0, 0.0, 0.85))
+		draw_string(font, Vector2(-64.0, -59.0), _aoe_result_text, HORIZONTAL_ALIGNMENT_CENTER, 128.0, 11, Color(1.0, 1.0, 1.0))
+	elif data.is_boss and (_intro_timer > 0.0 or _phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
 		var font := PixelFontHelper.get_crisp_font()
 		var msg := "WARNING!!" if _intro_timer > 0.0 else ("TRANSFORMING..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase))
 		draw_rect(Rect2(-64.0, -72.0, 128.0, 16.0), Color(0.0, 0.0, 0.0, 0.85))
