@@ -128,8 +128,7 @@ func _draw() -> void:
 	var d_col := S0 if dash_cd <= 0.05 else S1
 	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 38.0), dash_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, d_col)
 
-	var ult_c: int = game.ult_charge if (game and "ult_charge" in game) else 0
-	var ult_m: int = game.ult_max if (game and "ult_max" in game) else 15
-	var ult_str := "[Q]全彈就緒" if ult_c >= ult_m else ("爆發 %d/%d" % [ult_c, ult_m])
-	var u_col := S0 if (ult_c >= ult_m and blink) else (S0 if ult_c >= ult_m else S1)
+	var ult_cd: float = game.ult_cooldown_left if (game and "ult_cooldown_left" in game) else 0.0
+	var ult_str := "[Q]全彈就緒" if ult_cd <= 0.05 else ("爆發 %.1fs" % ult_cd)
+	var u_col := S0 if (ult_cd <= 0.05 and blink) else (S0 if ult_cd <= 0.05 else S1)
 	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 51.0), ult_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, u_col)

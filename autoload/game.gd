@@ -24,8 +24,10 @@ var wave: int = 1
 var level: int = 1
 var exp: int = 0
 var exp_to_next: int = 10
-var ult_charge: int = 0
-var ult_max: int = 20
+var ult_charge: int = 15
+var ult_max: int = 15
+var ult_cooldown: float = 15.0
+var ult_cooldown_left: float = 0.0
 var skip_title_once: bool = false
 var selected_mecha_index: int = 1
 var campaign_mode: bool = true
@@ -55,7 +57,8 @@ func reset() -> void:
 	level = 1
 	exp = 0
 	exp_to_next = 10
-	ult_charge = 0
+	ult_cooldown_left = 0.0
+	ult_charge = ult_max
 	stage_index = 0
 	stage_kills = 0
 	stage_hits = 0
@@ -264,20 +267,45 @@ func set_wave(new_wave: int) -> void:
 		wave_changed.emit(wave)
 
 
+func _process(delta: float) -> void:
+	if ult_cooldown_left > 0.0:
+		ult_cooldown_left = maxf(0.0, ult_cooldown_left - delta)
+		var next_charge := ult_max - int(ceilf(ult_cooldown_left))
+		if ult_cooldown_left <= 0.0:
+			next_charge = ult_max
+		if next_charge != ult_charge:
+			ult_charge = next_charge
+			ult_changed.emit(ult_charge, ult_max)
+
+
+func add_ult_charge(amount: int) -> void:
+	if ult_cooldown_left <= 0.0 or amount <= 0:
+		return
+	ult_cooldown_left = maxf(0.0, ult_cooldown_left - float(amount) * 0.8)
+	var next_charge := ult_max if ult_cooldown_left <= 0.0 else (ult_max - int(ceilf(ult_cooldown_left)))
+	if next_charge != ult_charge:
+		ult_charge = next_charge
+		ult_changed.emit(ult_charge, ult_max)
+
+
 func notify_enemy_killed(pos: Vector2, score_value: int, drop_count: int, exp_per_drop: int, is_boss: bool = false) -> void:
 	stage_kills += 1
 	add_score(score_value)
 	enemy_killed.emit(pos, drop_count, exp_per_drop)
-	if ult_charge < ult_max:
-		ult_charge = mini(ult_max, ult_charge + (5 if is_boss else 1))
-		ult_changed.emit(ult_charge, ult_max)
+	if ult_cooldown_left > 0.0:
+		ult_cooldown_left = maxf(0.0, ult_cooldown_left - (3.0 if is_boss else 0.25))
+		var next_charge := ult_max if ult_cooldown_left <= 0.0 else (ult_max - int(ceilf(ult_cooldown_left)))
+		if next_charge != ult_charge:
+			ult_charge = next_charge
+			ult_changed.emit(ult_charge, ult_max)
 	if is_boss:
 		boss_killed.emit(pos)
 
 
 func consume_ult() -> bool:
-	if ult_charge < ult_max:
+	if ult_cooldown_left > 0.0:
 		return false
+	ult_cooldown_left = ult_cooldown
 	ult_charge = 0
 	ult_changed.emit(ult_charge, ult_max)
 	return true
