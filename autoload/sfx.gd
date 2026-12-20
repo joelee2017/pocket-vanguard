@@ -151,7 +151,7 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 	var total := per_chord * chords.size()
 	var buf := PackedByteArray()
 	buf.resize(total * 2)
-	var phases := [0.0, 0.0, 0.0, 0.0]
+	var phases: Array[float] = [0.0, 0.0, 0.0, 0.0]
 	var arp_phase := 0.0
 	var kick_phase := 0.0
 	for c_idx in chords.size():
@@ -175,12 +175,13 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 				var bass_gate := 0.35 + 0.65 * (1.0 - sub_t * 0.65)
 				for v in mini(3, chord.size()):
 					var freq := float(chord[v])
-					phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
-					var sq := 1.0 if phases[v] < 0.5 else -1.0
-					var saw := 1.0 - 2.0 * phases[v]
-					var s := (sq * 0.55 + saw * 0.45) if v == 0 else sin(phases[v] * TAU) * 0.7 + sq * 0.3
+					var ph: float = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
+					phases[v] = ph
+					var sq: float = 1.0 if ph < 0.5 else -1.0
+					var saw: float = 1.0 - 2.0 * ph
+					var s: float = (sq * 0.55 + saw * 0.45) if v == 0 else sin(ph * TAU) * 0.7 + sq * 0.3
 					val += s * (0.34 if v == 0 else 0.18) * bass_gate
-				var arp_idx := (sub_step + c_idx) % chord.size()
+				var arp_idx: int = (sub_step + c_idx) % chord.size()
 				var arp_freq := float(chord[arp_idx]) * 2.0
 				arp_phase = fposmod(arp_phase + arp_freq / float(SAMPLE_RATE), 1.0)
 				var arp_sq := 1.0 if arp_phase < 0.35 else -1.0
