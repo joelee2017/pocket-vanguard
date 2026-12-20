@@ -29,7 +29,7 @@ func _ready() -> void:
 		_players.append(p)
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	_bgm_player.volume_db = -18.0
+	_bgm_player.volume_db = -8.0
 	add_child(_bgm_player)
 	_build_sounds()
 	_build_bgm()
@@ -63,7 +63,7 @@ func play_bgm(bgm_name: StringName) -> void:
 	var stream: AudioStreamWAV = _bgm_streams.get(bgm_name)
 	if stream:
 		_bgm_player.stop()
-		_bgm_player.volume_db = -14.0 if bgm_name == &"boss" else -18.0
+		_bgm_player.volume_db = -5.0 if bgm_name == &"boss" else -8.0
 		_bgm_player.stream = stream
 		_bgm_player.play()
 
@@ -116,34 +116,34 @@ func _build_sounds() -> void:
 func _build_bgm() -> void:
 	# 標題／簡報：溫暖太空和弦墊音（Dm9 → Bbmaj7 → Gm7 → Asus4，每個和弦 1.6s）
 	var title_chords := [
-		[146.83, 220.0, 261.63, 329.63],   # Dm9
-		[116.54, 174.61, 220.0, 293.66],   # Bbmaj7
-		[98.0, 146.83, 196.0, 233.08],     # Gm7
-		[110.0, 164.81, 220.0, 293.66],    # Asus4
+		[146.83, 293.66, 349.23, 440.0],   # Dm9
+		[116.54, 233.08, 293.66, 440.0],   # Bbmaj7
+		[98.0, 233.08, 293.66, 392.0],     # Gm7
+		[110.0, 220.0, 293.66, 329.63],    # Asus4
 	]
-	_bgm_streams[&"title"] = _make_chord_loop(title_chords, 1.6, 0.42, false)
+	_bgm_streams[&"title"] = _make_chord_loop(title_chords, 1.6, 0.68, false)
 
 	# 關卡戰鬥：舒服流暢的外太空冒險和弦（Am7 → Fmaj7 → Cmaj7 → G6，每個和弦 1.2s）
 	var battle_chords := [
-		[110.0, 164.81, 196.0, 261.63],    # Am7
-		[87.31, 174.61, 220.0, 329.63],    # Fmaj7
-		[130.81, 196.0, 246.94, 329.63],   # Cmaj7
-		[98.0, 196.0, 246.94, 329.63],     # G6
+		[110.0, 261.63, 329.63, 392.0],    # Am7
+		[87.31, 220.0, 261.63, 329.63],    # Fmaj7
+		[130.81, 261.63, 329.63, 493.88],  # Cmaj7
+		[98.0, 246.94, 329.63, 392.0],     # G6
 	]
-	_bgm_streams[&"battle"] = _make_chord_loop(battle_chords, 1.2, 0.44, false)
+	_bgm_streams[&"battle"] = _make_chord_loop(battle_chords, 1.2, 0.70, false)
 
-	# BOSS 決戰：明顯切換為緊湊低音強力和弦脈衝（Em → F → Dm → B7，每拍 0.42s 壓迫感明顯）
+	# BOSS 決戰：明顯切換為緊湊低音強力和弦脈衝（Em → F → Dm → B5，每拍 0.42s 壓迫感明顯）
 	var boss_chords := [
-		[82.41, 123.47, 164.81, 246.94],   # Em power
-		[87.31, 130.81, 174.61, 261.63],   # F tension
-		[82.41, 123.47, 164.81, 246.94],   # Em power
-		[73.42, 110.0, 146.83, 220.0],     # Dm
-		[82.41, 123.47, 164.81, 246.94],   # Em power
-		[87.31, 130.81, 174.61, 261.63],   # F tension
-		[77.78, 116.54, 155.56, 233.08],   # D#dim tension
-		[61.74, 123.47, 155.56, 246.94],   # B7 resolve
+		[82.41, 164.81, 246.94, 329.63],   # Em power
+		[87.31, 174.61, 261.63, 349.23],   # F tension
+		[82.41, 164.81, 246.94, 329.63],   # Em power
+		[73.42, 146.83, 220.0, 293.66],    # Dm
+		[82.41, 164.81, 246.94, 329.63],   # Em power
+		[87.31, 174.61, 261.63, 349.23],   # F tension
+		[77.78, 155.56, 233.08, 311.13],   # D#dim tension
+		[61.74, 123.47, 185.00, 246.94],   # B5 resolve
 	]
-	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.42, 0.52, true)
+	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.42, 0.78, true)
 
 
 func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) -> AudioStreamWAV:
@@ -165,9 +165,9 @@ func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) 
 			for v in mini(4, chord.size()):
 				var freq := float(chord[v])
 				phases[v] = fposmod(phases[v] + freq / float(SAMPLE_RATE), 1.0)
-				var s := sin(phases[v] * TAU)
+				var s := sin(phases[v] * TAU) * 0.78 + sin(phases[v] * 2.0 * TAU) * 0.22
 				if pulse and v == 0:
-					s = s * 0.7 + (1.0 - 4.0 * absf(phases[v] - 0.5)) * 0.3
+					s = s * 0.6 + (1.0 - 4.0 * absf(phases[v] - 0.5)) * 0.4
 				val += s * (0.34 if v == 0 else 0.22)
 			var sample := clampi(int(roundf(val * env * amp * 32767.0)), -32767, 32767)
 			buf.encode_s16((c_idx * per_chord + j) * 2, sample)
