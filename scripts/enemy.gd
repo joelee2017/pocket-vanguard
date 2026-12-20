@@ -325,11 +325,27 @@ func _fire_boss_tier(dir: Vector2) -> void:
 					if is_instance_valid(player):
 						_drop_bomb_zone(player.global_position)
 		_:
-			# 主力型 (CRIMSON)：基礎 4 發交叉扇形彈（Loop 強化加至 5~6 發）
-			var count := mini(6, 4 + loop_level)
-			for i in count:
-				var deg := (float(i) - float(count - 1) * 0.5) * 14.0
-				_fire_shell(dir.rotated(deg_to_rad(deg)))
+			# 焦土巨神 (CRIMSON/FOUNDRY)：Phase 1 單臂液壓重砲 3 連平行彈；Phase 2 雙臂雙聯重砲＋雙肩焦土爆破＋蓄力雷射
+			if boss_phase == 1:
+				var perp := Vector2(-dir.y, dir.x)
+				var count := mini(5, 3 + loop_level)
+				for i in count:
+					var off := (float(i) - float(count - 1) * 0.5) * 7.0
+					_fire_shell(dir, perp * off)
+			else:
+				_boss_pattern = (_boss_pattern + 1) % 3
+				if _boss_pattern == 0:
+					var perp := Vector2(-dir.y, dir.x)
+					for i in 4:
+						var off := (float(i) - 1.5) * 10.0
+						_fire_shell(dir, perp * off)
+				elif _boss_pattern == 1:
+					if is_instance_valid(player):
+						_drop_bomb_zone(player.global_position)
+					for i in 3:
+						_fire_shell(dir.rotated(deg_to_rad((float(i) - 1.0) * 16.0)))
+				else:
+					_fire_boss_laser(dir)
 
 
 func take_damage(amount: int) -> void:

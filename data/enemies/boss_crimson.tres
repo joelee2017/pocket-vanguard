@@ -1,24 +1,29 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://data/enemy_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://art/placeholder/boss_0.png" id="2"]
-[ext_resource type="Texture2D" path="res://art/placeholder/boss_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_foundry_idle_0.png" id="2"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_foundry_idle_1.png" id="3"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_foundry_dash_0.png" id="4"]
+[ext_resource type="Texture2D" path="res://art/placeholder/boss_foundry_fire_0.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = &"boss_crimson"
-display_name = "紅肩強襲機甲 MK-II"
-move_speed = 30.0
+display_name = "熔爐重裝機・焦土巨神"
+move_speed = 32.0
 base_hp = 110
 hp_wave_step = 0
-score_value = 300
-drop_count = 7
+score_value = 320
+drop_count = 8
 exp_per_drop = 3
-hurtbox_radius = 17.0
+hurtbox_radius = 30.0
 behavior = 2
-shoot_interval = 1.6
-projectile_speed = 115.0
+shoot_interval = 1.85
+projectile_speed = 110.0
 is_boss = true
 boss_tier = 2
+phase2_hp_ratio = 0.55
 tex_frame_0 = ExtResource("2")
 tex_frame_1 = ExtResource("3")
+tex_phase2_0 = ExtResource("4")
+tex_phase2_1 = ExtResource("5")
