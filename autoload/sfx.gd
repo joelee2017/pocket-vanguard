@@ -29,7 +29,7 @@ func _ready() -> void:
 		_players.append(p)
 	_bgm_player = AudioStreamPlayer.new()
 	_bgm_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	_bgm_player.volume_db = -14.0
+	_bgm_player.volume_db = -18.0
 	add_child(_bgm_player)
 	_build_sounds()
 	_build_bgm()
@@ -112,43 +112,49 @@ func _build_sounds() -> void:
 
 
 func _build_bgm() -> void:
-	# 標題／無線電簡報曲（沉穩科技脈動）
-	var title_lead := [293.66, 0.0, 349.23, 440.0, 392.0, 0.0, 349.23, 329.63, 293.66, 0.0, 440.0, 523.25, 440.0, 392.0, 349.23, 0.0]
-	var title_bass := [146.83, 146.83, 174.61, 174.61, 196.0, 196.0, 164.81, 164.81, 146.83, 146.83, 220.0, 220.0, 196.0, 174.61, 164.81, 146.83]
-	_bgm_streams[&"title"] = _make_chiptune_loop(title_lead, title_bass, 0.22, 0.34)
+	# 標題／簡報：深邃外太空環境音（慢拍、大量留白、低頻溫暖正弦波）
+	var title_lead := [
+		220.0, 0.0, 0.0, 261.63, 0.0, 0.0, 329.63, 0.0,
+		293.66, 0.0, 0.0, 0.0, 246.94, 0.0, 220.0, 0.0,
+	]
+	var title_bass := [
+		110.0, 110.0, 0.0, 0.0, 130.81, 130.81, 0.0, 0.0,
+		98.0, 98.0, 0.0, 0.0, 110.0, 110.0, 0.0, 0.0,
+	]
+	_bgm_streams[&"title"] = _make_space_loop(title_lead, title_bass, 0.34, 0.32)
 
-	# 關卡戰鬥進行曲（緊湊推進感）
+	# 關卡戰鬥：外太空巡航推進（中慢拍、柔和合成波、有呼吸空間不刺耳）
 	var battle_lead := [
-		329.63, 0.0, 392.0, 493.88, 659.25, 0.0, 587.33, 493.88,
-		392.0, 440.0, 493.88, 0.0, 440.0, 392.0, 329.63, 0.0,
-		329.63, 392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 392.0,
-		440.0, 0.0, 392.0, 329.63, 293.66, 329.63, 392.0, 0.0,
+		220.0, 0.0, 261.63, 0.0, 329.63, 0.0, 0.0, 293.66,
+		261.63, 0.0, 0.0, 220.0, 196.0, 0.0, 220.0, 0.0,
+		246.94, 0.0, 293.66, 0.0, 349.23, 0.0, 0.0, 329.63,
+		293.66, 0.0, 246.94, 0.0, 220.0, 0.0, 0.0, 0.0,
 	]
 	var battle_bass := [
-		164.81, 164.81, 196.0, 196.0, 164.81, 164.81, 146.83, 146.83,
-		196.0, 196.0, 220.0, 220.0, 196.0, 196.0, 164.81, 164.81,
-		164.81, 164.81, 196.0, 196.0, 246.94, 246.94, 196.0, 196.0,
-		220.0, 220.0, 196.0, 196.0, 146.83, 146.83, 164.81, 164.81,
+		110.0, 0.0, 110.0, 0.0, 130.81, 0.0, 130.81, 0.0,
+		98.0, 0.0, 98.0, 0.0, 110.0, 0.0, 110.0, 0.0,
+		123.47, 0.0, 123.47, 0.0, 146.83, 0.0, 146.83, 0.0,
+		110.0, 0.0, 98.0, 0.0, 110.0, 0.0, 0.0, 0.0,
 	]
-	_bgm_streams[&"battle"] = _make_chiptune_loop(battle_lead, battle_bass, 0.14, 0.36)
+	_bgm_streams[&"battle"] = _make_space_loop(battle_lead, battle_bass, 0.25, 0.34)
 
-	# BOSS 決戰曲（高張力快節奏）
+	# BOSS 決戰：低沉重壓太空魔王脈動（壓迫低音為主，不刺耳高頻）
 	var boss_lead := [
-		329.63, 349.23, 415.30, 493.88, 659.25, 493.88, 415.30, 349.23,
-		329.63, 349.23, 493.88, 659.25, 698.46, 659.25, 587.33, 493.88,
-		440.0, 493.88, 587.33, 659.25, 783.99, 659.25, 587.33, 493.88,
-		415.30, 440.0, 493.88, 587.33, 659.25, 587.33, 493.88, 415.30,
+		220.0, 233.08, 0.0, 261.63, 293.66, 0.0, 233.08, 0.0,
+		220.0, 0.0, 261.63, 311.13, 293.66, 0.0, 261.63, 233.08,
+		196.0, 220.0, 0.0, 233.08, 261.63, 0.0, 220.0, 0.0,
+		196.0, 0.0, 233.08, 220.0, 196.0, 174.61, 196.0, 0.0,
 	]
 	var boss_bass := [
-		164.81, 329.63, 174.61, 349.23, 164.81, 329.63, 174.61, 349.23,
-		164.81, 329.63, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
-		220.0, 440.0, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
-		207.65, 415.30, 196.0, 392.0, 174.61, 349.23, 164.81, 329.63,
+		82.41, 82.41, 0.0, 87.31, 82.41, 0.0, 98.0, 0.0,
+		82.41, 82.41, 0.0, 92.50, 87.31, 0.0, 82.41, 0.0,
+		73.42, 73.42, 0.0, 82.41, 87.31, 0.0, 82.41, 0.0,
+		73.42, 73.42, 0.0, 87.31, 82.41, 0.0, 73.42, 0.0,
 	]
-	_bgm_streams[&"boss"] = _make_chiptune_loop(boss_lead, boss_bass, 0.105, 0.38)
+	_bgm_streams[&"boss"] = _make_space_loop(boss_lead, boss_bass, 0.19, 0.40)
 
 
-func _make_chiptune_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float) -> AudioStreamWAV:
+func _make_space_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float) -> AudioStreamWAV:
 	var per_step := maxi(1, int(step_sec * float(SAMPLE_RATE)))
 	var steps := mini(lead_notes.size(), bass_notes.size())
 	var total := per_step * steps
@@ -161,16 +167,18 @@ func _make_chiptune_loop(lead_notes: Array, bass_notes: Array, step_sec: float, 
 		var fb := float(bass_notes[s])
 		for j in per_step:
 			var t := float(j) / float(per_step)
+			# 柔和包絡線（淡入 10%、長尾衰減），消除尖銳方波感
+			var env := minf(1.0, t * 10.0) * (1.0 - t * 0.55)
 			var val := 0.0
 			if fl > 1.0:
 				ph_lead += fl / float(SAMPLE_RATE)
-				var sq_l := 1.0 if fposmod(ph_lead, 1.0) < 0.28 else -1.0
-				val += sq_l * (1.0 - t * 0.35) * 0.6
+				var s_l := sin(ph_lead * TAU) * 0.78 + sin(ph_lead * TAU * 2.0) * 0.22
+				val += s_l * 0.55
 			if fb > 1.0:
 				ph_bass += fb / float(SAMPLE_RATE)
-				var sq_b := 1.0 if fposmod(ph_bass, 1.0) < 0.5 else -1.0
-				val += sq_b * (1.0 - t * 0.25) * 0.4
-			var sample := clampi(int(roundf((val * amp * 0.5 + 0.5) * 255.0)), 0, 255)
+				var s_b := sin(ph_bass * TAU) * 0.85 + sin(ph_bass * TAU * 3.0) * 0.15
+				val += s_b * 0.55
+			var sample := clampi(int(roundf((val * env * amp * 0.5 + 0.5) * 255.0)), 0, 255)
 			buf[s * per_step + j] = sample
 	var wav := _wrap_wav(buf)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
