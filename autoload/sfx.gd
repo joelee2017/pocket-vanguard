@@ -50,7 +50,7 @@ func play(sound_name: StringName, db_offset: float = 0.0, min_gap_ms: int = 35) 
 	var p := _players[_pool_idx]
 	_pool_idx = (_pool_idx + 1) % POOL_SIZE
 	p.stream = stream
-	p.volume_db = -8.0 + db_offset
+	p.volume_db = -7.0 + db_offset
 	p.play()
 
 
@@ -114,79 +114,63 @@ func _build_sounds() -> void:
 
 
 func _build_bgm() -> void:
-	# 標題／簡報：深邃外太空環境音（慢拍、大量留白、低頻溫暖正弦波）
-	var title_lead := [
-		220.0, 0.0, 0.0, 261.63, 0.0, 0.0, 329.63, 0.0,
-		293.66, 0.0, 0.0, 0.0, 246.94, 0.0, 220.0, 0.0,
+	# 標題／簡報：溫暖太空和弦墊音（Dm9 → Bbmaj7 → Gm7 → Asus4，每個和弦 1.6s）
+	var title_chords := [
+		[146.83, 220.0, 261.63, 329.63],   # Dm9
+		[116.54, 174.61, 220.0, 293.66],   # Bbmaj7
+		[98.0, 146.83, 196.0, 233.08],     # Gm7
+		[110.0, 164.81, 220.0, 293.66],    # Asus4
 	]
-	var title_bass := [
-		110.0, 110.0, 0.0, 0.0, 130.81, 130.81, 0.0, 0.0,
-		98.0, 98.0, 0.0, 0.0, 110.0, 110.0, 0.0, 0.0,
-	]
-	_bgm_streams[&"title"] = _make_space_loop(title_lead, title_bass, 0.34, 0.32)
+	_bgm_streams[&"title"] = _make_chord_loop(title_chords, 1.6, 0.42, false)
 
-	# 關卡戰鬥：外太空巡航推進（中慢拍、柔和合成波、有呼吸空間不刺耳）
-	var battle_lead := [
-		220.0, 0.0, 261.63, 0.0, 329.63, 0.0, 0.0, 293.66,
-		261.63, 0.0, 0.0, 220.0, 196.0, 0.0, 220.0, 0.0,
-		246.94, 0.0, 293.66, 0.0, 349.23, 0.0, 0.0, 329.63,
-		293.66, 0.0, 246.94, 0.0, 220.0, 0.0, 0.0, 0.0,
+	# 關卡戰鬥：舒服流暢的外太空冒險和弦（Am7 → Fmaj7 → Cmaj7 → G6，每個和弦 1.2s）
+	var battle_chords := [
+		[110.0, 164.81, 196.0, 261.63],    # Am7
+		[87.31, 174.61, 220.0, 329.63],    # Fmaj7
+		[130.81, 196.0, 246.94, 329.63],   # Cmaj7
+		[98.0, 196.0, 246.94, 329.63],     # G6
 	]
-	var battle_bass := [
-		110.0, 0.0, 110.0, 0.0, 130.81, 0.0, 130.81, 0.0,
-		98.0, 0.0, 98.0, 0.0, 110.0, 0.0, 110.0, 0.0,
-		123.47, 0.0, 123.47, 0.0, 146.83, 0.0, 146.83, 0.0,
-		110.0, 0.0, 98.0, 0.0, 110.0, 0.0, 0.0, 0.0,
-	]
-	_bgm_streams[&"battle"] = _make_space_loop(battle_lead, battle_bass, 0.25, 0.34)
+	_bgm_streams[&"battle"] = _make_chord_loop(battle_chords, 1.2, 0.44, false)
 
-	# BOSS 決戰：低沉重壓太空魔王脈動（加入鋸齒/脈衝質感＋加快節拍，與一般探索明顯區隔）
-	var boss_lead := [
-		220.0, 233.08, 0.0, 261.63, 293.66, 0.0, 233.08, 0.0,
-		220.0, 0.0, 261.63, 311.13, 293.66, 0.0, 261.63, 233.08,
-		196.0, 220.0, 0.0, 233.08, 261.63, 0.0, 220.0, 0.0,
-		196.0, 0.0, 233.08, 220.0, 196.0, 174.61, 196.0, 0.0,
+	# BOSS 決戰：明顯切換為緊湊低音強力和弦脈衝（Em → F → Dm → B7，每拍 0.42s 壓迫感明顯）
+	var boss_chords := [
+		[82.41, 123.47, 164.81, 246.94],   # Em power
+		[87.31, 130.81, 174.61, 261.63],   # F tension
+		[82.41, 123.47, 164.81, 246.94],   # Em power
+		[73.42, 110.0, 146.83, 220.0],     # Dm
+		[82.41, 123.47, 164.81, 246.94],   # Em power
+		[87.31, 130.81, 174.61, 261.63],   # F tension
+		[77.78, 116.54, 155.56, 233.08],   # D#dim tension
+		[61.74, 123.47, 155.56, 246.94],   # B7 resolve
 	]
-	var boss_bass := [
-		82.41, 82.41, 110.0, 87.31, 82.41, 110.0, 98.0, 82.41,
-		82.41, 82.41, 110.0, 92.50, 87.31, 110.0, 82.41, 82.41,
-		73.42, 73.42, 98.0, 82.41, 87.31, 98.0, 82.41, 73.42,
-		73.42, 73.42, 98.0, 87.31, 82.41, 98.0, 73.42, 73.42,
-	]
-	_bgm_streams[&"boss"] = _make_space_loop(boss_lead, boss_bass, 0.15, 0.45, true)
+	_bgm_streams[&"boss"] = _make_chord_loop(boss_chords, 0.42, 0.52, true)
 
 
-func _make_space_loop(lead_notes: Array, bass_notes: Array, step_sec: float, amp: float, intense: bool = false) -> AudioStreamWAV:
-	var per_step := maxi(1, int(step_sec * float(SAMPLE_RATE)))
-	var steps := mini(lead_notes.size(), bass_notes.size())
-	var total := per_step * steps
+func _make_chord_loop(chords: Array, chord_sec: float, amp: float, pulse: bool) -> AudioStreamWAV:
+	var per_chord := maxi(1, int(chord_sec * float(SAMPLE_RATE)))
+	var total := per_chord * chords.size()
 	var buf := PackedByteArray()
 	buf.resize(total)
-	var ph_lead := 0.0
-	var ph_bass := 0.0
-	for s in steps:
-		var fl := float(lead_notes[s])
-		var fb := float(bass_notes[s])
-		for j in per_step:
-			var t := float(j) / float(per_step)
-			var env := minf(1.0, t * 10.0) * (1.0 - t * 0.55)
+	var phases := [0.0, 0.0, 0.0, 0.0]
+	for c_idx in chords.size():
+		var chord: Array = chords[c_idx]
+		for j in per_chord:
+			var t := float(j) / float(per_chord)
+			# 滑順淡入淡出避免接縫爆音；BOSS 曲加上雙拍脈衝感
+			var env := minf(1.0, t * 8.0) * minf(1.0, (1.0 - t) * 8.0)
+			if pulse:
+				var beat := fposmod(t * 2.0, 1.0)
+				env *= 0.45 + 0.55 * (1.0 - beat * 0.7)
 			var val := 0.0
-			if fl > 1.0:
-				ph_lead += fl / float(SAMPLE_RATE)
-				var s_l := sin(ph_lead * TAU) * 0.78 + sin(ph_lead * TAU * 2.0) * 0.22
-				if intense:
-					var tri := 1.0 - 4.0 * absf(fposmod(ph_lead, 1.0) - 0.5)
-					s_l = lerpf(s_l, tri, 0.55)
-				val += s_l * 0.55
-			if fb > 1.0:
-				ph_bass += fb / float(SAMPLE_RATE)
-				var s_b := sin(ph_bass * TAU) * 0.85 + sin(ph_bass * TAU * 3.0) * 0.15
-				if intense:
-					var saw := fposmod(ph_bass, 1.0) * 2.0 - 1.0
-					s_b = lerpf(s_b, saw, 0.45)
-				val += s_b * 0.55
+			for v in mini(4, chord.size()):
+				var freq := float(chord[v])
+				phases[v] += freq / float(SAMPLE_RATE)
+				var s := sin(phases[v] * TAU)
+				if pulse and v == 0:
+					s = s * 0.7 + (1.0 - 4.0 * absf(fposmod(phases[v], 1.0) - 0.5)) * 0.3
+				val += s * (0.34 if v == 0 else 0.22)
 			var sample := clampi(int(roundf((val * env * amp * 0.5 + 0.5) * 255.0)), 0, 255)
-			buf[s * per_step + j] = sample
+			buf[c_idx * per_chord + j] = sample
 	var wav := _wrap_wav(buf)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
