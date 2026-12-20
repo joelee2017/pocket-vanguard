@@ -18,4 +18,4 @@ turret_base_count = 0
 enemy_pool = PackedStringArray("interceptor", "seek_mine", "gunship")
 enemy_weights = PackedFloat32Array(0.45, 0.4, 0.15)
 briefing_title = "作戰簡報 // SECTOR 03"
-briefing_lines = PackedStringArray("已登上高速強襲輸送艦甲板！敵軍攔截機與自爆機雷正從前方高速逼近。", "閃避前方空襲轟炸帶並突破防線，直搗軌道要塞！")
+briefing_lines = PackedStringArray("已登上高速強襲輸送艦甲板！敵軍攔截機與自爆機雷正從前方高速逼近。", "閃避空襲轟炸並擊墜「高空戰艦・暴風雨」，直搗軌道要塞！")
