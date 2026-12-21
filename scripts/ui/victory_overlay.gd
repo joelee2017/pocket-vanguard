@@ -9,6 +9,7 @@ const S1 := Color(0.66, 0.66, 0.66)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
+var _panel: ColorRect
 var _loop_btn: Button
 var _title_btn: Button
 var _stats_lbl: Label
@@ -29,11 +30,9 @@ func _build_ui() -> void:
 	add_child(dim)
 
 	var panel := ColorRect.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -164.0
-	panel.offset_top = -132.0
-	panel.offset_right = 164.0
-	panel.offset_bottom = 132.0
+	_panel = panel
+	panel.size = Vector2(328, 264)
+	panel.position = (get_viewport_rect().size - panel.size) * 0.5
 	panel.color = S3
 	add_child(panel)
 
@@ -118,6 +117,10 @@ func _build_ui() -> void:
 
 
 func open() -> void:
+	var vp := get_viewport_rect().size
+	size = vp
+	if _panel:
+		_panel.position = (vp - _panel.size) * 0.5
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and game.has_method("commit_campaign_clear"):
 		game.commit_campaign_clear()

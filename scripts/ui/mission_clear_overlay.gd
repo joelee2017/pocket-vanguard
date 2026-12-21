@@ -8,6 +8,7 @@ const S1 := Color(0.66, 0.66, 0.66)
 const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
+var _panel: ColorRect
 var _stage_lbl: Label
 var _stats_lbl: Label
 var _grade_lbl: Label
@@ -30,11 +31,9 @@ func _build_ui() -> void:
 	add_child(dim)
 
 	var panel := ColorRect.new()
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.offset_left = -160.0
-	panel.offset_top = -122.0
-	panel.offset_right = 160.0
-	panel.offset_bottom = 122.0
+	_panel = panel
+	panel.size = Vector2(320.0, 244.0)
+	panel.position = (get_viewport_rect().size - panel.size) * 0.5
 	panel.color = S3
 	add_child(panel)
 
@@ -109,6 +108,10 @@ func _build_ui() -> void:
 
 
 func open(stage_name: String, next_stage_name: String, st_time: float, kills: int, hits: int) -> void:
+	var vp := get_viewport_rect().size
+	size = vp
+	if _panel:
+		_panel.position = (vp - _panel.size) * 0.5
 	_stage_lbl.text = stage_name
 	var sec := maxi(0, int(st_time))
 	var t_str := "%02d:%02d" % [int(sec / 60), sec % 60]
