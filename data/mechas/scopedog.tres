@@ -8,9 +8,9 @@
 
 [resource]
 script = ExtResource("1")
-id = &"breakout"
-display_name = "機甲突圍"
-short_name = "突圍"
+id = &"ranger"
+display_name = "RANGER"
+short_name = "游騎"
 move_speed = 118.0
 max_hp = 4
 muzzle_offset = Vector2(15, 2)
