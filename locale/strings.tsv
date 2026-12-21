@@ -63,7 +63,7 @@ ui.boss.aoe_safe	SAFE! 掩體遮蔽	SAFE! COVERED
 ui.boss.aoe_hit	受到毀滅衝擊!	HIT BY BLAST!
 ui.boss.phase_transform	TRANSFORMING...	TRANSFORMING...
 ui.boss.phase_num	PHASE {phase}!!	PHASE {phase}!!
-mecha.ranger.name	RANGER	RANGER
+mecha.ranger.name	游騎	RANGER
 mecha.ranger.short	游騎	RGR
 mecha.ranger.desc	高機動｜高射速豆豆機槍	High Mobility | Rapid Pea-Gun
 mecha.rail_cannon.name	RAIL-CANNON	RAIL-CANNON
