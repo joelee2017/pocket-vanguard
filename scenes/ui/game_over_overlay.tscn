@@ -23,11 +23,18 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.80)
 
 [node name="Panel" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 56.0
-offset_right = 344.0
-offset_bottom = 264.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -152.0
+offset_top = -104.0
+offset_right = 152.0
+offset_bottom = 104.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="Frame" type="ColorRect" parent="Panel"]
@@ -59,6 +66,8 @@ theme_override_font_sizes/font_size = 16
 text = "機體大破  作戰結束"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Stats" type="Label" parent="Panel"]
 layout_mode = 0
@@ -71,6 +80,7 @@ theme_override_font_sizes/font_size = 12
 text = "生存波次：第 1 波   最終等級：LV.1
 本局分數：00000"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Record" type="Label" parent="Panel"]
 layout_mode = 0
@@ -82,6 +92,8 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "最高紀錄：00000"
 horizontal_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="RetryBtn" type="Button" parent="Panel"]
 layout_mode = 0

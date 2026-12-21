@@ -1,6 +1,7 @@
 extends Control
 ## 升級三選一面板（暫停遊戲，嚴格 4 色階 UI）
 ## 支援鍵盤 (W/S + Space/J/Enter 或 1/2/3)、手把與滑鼠點擊。
+## 文字預算規範：font 12 時卡片說明 <= 26 全形字（最多 2 行，autowrap_mode = WORD）；按鈕／標題文字 <= 容器寬 85%。
 
 const POOL: Array[UpgradeData] = [
 	preload("res://data/upgrades/rapid_pea_gun.tres"),

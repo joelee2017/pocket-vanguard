@@ -29,8 +29,11 @@ func _build_ui() -> void:
 	add_child(dim)
 
 	var panel := ColorRect.new()
-	panel.position = Vector2(28, 28)
-	panel.size = Vector2(328, 264)
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -164.0
+	panel.offset_top = -132.0
+	panel.offset_right = 164.0
+	panel.offset_bottom = 132.0
 	panel.color = S3
 	add_child(panel)
 
@@ -62,6 +65,8 @@ func _build_ui() -> void:
 	sub.size = Vector2(308, 20)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.text = "魔機神・獄翼已擊破，全戰區解放！"
+	sub.clip_text = true
+	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", S1)
 	panel.add_child(sub)
@@ -70,6 +75,7 @@ func _build_ui() -> void:
 	_stats_lbl.position = Vector2(16, 62)
 	_stats_lbl.size = Vector2(296, 86)
 	_stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_stats_lbl.add_theme_font_size_override("font_size", 11)
 	_stats_lbl.add_theme_color_override("font_color", S0)
 	panel.add_child(_stats_lbl)
@@ -78,6 +84,7 @@ func _build_ui() -> void:
 	_credits_lbl.position = Vector2(14, 150)
 	_credits_lbl.size = Vector2(300, 30)
 	_credits_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_credits_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_credits_lbl.text = "CREDITS: JOELEE2017 & ANTIGRAVITY\nFONT: CUBIC 11 (OFL-1.1) | GODOT 4.8"
 	_credits_lbl.add_theme_font_size_override("font_size", 10)
 	_credits_lbl.add_theme_color_override("font_color", S1)

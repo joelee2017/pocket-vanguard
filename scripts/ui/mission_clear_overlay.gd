@@ -30,8 +30,11 @@ func _build_ui() -> void:
 	add_child(dim)
 
 	var panel := ColorRect.new()
-	panel.position = Vector2(32.0, 38.0)
-	panel.size = Vector2(320.0, 244.0)
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.offset_left = -160.0
+	panel.offset_top = -122.0
+	panel.offset_right = 160.0
+	panel.offset_bottom = 122.0
 	panel.color = S3
 	add_child(panel)
 
@@ -62,6 +65,8 @@ func _build_ui() -> void:
 	_stage_lbl.position = Vector2(10.0, 40.0)
 	_stage_lbl.size = Vector2(300.0, 20.0)
 	_stage_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stage_lbl.clip_text = true
+	_stage_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_stage_lbl.add_theme_font_size_override("font_size", 11)
 	_stage_lbl.add_theme_color_override("font_color", S1)
 	panel.add_child(_stage_lbl)
@@ -69,6 +74,7 @@ func _build_ui() -> void:
 	_stats_lbl = Label.new()
 	_stats_lbl.position = Vector2(24.0, 68.0)
 	_stats_lbl.size = Vector2(180.0, 74.0)
+	_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_stats_lbl.add_theme_font_size_override("font_size", 12)
 	_stats_lbl.add_theme_color_override("font_color", S0)
 	panel.add_child(_stats_lbl)
@@ -86,6 +92,7 @@ func _build_ui() -> void:
 	_next_lbl.position = Vector2(14.0, 152.0)
 	_next_lbl.size = Vector2(292.0, 26.0)
 	_next_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_next_lbl.add_theme_font_size_override("font_size", 11)
 	_next_lbl.add_theme_color_override("font_color", S1)
 	panel.add_child(_next_lbl)

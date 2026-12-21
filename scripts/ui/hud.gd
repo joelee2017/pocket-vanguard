@@ -1,10 +1,12 @@
 extends Control
 ## 戰術 HUD（頂部 24px）：顯示 HP 格、波次、分數與快捷鍵提示。
 
+@onready var bar: ColorRect = $Bar
 @onready var title_label: Label = $Bar/Title
 @onready var info_label: Label = $Bar/Info
 @onready var exp_fill: ColorRect = $Bar/ExpBarBg/ExpBarFill
 
+var _hp_icons: Control
 var _player: Node
 var _hp: int = 5
 var _max_hp: int = 5
@@ -21,6 +23,14 @@ func _ready() -> void:
 		game.score_changed.connect(_on_any_changed)
 		game.wave_changed.connect(_on_any_changed)
 		game.exp_changed.connect(_on_exp_changed)
+
+	_hp_icons = Control.new()
+	_hp_icons.position = Vector2(4.0, 5.0)
+	_hp_icons.size = Vector2(88.0, 11.0)
+	_hp_icons.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_icons.draw.connect(_draw_hp_icons)
+	bar.add_child(_hp_icons)
+	bar.resized.connect(_refresh)
 
 	_player = get_tree().get_first_node_in_group("player")
 	if _player:
@@ -56,10 +66,27 @@ func _on_exp_changed(_exp: int, _next: int, _lv: int) -> void:
 	_refresh()
 
 
+func _draw_hp_icons() -> void:
+	if not _hp_icons:
+		return
+	var shown := mini(8, _max_hp)
+	for i in shown:
+		var rx := float(i * 7)
+		if i < _hp:
+			_hp_icons.draw_rect(Rect2(rx, 1.0, 5.0, 9.0), Color(1.0, 1.0, 1.0))
+		else:
+			_hp_icons.draw_rect(Rect2(rx, 1.0, 5.0, 9.0), Color(0.33, 0.33, 0.33), false, 1.0)
+	if _max_hp > 8:
+		var font := PixelFontHelper.get_crisp_font()
+		var extra_col := Color(1.0, 1.0, 1.0) if _hp > 8 else Color(0.66, 0.66, 0.66)
+		_hp_icons.draw_string(font, Vector2(float(shown * 7) + 1.0, 9.0), "+%d" % (_max_hp - 8), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 10, extra_col)
+
+
 func _refresh() -> void:
-	var hp_bar := ""
-	for i in _max_hp:
-		hp_bar += "#" if i < _hp else "-"
+	var shown := mini(8, _max_hp)
+	var hp_w := float(shown * 7) + (20.0 if _max_hp > 8 else 4.0)
+	if _hp_icons:
+		_hp_icons.queue_redraw()
 	var game := get_tree().get_first_node_in_group("game_state")
 	var wave_num: int = game.wave if game else 1
 	var score_num: int = game.score if game else 0
@@ -67,10 +94,13 @@ func _refresh() -> void:
 	var exp_num: int = game.exp if game else 0
 	var exp_next: int = game.exp_to_next if game else 10
 	var pod_str := "未裝" if _pod_ratio < 0.0 else ("%d%%" % int(_pod_ratio * 100.0))
-	title_label.text = "血:%s L%d 彈:%s W%d %d" % [hp_bar, lv_num, pod_str, wave_num, score_num]
+	title_label.position.x = 4.0 + hp_w
+	title_label.size.x = maxf(80.0, bar.size.x - title_label.position.x - 126.0)
+	title_label.text = "L%d 彈:%s W%d %d" % [lv_num, pod_str, wave_num, score_num]
 	if exp_fill:
+		var bar_w: float = bar.size.x if bar else get_viewport_rect().size.x
 		var exp_ratio := clampf(float(exp_num) / maxf(1.0, float(exp_next)), 0.0, 1.0)
-		exp_fill.size.x = roundf(384.0 * exp_ratio)
+		exp_fill.size.x = roundf(bar_w * exp_ratio)
 
 	var pal_name := ""
 	var palette := get_node_or_null("/root/Palette")
@@ -79,7 +109,7 @@ func _refresh() -> void:
 		pal_name = ["綠", "灰", "琥珀"][idx] if idx < 3 else "色"
 	var mecha_name := "機甲"
 	if is_instance_valid(_player) and _player.has_method("get_mecha_short_name"):
-		mecha_name = "狗" if _player.get_mecha_short_name() == "DOG" else "重砲"
+		mecha_name = _player.get_mecha_short_name()
 	var is_touch := DisplayServer.is_touchscreen_available()
 	if not is_touch and is_instance_valid(_player) and "touch_controls" in _player and is_instance_valid(_player.touch_controls) and "_touch_enabled" in _player.touch_controls:
 		is_touch = bool(_player.touch_controls._touch_enabled)

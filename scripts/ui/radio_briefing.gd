@@ -102,7 +102,8 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.45))
 
-	var box := Rect2(16.0, 198.0, 352.0, 108.0)
+	var box_w := minf(352.0, size.x - 16.0)
+	var box := Rect2((size.x - box_w) * 0.5, minf(size.y - 118.0, 198.0), box_w, 108.0)
 	draw_rect(box, S3)
 	draw_rect(Rect2(box.position + Vector2(2, 2), box.size - Vector2(4, 4)), S1, false, 1.5)
 

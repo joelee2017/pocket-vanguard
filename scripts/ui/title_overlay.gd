@@ -6,6 +6,8 @@ signal continue_requested
 
 var player: Node
 var _continue_btn: Button
+var _mecha_title_lbl: Label
+var _mecha_desc_lbl: Label
 
 @onready var preview_tex: TextureRect = $Panel/PreviewBox/Sprite
 @onready var mecha_btn: Button = $Panel/MechaBtn
@@ -22,6 +24,33 @@ func _ready() -> void:
 	mecha_btn.pressed.connect(_on_mecha_pressed)
 	mode_btn.pressed.connect(_on_mode_pressed)
 	palette_btn.pressed.connect(_on_palette_pressed)
+
+	# 機體按鈕改兩行（第一行機體名、第二行定位說明，文字預算 <= 容器寬 85%）
+	mecha_btn.text = ""
+	_mecha_title_lbl = Label.new()
+	_mecha_title_lbl.position = Vector2(6.0, 2.0)
+	_mecha_title_lbl.size = Vector2(248.0, 16.0)
+	_mecha_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mecha_title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mecha_title_lbl.clip_text = true
+	_mecha_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mecha_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mecha_title_lbl.add_theme_font_size_override("font_size", 12)
+	_mecha_title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	mecha_btn.add_child(_mecha_title_lbl)
+
+	_mecha_desc_lbl = Label.new()
+	_mecha_desc_lbl.position = Vector2(6.0, 18.0)
+	_mecha_desc_lbl.size = Vector2(248.0, 15.0)
+	_mecha_desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mecha_desc_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_mecha_desc_lbl.clip_text = true
+	_mecha_desc_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mecha_desc_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_mecha_desc_lbl.add_theme_font_size_override("font_size", 10)
+	_mecha_desc_lbl.add_theme_color_override("font_color", Color(0.66, 0.66, 0.66))
+	mecha_btn.add_child(_mecha_desc_lbl)
+	PixelFontHelper.apply_to_tree(mecha_btn)
 
 	_continue_btn = Button.new()
 	_continue_btn.position = Vector2(42.0, 226.0)
@@ -49,13 +78,17 @@ func _refresh() -> void:
 	record_label.text = "最高紀錄：%05d" % hs
 
 	if is_instance_valid(player):
-		var m_name := "雙肩軌道砲" if player.get_mecha_short_name() != "DOG" else "重裝眼鏡狗"
 		var idx: int = player.mecha_index
+		var m_name := "機甲突圍"
 		var trait_str := ""
 		if idx >= 0 and idx < player.mechas.size() and player.mechas[idx]:
 			preview_tex.texture = player.mechas[idx].tex_idle_0
+			m_name = player.mechas[idx].display_name
 			trait_str = player.mechas[idx].weapon_desc
-		mecha_btn.text = "機體：%s (%s)" % [m_name, trait_str] if not trait_str.is_empty() else ("機體：%s" % m_name)
+		if _mecha_title_lbl:
+			_mecha_title_lbl.text = "機體：%s" % m_name
+		if _mecha_desc_lbl:
+			_mecha_desc_lbl.text = trait_str
 
 	var pal := get_node_or_null("/root/Palette")
 	if pal:

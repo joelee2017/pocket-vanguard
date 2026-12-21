@@ -69,9 +69,11 @@ mouse_filter = 2
 script = ExtResource("5_tefeu")
 
 [node name="Bar" type="ColorRect" parent="UILayer/TacticalHUD" unique_id=922018659]
-layout_mode = 0
-offset_right = 384.0
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
 offset_bottom = 24.0
+grow_horizontal = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
@@ -82,24 +84,33 @@ offset_right = 270.0
 offset_bottom = 20.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "VIRTUAL STRIDE GB"
+text = "POCKET VANGUARD"
 vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="Info" type="Label" parent="UILayer/TacticalHUD/Bar" unique_id=1806559063]
-layout_mode = 0
-offset_left = 266.0
-offset_right = 380.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -124.0
+offset_right = -4.0
 offset_bottom = 20.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 12
 horizontal_alignment = 2
 vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
 
 [node name="ExpBarBg" type="ColorRect" parent="UILayer/TacticalHUD/Bar" unique_id=885506896]
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
 offset_top = 20.0
-offset_right = 384.0
 offset_bottom = 24.0
+grow_horizontal = 2
 mouse_filter = 2
 color = Color(0.33, 0.33, 0.33, 1)
 
