@@ -6,7 +6,7 @@
 script = ExtResource("1")
 stage_index = 2
 stage_id = &"sector_02"
-stage_name = "SECTOR 02：焦土工業廢墟"
+stage_name = "stage.02.name"
 palette_index = 2
 floor_style = 1
 obstacle_rects = Array[Rect2]([Rect2(220, 220, 128, 28), Rect2(804, 220, 128, 28), Rect2(220, 648, 128, 28), Rect2(804, 648, 128, 28), Rect2(320, 370, 28, 156), Rect2(804, 370, 28, 156), Rect2(488, 240, 176, 28), Rect2(488, 628, 176, 28)])
@@ -15,5 +15,5 @@ boss_tier_override = 1
 turret_base_count = 2
 enemy_pool = PackedStringArray("trooper", "tank")
 enemy_weights = PackedFloat32Array(0.65, 0.35)
-briefing_title = "作戰簡報 // SECTOR 02"
-briefing_lines = PackedStringArray("已抵達焦土工業廢墟，敵軍在此佈署了重型砲台陣地。", "利用廢墟高牆掩護推進，擊潰「熔爐重裝機・焦土巨神」！")
+briefing_title = "stage.02.brief_title"
+briefing_lines = PackedStringArray("stage.02.brief_1", "stage.02.brief_2")

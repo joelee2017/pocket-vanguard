@@ -1,0 +1,130 @@
+key	zh	en
+ui.title.subtitle	掌上機兵：戰術突圍	TACTICAL MECHA SHOOTER
+ui.title.record	最高紀錄：{score}	BEST: {score}
+ui.title.mecha_line	機體：{name}	MECH: {name}
+ui.title.mode_campaign	模式：戰役{count}關	MODE: {count} STAGES
+ui.title.mode_endless	模式：無盡生存	MODE: ENDLESS
+ui.title.palette_line	色盤：{name}	PALETTE: {name}
+ui.title.continue	繼續(第{stage}關)	RESUME (S{stage})
+ui.title.start	> 開始出擊	> DEPLOY
+ui.title.hint	WASD 移動 | Shift+方向 衝刺 | Q/E 爆發 | 1-3 升級	WASD Move | Shift Dash | Q/E Burst | 1-3 Upgrade
+ui.palette.green	經典綠	CLASSIC
+ui.palette.gray	冷白灰	POCKET GRAY
+ui.palette.amber	琥珀棕	AMBER
+ui.hud.pal_green	綠	GRN
+ui.hud.pal_gray	灰	GRY
+ui.hud.pal_amber	琥珀	AMB
+ui.hud.pal_other	色	CLR
+ui.hud.pod_unarmed	未裝	NONE
+ui.hud.bar	L{lv} 彈:{pod} W{wave} {score}	L{lv} POD:{pod} W{wave} {score}
+ui.minimap.time	時間 {time}	TIME {time}
+ui.minimap.boss_in	BOSS! {sec}s	BOSS! {sec}s
+ui.minimap.next_wave	下波 {sec}s	NEXT {sec}s
+ui.minimap.dash_ready	衝刺 就緒	DASH READY
+ui.minimap.dash_cd	衝刺 {sec}s	DASH {sec}s
+ui.minimap.ult_ready	[Q]全彈就緒	[Q] BURST READY
+ui.minimap.ult_cd	爆發 {sec}s	BURST {sec}s
+ui.pause.header	作戰暫停	PAUSED
+ui.pause.status	第 {wave} 波  LV.{lv}  分數:{score}	WAVE {wave}  LV.{lv}  SCORE:{score}
+ui.pause.resume	繼續作戰	RESUME
+ui.pause.palette	色:{name}	PAL:{name}
+ui.pause.sfx_on	音效:開	SFX:ON
+ui.pause.sfx_off	音效:關	SFX:OFF
+ui.pause.bgm_on	音樂:開	BGM:ON
+ui.pause.bgm_off	音樂:關	BGM:OFF
+ui.pause.title	返回標題	TITLE
+ui.levelup.header_normal	機體升級！ LV.{lv} [滑鼠點擊 / 按 1-3]	LEVEL UP! LV.{lv} [CLICK / PRESS 1-3]
+ui.levelup.header_boss	[BOSS 擊破！選擇特殊武裝]	[BOSS DEFEATED! CHOOSE SPECIAL]
+ui.levelup.pod_unlock_title	裝備肩部追蹤飛彈	EQUIP SHOULDER MISSILES
+ui.levelup.pod_unlock_desc	解鎖自動追蹤飛彈（每次齊射 2 枚）	Unlock homing missiles (2 per salvo)
+ui.gameover.header	機體大破  作戰結束	MECHA DESTROYED
+ui.gameover.stats	生存波次：第 {wave} 波   最終等級：LV.{lv}\n本局分數：{score}   生存時間：{time}{tag}	WAVE {wave}   LV.{lv}\nSCORE: {score}   TIME: {time}{tag}
+ui.gameover.new_best	 [新紀錄!]	 [NEW BEST!]
+ui.gameover.record	最高紀錄：{score} (最佳時間 {time})	BEST: {score} (TIME {time})
+ui.gameover.retry_stage	從第 {stage} 關重試	RETRY STAGE {stage}
+ui.gameover.retry_all	再次出擊	RETRY RUN
+ui.gameover.title	返回標題	TITLE
+ui.clear.header	MISSION CLEAR	MISSION CLEAR
+ui.clear.stats	過關時間：{time}\n擊破敵機：{kills}\n受傷次數：{hits}	TIME: {time}\nKILLS: {kills}\nHITS: {hits}
+ui.clear.next_stage	下一戰區：{name}	NEXT: {name}
+ui.clear.final_done	最終戰區突破完成！	FINAL SECTOR CLEARED!
+ui.clear.btn_next	> 前往下一戰區	> NEXT SECTOR
+ui.victory.header	作戰任務達成！ // VICTORY	MISSION COMPLETE // VICTORY
+ui.victory.sub	魔機神・獄翼已擊破，全戰區解放！	DEMON GOD HELLWING DESTROYED!
+ui.victory.stats	最終分數：{score}  LV.{lv}\n破台時間：{time}{tag} (最快 {best})\n各關評價：{grades}	SCORE: {score}  LV.{lv}\nCLEAR: {time}{tag} (BEST {best})\nGRADES: {grades}
+ui.victory.new_record	 [新紀錄]	 [NEW!]
+ui.victory.btn_loop	進入 Loop 輪迴無盡挑戰	ENTER LOOP CHALLENGE
+ui.victory.btn_title	返回標題畫面	RETURN TO TITLE
+ui.radio.hint	[Space / 點擊] 繼續 ({idx}/{total})	[Space / Click] Next ({idx}/{total})
+ui.boss.prefix_over	【超限】	[OVER] 
+ui.boss.prefix_enh	【強化】	[ENH] 
+ui.boss.aoe_warn	!!! 警告：躲至掩體後方 {sec}s !!!	!!! WARNING: TAKE COVER {sec}s !!!
+ui.boss.aoe_safe	SAFE! 掩體遮蔽	SAFE! COVERED
+ui.boss.aoe_hit	受到毀滅衝擊!	HIT BY BLAST!
+ui.boss.phase_transform	TRANSFORMING...	TRANSFORMING...
+ui.boss.phase_num	PHASE {phase}!!	PHASE {phase}!!
+mecha.ranger.name	RANGER	RANGER
+mecha.ranger.short	游騎	RGR
+mecha.ranger.desc	高機動｜高射速豆豆機槍	High Mobility | Rapid Pea-Gun
+mecha.rail_cannon.name	RAIL-CANNON	RAIL-CANNON
+mecha.rail_cannon.short	重砲	RAIL
+mecha.rail_cannon.desc	重裝甲｜高傷貫通軌道砲	Heavy Armor | Piercing Railgun
+upgrade.rapid_pea_gun.tag	主武	GUN
+upgrade.rapid_pea_gun.title	高速豆豆機槍	RAPID PEA-GUN
+upgrade.rapid_pea_gun.desc	主武器射擊冷卻 -14%（最低 0.12 秒）	Fire cooldown -14% (min 0.12s)
+upgrade.heavy_pellets.tag	主武	GUN
+upgrade.heavy_pellets.title	重裝穿甲彈丸	HEAVY PELLETS
+upgrade.heavy_pellets.desc	主武器傷害提升（機槍 +1／重砲 +2，最多強化 2 次）	Primary dmg +1 (Rail +2), max 2x
+upgrade.pod_salvo.tag	飛彈	POD
+upgrade.pod_salvo.title	多聯裝飛彈莢艙	POD SALVO +2
+upgrade.pod_salvo.desc	每次追蹤飛彈齊射數量 +2 枚	Homing missiles per salvo +2
+upgrade.auto_loader.tag	裝填	POD
+upgrade.auto_loader.title	高速彈艙裝填器	AUTO-LOADER
+upgrade.auto_loader.desc	飛彈冷卻縮短 25%，追蹤轉向更靈敏	Pod reload -25%, tighter homing
+upgrade.vernier_tuning.tag	機動	MOB
+upgrade.vernier_tuning.title	游標推進器調校	VERNIER TUNING
+upgrade.vernier_tuning.desc	機體移速 +15 px/s，掉落磁吸半徑 +14px	Move speed +15, pickup +14px
+upgrade.armor_repair.tag	裝甲	ARM
+upgrade.armor_repair.title	裝甲緊急修復	ARMOR REPAIR
+upgrade.armor_repair.desc	回復 2 格裝甲（滿血時上限 +1 並回滿）	Heal +2 HP (full: +1 max HP)
+upgrade.pierce_ammo.tag	主武	GUN
+upgrade.pierce_ammo.title	貫通強化彈頭	PIERCE AMMO
+upgrade.pierce_ammo.desc	主武器子彈可額外穿透 +1 名敵人	Primary shots pierce +1 enemy
+upgrade.funnel_bit.tag	特殊	SPC
+upgrade.funnel_bit.title	浮遊光束子機	FUNNEL BIT
+upgrade.funnel_bit.desc	召喚自動繞行子機射擊敵人（可疊加數量）	Orbiting bit fires at foes (stacks)
+upgrade.emp_pulse.tag	特殊	SPC
+upgrade.emp_pulse.title	電磁脈衝護盾	EMP PULSE
+upgrade.emp_pulse.desc	週期釋放脈衝清除近身敵彈並震傷敵兵	Periodic shockwave clears bullets
+upgrade.barrage_overdrive.tag	爆發	ULT
+upgrade.barrage_overdrive.title	全彈齊射延時	BARRAGE EXT
+upgrade.barrage_overdrive.desc	爆發 +0.6秒、飛彈傷害 +1（冷卻 +2.5秒）	Burst +0.6s, dmg +1 (CD +2.5s)
+upgrade.special.twin_pea.tag	超限	OVR
+upgrade.special.twin_pea.title	雙聯豆豆機槍	TWIN BARREL
+upgrade.special.twin_pea.desc	主武器每次齊射子彈數 +1（平行扇形散射）	Primary shots +1 spread
+upgrade.special.overdrive_dmg.tag	超限	OVR
+upgrade.special.overdrive_dmg.title	全武器核心超載	CORE OVERDRIVE
+upgrade.special.overdrive_dmg.desc	主武器、飛彈與浮遊砲傷害全面 +1	All weapon damage +1
+upgrade.special.reactor_core.tag	超限	OVR
+upgrade.special.reactor_core.title	反應裝甲核心	REACTOR CORE
+upgrade.special.reactor_core.desc	最大裝甲 +2 並回滿血，移速 +15 px/s	Max HP +2 & heal, speed +15
+stage.01.name	SECTOR 01：前線補給基地	SECTOR 01: SUPPLY OUTPOST
+stage.01.brief_title	作戰簡報 // SECTOR 01	BRIEFING // SECTOR 01
+stage.01.brief_1	前線補給基地已遭無人機群滲透。	Drone swarms have breached the forward outpost.
+stage.01.brief_2	守住防線並擊破敵軍先鋒「巨型履帶攻城戰車」，開啟前往工業區的撤離通道！	Hold the line and destroy the Siege Tank to open the sector exit!
+stage.02.name	SECTOR 02：焦土工業廢墟	SECTOR 02: SCORCHED FOUNDRY
+stage.02.brief_title	作戰簡報 // SECTOR 02	BRIEFING // SECTOR 02
+stage.02.brief_1	已抵達焦土工業廢墟，敵軍在此佈署了重型砲台陣地。	Reached the scorched foundry. Heavy turrets guard the ruins.
+stage.02.brief_2	利用廢墟高牆掩護推進，擊潰「熔爐重裝機・焦土巨神」！	Use the walls as cover and defeat the Foundry Juggernaut!
+stage.03.name	SECTOR 03：高空強襲航線	SECTOR 03: SKY CONVOY
+stage.03.brief_title	作戰簡報 // SECTOR 03	BRIEFING // SECTOR 03
+stage.03.brief_1	已登上高速強襲輸送艦甲板！敵軍攔截機與自爆機雷正從前方高速逼近。	Boarded the high-speed sky convoy! Interceptors and mines incoming.
+stage.03.brief_2	閃避空襲轟炸並擊墜「高空戰艦・暴風雨」，直搗軌道要塞！	Dodge airstrikes and shoot down Sky Dreadnought Tempest!
+stage.04.name	SECTOR 04：軌道要塞核心	SECTOR 04: ORBITAL CITADEL
+stage.04.brief_title	最終作戰 // SECTOR 04	FINAL OP // SECTOR 04
+stage.04.brief_1	警報！已深入敵軍軌道要塞中樞，反應爐外圍戒備森嚴。	Alert! Deep inside the orbital citadel core. Heavy defenses ahead.
+stage.04.brief_2	徹底摧毀「魔機神・獄翼」，終結敵軍增援！	Destroy Demon God Hellwing and end the invasion!
+enemy.boss_vanguard	巨型履帶攻城戰車	TRACKED SIEGE TANK
+enemy.boss_crimson	熔爐重裝機・焦土巨神	FOUNDRY JUGGERNAUT
+enemy.boss_sky	高空戰艦・暴風雨	SKY DREADNOUGHT TEMPEST
+enemy.boss_fortress	魔機神・獄翼	DEMON GOD HELLWING

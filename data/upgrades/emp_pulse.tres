@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 8
-title = "電磁脈衝護盾"
-description = "週期釋放脈衝環，清除敵彈並震傷周圍敵兵"
-tag = "護盾"
+title = "upgrade.emp_pulse.title"
+description = "upgrade.emp_pulse.desc"
+tag = "upgrade.emp_pulse.tag"

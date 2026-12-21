@@ -9,12 +9,18 @@ const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
 var _panel: ColorRect
+var _header_lbl: Label
 var _stage_lbl: Label
 var _stats_lbl: Label
 var _grade_lbl: Label
 var _next_lbl: Label
 var _next_btn: Button
 var _lock_timer: float = 0.0
+var _cur_stage_name: String = ""
+var _cur_next_name: String = ""
+var _cur_time: float = 0.0
+var _cur_kills: int = 0
+var _cur_hits: int = 0
 
 
 func _ready() -> void:
@@ -52,6 +58,7 @@ func _build_ui() -> void:
 	panel.add_child(inner)
 
 	var header := Label.new()
+	_header_lbl = header
 	header.position = Vector2(10.0, 14.0)
 	header.size = Vector2(300.0, 24.0)
 	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -105,6 +112,11 @@ func _build_ui() -> void:
 	panel.add_child(_next_btn)
 
 	PixelFontHelper.apply_to_tree(self)
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(func(_l: String) -> void:
+			if visible:
+				_refresh()
+		)
 
 
 func open(stage_name: String, next_stage_name: String, st_time: float, kills: int, hits: int) -> void:
@@ -112,16 +124,28 @@ func open(stage_name: String, next_stage_name: String, st_time: float, kills: in
 	size = vp
 	if _panel:
 		_panel.position = (vp - _panel.size) * 0.5
-	_stage_lbl.text = stage_name
-	var sec := maxi(0, int(st_time))
-	var t_str := "%02d:%02d" % [int(sec / 60), sec % 60]
-	_stats_lbl.text = "過關時間：%s\n擊破敵機：%d\n受傷次數：%d" % [t_str, kills, hits]
-	var grade := "S" if hits <= 1 else ("A" if hits <= 4 else "B")
-	_grade_lbl.text = grade
-	_next_lbl.text = ("下一戰區：%s" % next_stage_name) if not next_stage_name.is_empty() else "最終戰區突破完成！"
+	_cur_stage_name = stage_name
+	_cur_next_name = next_stage_name
+	_cur_time = st_time
+	_cur_kills = kills
+	_cur_hits = hits
+	_refresh()
 	_lock_timer = 0.35
 	visible = true
 	get_tree().paused = true
+
+
+func _refresh() -> void:
+	if _header_lbl:
+		_header_lbl.text = L10n.t("ui.clear.header")
+	_stage_lbl.text = L10n.t(_cur_stage_name)
+	var sec := maxi(0, int(_cur_time))
+	var t_str := "%02d:%02d" % [int(sec / 60), sec % 60]
+	_stats_lbl.text = L10n.t("ui.clear.stats", {"time": t_str, "kills": _cur_kills, "hits": _cur_hits})
+	var grade := "S" if _cur_hits <= 1 else ("A" if _cur_hits <= 4 else "B")
+	_grade_lbl.text = grade
+	_next_lbl.text = L10n.t("ui.clear.next_stage", {"name": L10n.t(_cur_next_name)}) if not _cur_next_name.is_empty() else L10n.t("ui.clear.final_done")
+	_next_btn.text = L10n.t("ui.clear.btn_next")
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if sfx:
 		if sfx.has_method("stop_bgm"):

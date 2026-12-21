@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 4
-title = "推進器調校"
-description = "機甲移速 +15 px/s、經驗磁吸半徑 +14 px"
-tag = "機體"
+title = "upgrade.vernier_tuning.title"
+description = "upgrade.vernier_tuning.desc"
+tag = "upgrade.vernier_tuning.tag"

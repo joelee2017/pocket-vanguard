@@ -5,6 +5,7 @@ signal retry_requested
 signal retry_stage_requested
 signal return_to_title_requested
 
+@onready var header_label: Label = $Panel/Header
 @onready var stats_label: Label = $Panel/Stats
 @onready var record_label: Label = $Panel/Record
 @onready var retry_btn: Button = $Panel/RetryBtn
@@ -29,22 +30,18 @@ func _ready() -> void:
 		get_tree().paused = false
 		return_to_title_requested.emit()
 	)
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(func(_l: String) -> void:
+			if visible:
+				_refresh()
+		)
 
 
 func open() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
-		retry_btn.text = "重打本關" if ("campaign_mode" in game and game.campaign_mode) else "再次出擊"
 		game.commit_high_score()
-		var t_total := maxi(0, int(game.elapsed_time))
-		var t_best := maxi(0, int(game.best_time))
-		var t_str := "%02d:%02d" % [int(t_total / 60), t_total % 60]
-		var b_str := "%02d:%02d" % [int(t_best / 60), t_best % 60]
-		stats_label.text = "第 %d 波  LV.%d  時間:%s\n本局分數：%05d" % [game.wave, game.level, t_str, game.score]
-		if game.is_new_record:
-			record_label.text = "[新紀錄] %05d (最長 %s)" % [game.high_score, b_str]
-		else:
-			record_label.text = "最高分：%05d (最長 %s)" % [game.high_score, b_str]
+	_refresh()
 	visible = true
 	get_tree().paused = true
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
@@ -53,3 +50,20 @@ func open() -> void:
 			sfx.stop_bgm()
 		if sfx.has_method("play"):
 			sfx.play(&"game_over", 1.0, 200)
+
+
+func _refresh() -> void:
+	header_label.text = L10n.t("ui.gameover.header")
+	title_btn.text = L10n.t("ui.gameover.title")
+	var game := get_tree().get_first_node_in_group("game_state")
+	if game:
+		var is_camp: bool = "campaign_mode" in game and game.campaign_mode
+		var st_num: int = (game.stage_index + 1) if "stage_index" in game else 1
+		retry_btn.text = L10n.t("ui.gameover.retry_stage", {"stage": st_num}) if is_camp else L10n.t("ui.gameover.retry_all")
+		var t_total := maxi(0, int(game.elapsed_time))
+		var t_best := maxi(0, int(game.best_time))
+		var t_str := "%02d:%02d" % [int(t_total / 60), t_total % 60]
+		var b_str := "%02d:%02d" % [int(t_best / 60), t_best % 60]
+		var tag := L10n.t("ui.gameover.new_best") if game.is_new_record else ""
+		stats_label.text = L10n.t("ui.gameover.stats", {"wave": game.wave, "lv": game.level, "score": "%05d" % game.score, "time": t_str, "tag": tag})
+		record_label.text = L10n.t("ui.gameover.record", {"score": "%05d" % game.high_score, "time": b_str})

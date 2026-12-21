@@ -34,6 +34,15 @@ func open(title_text: String, lines: PackedStringArray, on_closed: Callable = Ca
 	_age = 0.0
 	visible = true
 	get_tree().paused = true
+	if L10n and L10n.has_signal("language_changed") and not L10n.language_changed.is_connected(_on_lang_changed):
+		L10n.language_changed.connect(_on_lang_changed)
+
+
+func _on_lang_changed(_l: String) -> void:
+	if visible:
+		var cur := L10n.t(_lines[_line_idx]) if _line_idx < _lines.size() else ""
+		_char_count = minf(_char_count, float(cur.length()))
+		queue_redraw()
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if sfx and sfx.has_method("play"):
 		sfx.play(&"radio_open", 0.0, 120)
@@ -46,10 +55,12 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_age += delta
-	var cur: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
+	var cur_key: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
+	var cur := L10n.t(cur_key)
+	var cps := 70.0 if (L10n and L10n.lang == "en") else 36.0
 	if _char_count < float(cur.length()):
 		var prev_i := int(_char_count)
-		_char_count = minf(float(cur.length()), _char_count + delta * 36.0)
+		_char_count = minf(float(cur.length()), _char_count + delta * cps)
 		var next_i := int(_char_count)
 		if next_i > prev_i and next_i % 3 == 0:
 			var sfx := get_tree().get_first_node_in_group("sfx_player")
@@ -81,7 +92,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _step_dialogue() -> void:
-	var cur: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
+	var cur := L10n.t(_lines[_line_idx]) if _line_idx < _lines.size() else ""
 	if int(_char_count) < cur.length():
 		_char_count = float(cur.length())
 		queue_redraw()
@@ -113,7 +124,7 @@ func _draw() -> void:
 
 	# 標題列
 	draw_rect(Rect2(box.position.x + 4.0, box.position.y + 4.0, box.size.x - 8.0, 18.0), S2)
-	draw_string(font, Vector2(box.position.x + 10.0, box.position.y + 17.0), _title, HORIZONTAL_ALIGNMENT_LEFT, 260.0, 11, S0)
+	draw_string(font, Vector2(box.position.x + 10.0, box.position.y + 17.0), L10n.t(_title), HORIZONTAL_ALIGNMENT_LEFT, 260.0, 11, S0)
 	draw_string(font, Vector2(box.end.x - 68.0, box.position.y + 17.0), "RADIO" if blink else ".....", HORIZONTAL_ALIGNMENT_RIGHT, 58.0, 11, S0)
 
 	# 左側通訊波形框
@@ -125,24 +136,64 @@ func _draw() -> void:
 		var bh := 6.0 + absf(sin(_age * 7.0 + float(i) * 1.1)) * 22.0
 		draw_rect(Rect2(bx, port.get_center().y - bh * 0.5, 3.0, bh), S0 if i % 2 == 0 else S1)
 
-	# 內文（自動斷行繪製）
-	var cur: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
+	# 內文（支援英文單字斷行與最多 3 行顯示）
+	var cur := L10n.t(_lines[_line_idx]) if _line_idx < _lines.size() else ""
 	var shown: String = cur.substr(0, int(_char_count))
 	var tx := box.position.x + 64.0
-	var ty := box.position.y + 44.0
+	var ty := box.position.y + 42.0
 	var max_w := box.end.x - tx - 12.0
-	var line1 := ""
-	var line2 := ""
-	for i in shown.length():
-		var ch := shown.substr(i, 1)
-		if font.get_string_size(line1 + ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x <= max_w and line2.is_empty():
-			line1 += ch
-		else:
-			line2 += ch
-	draw_string(font, Vector2(tx, ty), line1, HORIZONTAL_ALIGNMENT_LEFT, max_w, 12, S0)
-	if not line2.is_empty():
-		draw_string(font, Vector2(tx, ty + 18.0), line2, HORIZONTAL_ALIGNMENT_LEFT, max_w, 12, S0)
+	var wrapped := _wrap_text(font, shown, max_w, 12)
+	for li in mini(3, wrapped.size()):
+		draw_string(font, Vector2(tx, ty + float(li) * 16.0), wrapped[li], HORIZONTAL_ALIGNMENT_LEFT, max_w, 12, S0)
 
 	# 底部提示
-	var hint := "[Space / 點擊] 繼續 (%d/%d)" % [_line_idx + 1, _lines.size()]
-	draw_string(font, Vector2(box.position.x + 64.0, box.end.y - 10.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, max_w, 10, S1 if blink else S0)
+	var hint := L10n.t("ui.radio.hint", {"idx": _line_idx + 1, "total": _lines.size()})
+	draw_string(font, Vector2(box.position.x + 64.0, box.end.y - 8.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, max_w, 10, S1 if blink else S0)
+
+
+func _wrap_text(font: Font, text: String, max_w: float, font_size: int) -> PackedStringArray:
+	var result: Array[String] = []
+	var cur := ""
+	var word := ""
+	for i in text.length():
+		var ch := text.substr(i, 1)
+		if ch == "\n":
+			cur += word
+			word = ""
+			result.append(cur)
+			cur = ""
+			continue
+		var is_ascii := ch.unicode_at(0) < 128
+		if is_ascii and ch != " ":
+			word += ch
+		else:
+			if not word.is_empty():
+				if font.get_string_size(cur + word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_w:
+					cur += word
+				else:
+					if not cur.is_empty():
+						result.append(cur.strip_edges())
+					cur = word
+				word = ""
+			if ch == " ":
+				if not cur.is_empty() and font.get_string_size(cur + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_w:
+					cur += " "
+				elif not cur.is_empty():
+					result.append(cur.strip_edges())
+					cur = ""
+			else:
+				if font.get_string_size(cur + ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_w:
+					cur += ch
+				else:
+					result.append(cur)
+					cur = ch
+	if not word.is_empty():
+		if font.get_string_size(cur + word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= max_w:
+			cur += word
+		else:
+			if not cur.is_empty():
+				result.append(cur.strip_edges())
+			cur = word
+	if not cur.is_empty():
+		result.append(cur.strip_edges())
+	return PackedStringArray(result)

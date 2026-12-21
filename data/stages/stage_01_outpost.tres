@@ -6,7 +6,7 @@
 script = ExtResource("1")
 stage_index = 1
 stage_id = &"sector_01"
-stage_name = "SECTOR 01：前線補給基地"
+stage_name = "stage.01.name"
 palette_index = 0
 floor_style = 0
 obstacle_rects = Array[Rect2]([Rect2(280, 224, 48, 32), Rect2(872, 224, 48, 32), Rect2(280, 672, 48, 32), Rect2(872, 672, 48, 32), Rect2(440, 340, 32, 32), Rect2(712, 340, 32, 32), Rect2(440, 556, 32, 32), Rect2(712, 556, 32, 32)])
@@ -15,5 +15,5 @@ boss_tier_override = 0
 turret_base_count = 1
 enemy_pool = PackedStringArray("scout", "trooper")
 enemy_weights = PackedFloat32Array(0.75, 0.25)
-briefing_title = "作戰簡報 // SECTOR 01"
-briefing_lines = PackedStringArray("前線補給基地已遭無人機群滲透。", "守住防線並擊破敵軍先鋒「巨型履帶攻城戰車」，開啟前往工業區的撤離通道！")
+briefing_title = "stage.01.brief_title"
+briefing_lines = PackedStringArray("stage.01.brief_1", "stage.01.brief_2")

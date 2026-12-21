@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("1")
 id = &"boss_vanguard"
-display_name = "巨型履帶攻城戰車"
+display_name = "enemy.boss_vanguard"
 move_speed = 36.0
 base_hp = 85
 hp_wave_step = 0

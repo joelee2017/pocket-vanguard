@@ -17,9 +17,9 @@ const POOL: Array[UpgradeData] = [
 ]
 
 const SPECIAL_POOL: Array[Dictionary] = [
-	{"id": &"twin_pea", "tag": "超限", "title": "雙聯豆豆機槍", "desc": "主武器每次齊射子彈數 +1（平行扇形散射）"},
-	{"id": &"overdrive_dmg", "tag": "超限", "title": "全武器核心超載", "desc": "主武器、飛彈與浮遊砲傷害全面 +1"},
-	{"id": &"reactor_core", "tag": "超限", "title": "反應裝甲核心", "desc": "最大裝甲 +2 並回滿血，移速 +15 px/s"},
+	{"id": &"twin_pea", "tag": "upgrade.special.twin_pea.tag", "title": "upgrade.special.twin_pea.title", "desc": "upgrade.special.twin_pea.desc"},
+	{"id": &"overdrive_dmg", "tag": "upgrade.special.overdrive_dmg.tag", "title": "upgrade.special.overdrive_dmg.title", "desc": "upgrade.special.overdrive_dmg.desc"},
+	{"id": &"reactor_core", "tag": "upgrade.special.reactor_core.tag", "title": "upgrade.special.reactor_core.title", "desc": "upgrade.special.reactor_core.desc"},
 ]
 
 const S0 := Color(1.0, 1.0, 1.0)
@@ -35,6 +35,7 @@ var _selected: int = -1
 var _pending: int = 0
 var _pending_boss: int = 0
 var _input_lock_timer: float = 0.0
+var _display_level: int = 1
 
 @onready var header_label: Label = $Panel/Header
 @onready var cards: Array[ColorRect] = [
@@ -48,6 +49,12 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	visible = false
 	PixelFontHelper.apply_to_tree(self)
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(func(_l: String) -> void:
+			if visible:
+				_refresh_header()
+				_refresh_cards()
+		)
 	for i in cards.size():
 		var idx := i
 		cards[i].mouse_entered.connect(func() -> void:
@@ -81,10 +88,11 @@ func queue_boss_reward() -> void:
 
 func _open_next(display_level: int) -> void:
 	_is_boss_mode = false
+	_display_level = display_level
 	_choices = _roll_choices(3)
 	_selected = -1
 	_input_lock_timer = 0.15
-	header_label.text = "機體升級！ LV.%d  [滑鼠點擊 / 按 1-3]" % display_level
+	_refresh_header()
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
@@ -95,10 +103,14 @@ func _open_boss_reward() -> void:
 	_special_choices = SPECIAL_POOL.duplicate()
 	_selected = -1
 	_input_lock_timer = 0.15
-	header_label.text = "[BOSS 擊破！選擇特殊武裝]"
+	_refresh_header()
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
+
+
+func _refresh_header() -> void:
+	header_label.text = L10n.t("ui.levelup.header_boss") if _is_boss_mode else L10n.t("ui.levelup.header_normal", {"lv": _display_level})
 
 
 func _process(delta: float) -> void:
@@ -185,18 +197,18 @@ func _refresh_cards() -> void:
 		var desc_str := ""
 		if _is_boss_mode:
 			var sp := _special_choices[i]
-			tag_str = sp["tag"]
-			title_str = sp["title"]
-			desc_str = sp["desc"]
+			tag_str = L10n.t(sp["tag"])
+			title_str = L10n.t(sp["title"])
+			desc_str = L10n.t(sp["desc"])
 		else:
 			var item := _choices[i]
 			var pod := player.get_node_or_null("MissilePod") if is_instance_valid(player) else null
-			tag_str = item.tag
-			title_str = item.title
-			desc_str = item.description
+			tag_str = L10n.t(item.tag)
+			title_str = L10n.t(item.title)
+			desc_str = L10n.t(item.description)
 			if item.upgrade_id == UpgradeData.UpgradeId.POD_SALVO and pod and not pod.unlocked:
-				title_str = "裝備肩部追蹤飛彈"
-				desc_str = "解鎖自動追蹤飛彈（每次齊射 2 枚）"
+				title_str = L10n.t("ui.levelup.pod_unlock_title")
+				desc_str = L10n.t("ui.levelup.pod_unlock_desc")
 		title_lbl.text = "[%d] [%s] %s" % [i + 1, tag_str, title_str]
 		title_lbl.add_theme_color_override("font_color", S0 if is_sel else S1)
 		desc_lbl.text = desc_str

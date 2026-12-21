@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 3
-title = "自動裝填機構"
-description = "飛彈裝填冷卻縮短 25%（最低 1.25 秒）"
-tag = "飛彈"
+title = "upgrade.auto_loader.title"
+description = "upgrade.auto_loader.desc"
+tag = "upgrade.auto_loader.tag"

@@ -10,6 +10,8 @@ const S2 := Color(0.33, 0.33, 0.33)
 const S3 := Color(0.0, 0.0, 0.0)
 
 var _panel: ColorRect
+var _title_lbl: Label
+var _sub_lbl: Label
 var _loop_btn: Button
 var _title_btn: Button
 var _stats_lbl: Label
@@ -51,6 +53,7 @@ func _build_ui() -> void:
 	panel.add_child(inner)
 
 	var title := Label.new()
+	_title_lbl = title
 	title.position = Vector2(10, 12)
 	title.size = Vector2(308, 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -60,6 +63,7 @@ func _build_ui() -> void:
 	panel.add_child(title)
 
 	var sub := Label.new()
+	_sub_lbl = sub
 	sub.position = Vector2(10, 38)
 	sub.size = Vector2(308, 20)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -114,6 +118,11 @@ func _build_ui() -> void:
 	panel.add_child(_title_btn)
 
 	PixelFontHelper.apply_to_tree(self)
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(func(_l: String) -> void:
+			if visible:
+				_refresh()
+		)
 
 
 func open() -> void:
@@ -126,11 +135,32 @@ func open() -> void:
 		game.commit_campaign_clear()
 	elif game and game.has_method("commit_high_score"):
 		game.commit_high_score()
+	_refresh()
+	visible = true
+	get_tree().paused = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx:
+		if sfx.has_method("stop_bgm"):
+			sfx.stop_bgm()
+		if sfx.has_method("play"):
+			sfx.play(&"victory", 1.0, 200)
+
+
+func _refresh() -> void:
+	if _title_lbl:
+		_title_lbl.text = L10n.t("ui.victory.header")
+	if _sub_lbl:
+		_sub_lbl.text = L10n.t("ui.victory.sub")
+	if _loop_btn:
+		_loop_btn.text = L10n.t("ui.victory.btn_loop")
+	if _title_btn:
+		_title_btn.text = L10n.t("ui.victory.btn_title")
+	var game := get_tree().get_first_node_in_group("game_state")
 	var sc: int = game.score if game else 0
 	var lv: int = game.level if game else 1
 	var t_str: String = game.format_time(game.elapsed_time) if (game and game.has_method("format_time")) else "00:00"
 	var best_c: String = game.format_time(game.best_clear_time) if (game and "best_clear_time" in game and game.best_clear_time > 0.0) else t_str
-	var tag := " [新紀錄]" if (game and "is_new_best_clear" in game and game.is_new_best_clear) else ""
+	var tag := L10n.t("ui.victory.new_record") if (game and "is_new_best_clear" in game and game.is_new_best_clear) else ""
 	var grades_line := ""
 	var grade_src: Dictionary = {}
 	if game and "run_stage_grades" in game and not game.run_stage_grades.is_empty():
@@ -141,12 +171,4 @@ func open() -> void:
 		for i in range(1, 5):
 			var g: String = str(grade_src.get(i, "-"))
 			grades_line += "S%d:%s  " % [i, g]
-	_stats_lbl.text = "最終分數：%05d  LV.%d\n破台時間：%s%s (最快 %s)\n各關評價：%s" % [sc, lv, t_str, tag, best_c, grades_line.strip_edges()]
-	visible = true
-	get_tree().paused = true
-	var sfx := get_tree().get_first_node_in_group("sfx_player")
-	if sfx:
-		if sfx.has_method("stop_bgm"):
-			sfx.stop_bgm()
-		if sfx.has_method("play"):
-			sfx.play(&"victory", 1.0, 200)
+	_stats_lbl.text = L10n.t("ui.victory.stats", {"score": "%05d" % sc, "lv": lv, "time": t_str, "tag": tag, "best": best_c, "grades": grades_line.strip_edges()})

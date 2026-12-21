@@ -114,21 +114,21 @@ func _draw() -> void:
 	var panel_h := 56.0
 	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S3_SOLID)
 	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S1, false, 1.0)
-	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 12.0), "時間 %s" % time_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, S0)
+	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 12.0), L10n.t("ui.minimap.time", {"time": time_str}), HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, S0)
 
 	if is_instance_valid(wave_director) and wave_director.has_method("get_time_to_next_wave"):
 		var rem: int = ceili(float(wave_director.get_time_to_next_wave()))
 		var next_boss: bool = bool(wave_director.is_next_wave_boss())
-		var wave_str := "BOSS! %02ds" % rem if (next_boss and rem <= 6) else ("下波 %02ds" % rem)
+		var wave_str := L10n.t("ui.minimap.boss_in", {"sec": "%02d" % rem}) if (next_boss and rem <= 6) else L10n.t("ui.minimap.next_wave", {"sec": "%02d" % rem})
 		var w_col := S0 if (not next_boss or rem > 6 or blink) else S1
 		draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 25.0), wave_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, w_col)
 
 	var dash_cd: float = player.dash_cooldown_left if (is_instance_valid(player) and "dash_cooldown_left" in player) else 0.0
-	var dash_str := "衝刺 就緒" if dash_cd <= 0.05 else ("衝刺 %.1fs" % dash_cd)
+	var dash_str := L10n.t("ui.minimap.dash_ready") if dash_cd <= 0.05 else L10n.t("ui.minimap.dash_cd", {"sec": "%.1f" % dash_cd})
 	var d_col := S0 if dash_cd <= 0.05 else S1
 	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 38.0), dash_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, d_col)
 
 	var ult_cd: float = game.ult_cooldown_left if (game and "ult_cooldown_left" in game) else 0.0
-	var ult_str := "[Q]全彈就緒" if ult_cd <= 0.05 else ("爆發 %.1fs" % ult_cd)
+	var ult_str := L10n.t("ui.minimap.ult_ready") if ult_cd <= 0.05 else L10n.t("ui.minimap.ult_cd", {"sec": "%.1f" % ult_cd})
 	var u_col := S0 if (ult_cd <= 0.05 and blink) else (S0 if ult_cd <= 0.05 else S1)
 	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 51.0), ult_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, u_col)

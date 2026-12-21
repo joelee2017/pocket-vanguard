@@ -20,14 +20,13 @@ func _ready() -> void:
 
 func bind_boss(boss: Node2D) -> void:
 	_boss = boss
-	var base_name: String = boss.data.display_name if (boss and "data" in boss and boss.data) else "BOSS"
-	var loop_lv: int = boss.loop_level if ("loop_level" in boss) else 0
-	var prefix := "【超限】" if loop_lv >= 2 else ("【強化】" if loop_lv == 1 else "")
-	_boss_name = prefix + base_name
+	_refresh_boss_name()
 	_hp = boss.hp if "hp" in boss else 1
 	_max_hp = boss.max_hp if "max_hp" in boss else 1
 	_warn_timer = 1.6
 	visible = true
+	if L10n and L10n.has_signal("language_changed") and not L10n.language_changed.is_connected(_on_lang_changed):
+		L10n.language_changed.connect(_on_lang_changed)
 	if boss.has_signal("hp_changed"):
 		boss.hp_changed.connect(func(new_hp: int, new_max: int) -> void:
 			_hp = new_hp
@@ -39,6 +38,21 @@ func bind_boss(boss: Node2D) -> void:
 			visible = false
 		)
 	queue_redraw()
+
+
+func _on_lang_changed(_lang: String) -> void:
+	_refresh_boss_name()
+	queue_redraw()
+
+
+func _refresh_boss_name() -> void:
+	if not is_instance_valid(_boss):
+		return
+	var base_key: String = _boss.data.display_name if ("data" in _boss and _boss.data) else "BOSS"
+	var base_name := L10n.t(base_key)
+	var loop_lv: int = _boss.loop_level if ("loop_level" in _boss) else 0
+	var prefix := L10n.t("ui.boss.prefix_over") if loop_lv >= 2 else (L10n.t("ui.boss.prefix_enh") if loop_lv == 1 else "")
+	_boss_name = prefix + base_name
 
 
 func _process(delta: float) -> void:

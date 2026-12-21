@@ -577,10 +577,10 @@ func _step_aoe_charge(delta: float) -> void:
 		if is_instance_valid(player):
 			var blocked := _is_cover_blocking(global_position, player.global_position)
 			if blocked:
-				_aoe_result_text = "SAFE! 掩體遮蔽"
+				_aoe_result_text = "ui.boss.aoe_safe"
 			elif player.has_method("take_damage"):
 				player.take_damage(1)
-				_aoe_result_text = "受到毀滅衝擊!"
+				_aoe_result_text = "ui.boss.aoe_hit"
 			_aoe_result_timer = 1.2
 
 
@@ -712,13 +712,13 @@ func _draw() -> void:
 			var line_col := Color(0.66, 0.66, 0.66, 0.4) if blocked else col
 			draw_line(Vector2.ZERO, to_local(player.global_position), line_col, 1.0 if blocked else 2.0)
 		draw_rect(Rect2(-96.0, -76.0, 192.0, 18.0), Color(0.0, 0.0, 0.0, 0.9))
-		draw_string(font, Vector2(-96.0, -62.0), "!!! 警告：躲至掩體後方 %.1fs !!!" % _aoe_timer, HORIZONTAL_ALIGNMENT_CENTER, 192.0, 11, col)
+		draw_string(font, Vector2(-96.0, -62.0), L10n.t("ui.boss.aoe_warn", {"sec": "%.1f" % _aoe_timer}), HORIZONTAL_ALIGNMENT_CENTER, 192.0, 11, col)
 	elif data.is_boss and _aoe_result_timer > 0.0:
 		var font := PixelFontHelper.get_crisp_font()
 		draw_rect(Rect2(-64.0, -72.0, 128.0, 16.0), Color(0.0, 0.0, 0.0, 0.85))
-		draw_string(font, Vector2(-64.0, -59.0), _aoe_result_text, HORIZONTAL_ALIGNMENT_CENTER, 128.0, 11, Color(1.0, 1.0, 1.0))
+		draw_string(font, Vector2(-64.0, -59.0), L10n.t(_aoe_result_text), HORIZONTAL_ALIGNMENT_CENTER, 128.0, 11, Color(1.0, 1.0, 1.0))
 	elif data.is_boss and (_intro_timer > 0.0 or _phase_banner_timer > 0.0 or _transform_cutscene_timer > 0.0):
 		var font := PixelFontHelper.get_crisp_font()
-		var msg := "WARNING!!" if _intro_timer > 0.0 else ("TRANSFORMING..." if (_transform_cutscene_timer > 0.9) else ("PHASE %d!!" % boss_phase))
+		var msg := "WARNING!!" if _intro_timer > 0.0 else (L10n.t("ui.boss.phase_transform") if (_transform_cutscene_timer > 0.9) else L10n.t("ui.boss.phase_num", {"phase": boss_phase}))
 		draw_rect(Rect2(-64.0, -72.0, 128.0, 16.0), Color(0.0, 0.0, 0.0, 0.85))
 		draw_string(font, Vector2(-64.0, -59.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 128.0, 12, Color(1.0, 1.0, 1.0))

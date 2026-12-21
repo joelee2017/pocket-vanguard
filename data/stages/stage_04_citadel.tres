@@ -6,7 +6,7 @@
 script = ExtResource("1")
 stage_index = 4
 stage_id = &"sector_04"
-stage_name = "SECTOR 04：軌道要塞核心"
+stage_name = "stage.04.name"
 palette_index = 0
 floor_style = 2
 obstacle_rects = Array[Rect2]([Rect2(496, 336, 160, 24), Rect2(496, 536, 160, 24), Rect2(416, 396, 24, 104), Rect2(712, 396, 24, 104), Rect2(200, 180, 64, 64), Rect2(888, 180, 64, 64), Rect2(200, 652, 64, 64), Rect2(888, 652, 64, 64)])
@@ -15,5 +15,5 @@ boss_tier_override = 2
 turret_base_count = 2
 enemy_pool = PackedStringArray("scout", "trooper", "tank", "interceptor", "seek_mine", "gunship")
 enemy_weights = PackedFloat32Array(0.22, 0.25, 0.15, 0.18, 0.12, 0.08)
-briefing_title = "最終作戰 // SECTOR 04"
-briefing_lines = PackedStringArray("警報！已深入敵軍軌道要塞中樞，反應爐外圍戒備森嚴。", "徹底摧毀「魔機神・獄翼」，終結敵軍增援！")
+briefing_title = "stage.04.brief_title"
+briefing_lines = PackedStringArray("stage.04.brief_1", "stage.04.brief_2")

@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 0
-title = "高速豆豆機槍"
-description = "主武器射擊冷卻 -14%（最低 0.12 秒）"
-tag = "主武"
+title = "upgrade.rapid_pea_gun.title"
+description = "upgrade.rapid_pea_gun.desc"
+tag = "upgrade.rapid_pea_gun.tag"

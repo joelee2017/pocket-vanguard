@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 6
-title = "貫通強化彈頭"
-description = "主武器子彈可額外穿透 +1 名敵人"
-tag = "主武"
+title = "upgrade.pierce_ammo.title"
+description = "upgrade.pierce_ammo.desc"
+tag = "upgrade.pierce_ammo.tag"

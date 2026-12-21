@@ -18,6 +18,8 @@ func _ready() -> void:
 	var palette := get_node_or_null("/root/Palette")
 	if palette:
 		palette.palette_changed.connect(_on_any_changed)
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(_on_any_changed)
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game:
 		game.score_changed.connect(_on_any_changed)
@@ -93,10 +95,10 @@ func _refresh() -> void:
 	var lv_num: int = game.level if game else 1
 	var exp_num: int = game.exp if game else 0
 	var exp_next: int = game.exp_to_next if game else 10
-	var pod_str := "未裝" if _pod_ratio < 0.0 else ("%d%%" % int(_pod_ratio * 100.0))
+	var pod_str := L10n.t("ui.hud.pod_unarmed") if _pod_ratio < 0.0 else ("%d%%" % int(_pod_ratio * 100.0))
 	title_label.position.x = 4.0 + hp_w
 	title_label.size.x = maxf(80.0, bar.size.x - title_label.position.x - 126.0)
-	title_label.text = "L%d 彈:%s W%d %d" % [lv_num, pod_str, wave_num, score_num]
+	title_label.text = L10n.t("ui.hud.bar", {"lv": lv_num, "pod": pod_str, "wave": wave_num, "score": score_num})
 	if exp_fill:
 		var bar_w: float = bar.size.x if bar else get_viewport_rect().size.x
 		var exp_ratio := clampf(float(exp_num) / maxf(1.0, float(exp_next)), 0.0, 1.0)
@@ -106,10 +108,11 @@ func _refresh() -> void:
 	var palette := get_node_or_null("/root/Palette")
 	if palette:
 		var idx: int = palette.current_index
-		pal_name = ["綠", "灰", "琥珀"][idx] if idx < 3 else "色"
-	var mecha_name := "機甲"
+		var pal_keys := ["ui.hud.pal_green", "ui.hud.pal_gray", "ui.hud.pal_amber"]
+		pal_name = L10n.t(pal_keys[idx]) if idx < 3 else L10n.t("ui.hud.pal_other")
+	var mecha_name := ""
 	if is_instance_valid(_player) and _player.has_method("get_mecha_short_name"):
-		mecha_name = _player.get_mecha_short_name()
+		mecha_name = L10n.t(_player.get_mecha_short_name())
 	var is_touch := DisplayServer.is_touchscreen_available()
 	if not is_touch and is_instance_valid(_player) and "touch_controls" in _player and is_instance_valid(_player.touch_controls) and "_touch_enabled" in _player.touch_controls:
 		is_touch = bool(_player.touch_controls._touch_enabled)

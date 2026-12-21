@@ -5,6 +5,7 @@ signal return_to_title_requested
 
 var block_toggle: Callable  ## 外部回呼：若正在標題/升級/結算畫面則禁止暫停
 
+@onready var header_label: Label = $Panel/Header
 @onready var status_label: Label = $Panel/Status
 @onready var resume_btn: Button = $Panel/ResumeBtn
 @onready var palette_btn: Button = $Panel/PaletteBtn
@@ -12,6 +13,7 @@ var block_toggle: Callable  ## 外部回呼：若正在標題/升級/結算畫�
 
 var _sfx_btn: Button
 var _bgm_btn: Button
+var _lang_btn: Button
 
 
 func _ready() -> void:
@@ -21,26 +23,41 @@ func _ready() -> void:
 	resume_btn.pressed.connect(_resume)
 	palette_btn.pressed.connect(_cycle_palette)
 	_sfx_btn = Button.new()
-	_sfx_btn.position = Vector2(20.0, 106.0)
-	_sfx_btn.size = Vector2(74.0, 30.0)
-	_sfx_btn.add_theme_font_size_override("font_size", 11)
+	_sfx_btn.position = Vector2(16.0, 106.0)
+	_sfx_btn.size = Vector2(58.0, 30.0)
+	_sfx_btn.add_theme_font_size_override("font_size", 10)
 	_sfx_btn.pressed.connect(_toggle_sfx)
 	$Panel.add_child(_sfx_btn)
 	PixelFontHelper.style_button(_sfx_btn)
 	_sfx_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
 
 	_bgm_btn = Button.new()
-	_bgm_btn.position = Vector2(99.0, 106.0)
-	_bgm_btn.size = Vector2(74.0, 30.0)
-	_bgm_btn.add_theme_font_size_override("font_size", 11)
+	_bgm_btn.position = Vector2(77.0, 106.0)
+	_bgm_btn.size = Vector2(58.0, 30.0)
+	_bgm_btn.add_theme_font_size_override("font_size", 10)
 	_bgm_btn.pressed.connect(_toggle_bgm)
 	$Panel.add_child(_bgm_btn)
 	PixelFontHelper.style_button(_bgm_btn)
 	_bgm_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
 
-	palette_btn.position = Vector2(178.0, 106.0)
-	palette_btn.size = Vector2(74.0, 30.0)
-	palette_btn.add_theme_font_size_override("font_size", 11)
+	palette_btn.position = Vector2(138.0, 106.0)
+	palette_btn.size = Vector2(58.0, 30.0)
+	palette_btn.add_theme_font_size_override("font_size", 10)
+
+	_lang_btn = Button.new()
+	_lang_btn.position = Vector2(199.0, 106.0)
+	_lang_btn.size = Vector2(57.0, 30.0)
+	_lang_btn.add_theme_font_size_override("font_size", 10)
+	_lang_btn.pressed.connect(func() -> void:
+		if L10n:
+			L10n.toggle_language()
+	)
+	$Panel.add_child(_lang_btn)
+	PixelFontHelper.style_button(_lang_btn)
+	_lang_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
+
+	if L10n and L10n.has_signal("language_changed"):
+		L10n.language_changed.connect(func(_l: String) -> void: _refresh())
 	title_btn.pressed.connect(func() -> void:
 		visible = false
 		get_tree().paused = false
@@ -92,20 +109,25 @@ func _cycle_palette() -> void:
 
 
 func _refresh() -> void:
+	header_label.text = L10n.t("ui.pause.header")
+	resume_btn.text = L10n.t("ui.pause.resume")
+	title_btn.text = L10n.t("ui.pause.title")
+	if _lang_btn:
+		_lang_btn.text = "中文/EN" if L10n.lang == "zh" else "EN/中文"
 	var game := get_tree().get_first_node_in_group("game_state")
 	var w: int = game.wave if game else 1
 	var lv: int = game.level if game else 1
 	var sc: int = game.score if game else 0
-	status_label.text = "第 %d 波  LV.%d  分數:%d" % [w, lv, sc]
+	status_label.text = L10n.t("ui.pause.status", {"wave": w, "lv": lv, "score": sc})
 
 	var pal := get_node_or_null("/root/Palette")
 	if pal:
 		var idx: int = pal.current_index
-		var p_names := ["經典綠", "冷白灰", "琥珀棕"]
-		var p_str: String = p_names[idx] if idx < p_names.size() else pal.get_palette_name()
-		palette_btn.text = "色:%s" % p_str
+		var p_keys := ["ui.hud.pal_green", "ui.hud.pal_gray", "ui.hud.pal_amber"]
+		var p_str: String = L10n.t(p_keys[idx]) if idx < p_keys.size() else pal.get_palette_name()
+		palette_btn.text = L10n.t("ui.pause.palette", {"name": p_str})
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if _sfx_btn and sfx and "enabled" in sfx:
-		_sfx_btn.text = "音效:開" if sfx.enabled else "音效:關"
+		_sfx_btn.text = L10n.t("ui.pause.sfx_on" if sfx.enabled else "ui.pause.sfx_off")
 	if _bgm_btn and sfx and "bgm_enabled" in sfx:
-		_bgm_btn.text = "音樂:開" if sfx.bgm_enabled else "音樂:關"
+		_bgm_btn.text = L10n.t("ui.pause.bgm_on" if sfx.bgm_enabled else "ui.pause.bgm_off")

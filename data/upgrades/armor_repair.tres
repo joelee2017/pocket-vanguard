@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 5
-title = "裝甲緊急修復"
-description = "回復 2 格裝甲（滿血時上限 +1 並回滿）"
-tag = "裝甲"
+title = "upgrade.armor_repair.title"
+description = "upgrade.armor_repair.desc"
+tag = "upgrade.armor_repair.tag"

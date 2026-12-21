@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 upgrade_id = 7
-title = "浮遊光束子機"
-description = "部署自動浮遊砲 +1 台，繞行自動鎖敵射擊"
-tag = "子機"
+title = "upgrade.funnel_bit.title"
+description = "upgrade.funnel_bit.desc"
+tag = "upgrade.funnel_bit.tag"
