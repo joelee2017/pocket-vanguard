@@ -95,8 +95,8 @@ func _process(delta: float) -> void:
 			_boost_bar.size = Vector2(bw, 8.0)
 			_boost_bar.queue_redraw()
 		if _weapon_bars:
-			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 84.0, 236.0))
-			_weapon_bars.size = Vector2(68.0, 66.0)
+			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 98.0, 222.0))
+			_weapon_bars.size = Vector2(68.0, 80.0)
 			_weapon_bars.queue_redraw()
 
 
@@ -142,13 +142,22 @@ func _draw_weapon_bars() -> void:
 	if _pod_ratio >= 0.0:
 		bars.append({"kind": "missile", "ratio": clampf(_pod_ratio, 0.0, 1.0), "ready": _pod_ratio >= 0.99})
 
-	if "_weapons" in _player and _player._weapons and "emp_emitter" in _player._weapons:
-		var emp: Node = _player._weapons.emp_emitter
-		if is_instance_valid(emp) and "level" in emp and emp.level > 0:
-			var e_cd: float = emp._timer if "_timer" in emp else 0.0
-			var e_max: float = emp.cooldown if "cooldown" in emp else 4.0
-			var e_ratio := clampf(1.0 - e_cd / maxf(0.5, e_max), 0.0, 1.0)
-			bars.append({"kind": "emp", "ratio": e_ratio, "ready": e_cd <= 0.1})
+	if "_weapons" in _player and _player._weapons:
+		var w: Node = _player._weapons
+		if "emp_emitter" in w:
+			var emp: Node = w.emp_emitter
+			if is_instance_valid(emp) and "level" in emp and emp.level > 0:
+				var e_cd: float = emp._timer if "_timer" in emp else 0.0
+				var e_max: float = emp.cooldown if "cooldown" in emp else 5.2
+				var e_ratio := clampf(1.0 - e_cd / maxf(0.5, e_max), 0.0, 1.0)
+				bars.append({"kind": "emp", "ratio": e_ratio, "ready": e_cd <= 0.1, "reloading": false})
+		if "funnel_bit" in w:
+			var fb: Node = w.funnel_bit
+			if is_instance_valid(fb) and "bit_count" in fb and fb.bit_count > 0:
+				var f_cd: float = fb._timer if "_timer" in fb else 0.0
+				var f_max: float = fb.fire_interval if "fire_interval" in fb else 2.0
+				var f_ratio := clampf(1.0 - f_cd / maxf(0.2, f_max), 0.0, 1.0)
+				bars.append({"kind": "funnel", "ratio": f_ratio, "ready": f_cd <= 0.1, "reloading": false})
 
 	var total_h := _weapon_bars.size.y
 	for i in bars.size():
@@ -193,6 +202,11 @@ func _draw_weapon_bars() -> void:
 			"emp":
 				_weapon_bars.draw_arc(Vector2(ix + 4.5, iy + 4.5), 3.8, 0.0, TAU, 12, icol, 1.2)
 				_weapon_bars.draw_rect(Rect2(ix + 3.5, iy + 3.5, 2.0, 2.0), icol)
+			"funnel":
+				_weapon_bars.draw_rect(Rect2(ix + 3.5, iy + 1.0, 2.0, 2.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 1.0, iy + 4.0, 2.0, 2.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 6.0, iy + 4.0, 2.0, 2.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 3.5, iy + 6.5, 2.0, 2.0), icol)
 
 
 func _draw_hp_icons() -> void:

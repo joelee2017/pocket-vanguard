@@ -11,8 +11,8 @@ var player: Node2D
 var projectile_container: Node2D
 var vfx_container: Node2D
 var bit_count: int = 0
-var damage: int = 2
-var fire_interval: float = 0.55
+var damage: int = 3
+var fire_interval: float = 2.0
 var orbit_radius: float = 24.0
 
 var _angle: float = 0.0

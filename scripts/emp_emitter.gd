@@ -7,7 +7,7 @@ const S3 := Color(0.0, 0.0, 0.0)
 
 var player: Node2D
 var level: int = 0
-var cooldown: float = 4.0
+var cooldown: float = 5.2
 var radius: float = 88.0
 var damage: int = 4
 
