@@ -95,8 +95,8 @@ func _process(delta: float) -> void:
 			_boost_bar.size = Vector2(bw, 8.0)
 			_boost_bar.queue_redraw()
 		if _weapon_bars:
-			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 70.0, 250.0))
-			_weapon_bars.size = Vector2(68.0, 52.0)
+			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 84.0, 236.0))
+			_weapon_bars.size = Vector2(68.0, 66.0)
 			_weapon_bars.queue_redraw()
 
 
@@ -128,8 +128,16 @@ func _draw_weapon_bars() -> void:
 	var ult_max: float = game.ult_cooldown if (game and "ult_cooldown" in game) else 15.0
 	var ult_ratio := clampf(1.0 - ult_cd / maxf(1.0, ult_max), 0.0, 1.0)
 
+	var mag_sz: int = _player.mag_size if "mag_size" in _player else 24
+	var ammo_cur: int = _player.ammo_in_mag if "ammo_in_mag" in _player else mag_sz
+	var rel_left: float = _player.reload_left if "reload_left" in _player else 0.0
+	var rel_max: float = _player.reload_time if "reload_time" in _player else 0.95
+	var reloading := rel_left > 0.0
+	var ammo_ratio := clampf(1.0 - rel_left / maxf(0.1, rel_max), 0.0, 1.0) if reloading else clampf(float(ammo_cur) / maxf(1.0, float(mag_sz)), 0.0, 1.0)
+
 	var bars: Array[Dictionary] = [
-		{"kind": "burst", "ratio": ult_ratio, "ready": ult_cd <= 0.05},
+		{"kind": "ammo", "ratio": ammo_ratio, "ready": not reloading and ammo_cur == mag_sz, "reloading": reloading},
+		{"kind": "burst", "ratio": ult_ratio, "ready": ult_cd <= 0.05, "reloading": false},
 	]
 	if _pod_ratio >= 0.0:
 		bars.append({"kind": "missile", "ratio": clampf(_pod_ratio, 0.0, 1.0), "ready": _pod_ratio >= 0.99})
@@ -156,7 +164,8 @@ func _draw_weapon_bars() -> void:
 		_weapon_bars.draw_rect(Rect2(bx, ry + 1.0, bar_w, bar_h), Color(0.0, 0.0, 0.0, 0.52))
 		var fw := roundf((bar_w - 2.0) * ratio)
 		if fw > 0.0:
-			var fcol := (Color(1.0, 1.0, 1.0, 0.95) if blink else Color(0.66, 0.66, 0.66, 0.85)) if ready else Color(0.66, 0.66, 0.66, 0.68)
+			var is_rel := bool(b.get("reloading", false))
+			var fcol := Color(0.66, 0.66, 0.66, 0.85 if blink else 0.45) if is_rel else ((Color(1.0, 1.0, 1.0, 0.95) if blink else Color(0.66, 0.66, 0.66, 0.85)) if ready else Color(0.66, 0.66, 0.66, 0.78))
 			_weapon_bars.draw_rect(Rect2(bx + 1.0, ry + 2.0, fw, bar_h - 2.0), fcol)
 		var bcol := Color(1.0, 1.0, 1.0, 0.9) if (ready and blink) else Color(0.66, 0.66, 0.66, 0.7)
 		_weapon_bars.draw_rect(Rect2(bx, ry + 1.0, bar_w, bar_h), bcol, false, 1.0)
@@ -164,8 +173,14 @@ func _draw_weapon_bars() -> void:
 		# 右側純像素小圖示（9x9，無文字）
 		var ix := 57.0
 		var iy := ry
-		var icol := Color(1.0, 1.0, 1.0) if ready else Color(0.66, 0.66, 0.66)
+		var icol := Color(1.0, 1.0, 1.0) if (not bool(b.get("reloading", false))) else Color(0.66, 0.66, 0.66)
 		match str(b["kind"]):
+			"ammo":
+				_weapon_bars.draw_rect(Rect2(ix + 1.5, iy + 2.0, 2.0, 6.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 4.5, iy + 2.0, 2.0, 6.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 7.5, iy + 2.0, 1.5, 6.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 2.0, iy + 1.0, 1.0, 1.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 5.0, iy + 1.0, 1.0, 1.0), icol)
 			"burst":
 				_weapon_bars.draw_rect(Rect2(ix + 4.0, iy + 1.0, 1.5, 6.0), icol)
 				_weapon_bars.draw_rect(Rect2(ix + 1.0, iy + 3.0, 1.5, 4.0), icol)

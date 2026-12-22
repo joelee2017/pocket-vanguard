@@ -15,6 +15,8 @@ extends Resource
 @export var bullet_speed: float = 348.0
 @export var bullet_pierce: int = 0
 @export var is_rail_beam: bool = false
+@export var mag_size: int = 24
+@export var reload_time: float = 0.95
 @export var weapon_desc: String = "高射速豆豆機槍"
 
 @export_group("Sprites (44x44 4-Shade)")

@@ -47,6 +47,10 @@ var hp: int = 5
 var multi_shot: int = 1
 var bullet_pierce: int = 0
 var is_rail_beam: bool = false
+var mag_size: int = 24
+var reload_time: float = 0.95
+var ammo_in_mag: int = 24
+var reload_left: float = 0.0
 
 var _cooldown: float = 0.0
 var _fire_anim_timer: float = 0.0
@@ -149,6 +153,10 @@ func _apply_mecha(idx: int) -> void:
 		bullet_speed = data.bullet_speed
 		bullet_pierce = data.bullet_pierce
 		is_rail_beam = data.is_rail_beam
+		mag_size = data.mag_size
+		reload_time = data.reload_time
+		ammo_in_mag = mag_size
+		reload_left = 0.0
 		hp_changed.emit(hp, max_hp)
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "selected_mecha_index" in game:
@@ -217,6 +225,10 @@ func _physics_process(delta: float) -> void:
 	)
 
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	if reload_left > 0.0:
+		reload_left = maxf(0.0, reload_left - delta)
+		if reload_left <= 0.0:
+			ammo_in_mag = mag_size
 	_fire_anim_timer = maxf(_fire_anim_timer - delta, 0.0)
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(_invuln_timer - delta, 0.0)
@@ -237,10 +249,13 @@ func _physics_process(delta: float) -> void:
 	elif input_dir.x != 0.0:
 		facing = 1 if input_dir.x > 0.0 else -1
 
-	if shooting and _cooldown <= 0.0:
+	if shooting and _cooldown <= 0.0 and reload_left <= 0.0:
 		shoot(target)
 		_cooldown = fire_cooldown * (0.7 if _overdrive_timer > 0.0 else 1.0)
 		_fire_anim_timer = 0.08
+		ammo_in_mag = maxi(0, ammo_in_mag - 1)
+		if ammo_in_mag <= 0:
+			reload_left = reload_time
 
 	if _dash_timer > 0.0 or is_boosting or input_dir != Vector2.ZERO:
 		_thruster_tick += 1
