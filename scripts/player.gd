@@ -53,6 +53,11 @@ var _fire_anim_timer: float = 0.0
 var _invuln_timer: float = 0.0
 var _dash_timer: float = 0.0
 var dash_cooldown_left: float = 0.0
+var boost_en: float = 100.0
+var boost_max_en: float = 100.0
+var is_boosting: bool = false
+var _boost_overheat_timer: float = 0.0
+var _dash_invuln_cd: float = 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
 var _was_zero_dir: bool = true
 var _thruster_tick: int = 0
@@ -168,12 +173,25 @@ func _physics_process(delta: float) -> void:
 	if input_dir == Vector2.ZERO and is_instance_valid(touch_controls) and "move_vector" in touch_controls:
 		input_dir = touch_controls.move_vector
 
-	dash_cooldown_left = maxf(dash_cooldown_left - delta, 0.0)
+	_dash_invuln_cd = maxf(_dash_invuln_cd - delta, 0.0)
+	_boost_overheat_timer = maxf(_boost_overheat_timer - delta, 0.0)
 	if _dash_timer > 0.0:
 		_dash_timer = maxf(_dash_timer - delta, 0.0)
-	elif input_dir != Vector2.ZERO and dash_cooldown_left <= 0.0:
-		if Input.is_action_just_pressed("dash") or (Input.is_action_pressed("dash") and _was_zero_dir):
+
+	var wants_boost := Input.is_action_pressed("dash") and input_dir != Vector2.ZERO and _boost_overheat_timer <= 0.0 and boost_en > 0.0
+	if wants_boost:
+		if not is_boosting and _dash_invuln_cd <= 0.0:
 			_start_dash(input_dir.normalized())
+		is_boosting = true
+		boost_en = maxf(0.0, boost_en - delta * 62.0)
+		if boost_en <= 0.0:
+			is_boosting = false
+			_boost_overheat_timer = 0.55
+	else:
+		is_boosting = false
+		if _boost_overheat_timer <= 0.0:
+			boost_en = minf(boost_max_en, boost_en + delta * 28.0)
+	dash_cooldown_left = 0.0 if (boost_en > 5.0 and _boost_overheat_timer <= 0.0) else ((boost_max_en - boost_en) / 28.0)
 	_was_zero_dir = (input_dir == Vector2.ZERO)
 
 	if Input.is_action_just_pressed("ultimate") and _ultimate:
@@ -188,9 +206,9 @@ func _physics_process(delta: float) -> void:
 	_boost_timer = maxf(_boost_timer - delta, 0.0)
 
 	if _dash_timer > 0.0:
-		velocity = _dash_dir * 290.0
+		velocity = _dash_dir * 270.0
 	else:
-		var spd := move_speed * (1.55 if _boost_timer > 0.0 else 1.0)
+		var spd := move_speed * (1.85 if is_boosting else 1.0) * (1.55 if _boost_timer > 0.0 else 1.0)
 		velocity = input_dir * spd + stage_drift
 	move_and_slide()
 	global_position = global_position.clamp(
@@ -224,13 +242,13 @@ func _physics_process(delta: float) -> void:
 		_cooldown = fire_cooldown * (0.7 if _overdrive_timer > 0.0 else 1.0)
 		_fire_anim_timer = 0.08
 
-	if _dash_timer > 0.0 or input_dir != Vector2.ZERO:
+	if _dash_timer > 0.0 or is_boosting or input_dir != Vector2.ZERO:
 		_thruster_tick += 1
-		var rate := 1 if _dash_timer > 0.0 else 4
+		var rate := 1 if (_dash_timer > 0.0 or is_boosting) else 4
 		if _thruster_tick % rate == 0 and vfx_container:
 			var puff := Node2D.new()
 			puff.set_script(SMOKE_PUFF_SCRIPT)
-			puff.max_radius = 3.5 if _dash_timer > 0.0 else 2.5
+			puff.max_radius = 3.5 if (_dash_timer > 0.0 or is_boosting) else 2.5
 			puff.lifetime = 0.22
 			puff.global_position = global_position + Vector2(-facing * 10.0, 12.0)
 			var back_dir := _dash_dir if _dash_timer > 0.0 else input_dir
@@ -255,8 +273,8 @@ func trigger_boost(duration: float = 1.25) -> void:
 
 func _start_dash(dir: Vector2) -> void:
 	_dash_dir = dir
-	_dash_timer = 0.22
-	dash_cooldown_left = 2.4
+	_dash_timer = 0.18
+	_dash_invuln_cd = 1.0
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if sfx and sfx.has_method("play"):
 		sfx.play(&"dash", 0.0, 120)

@@ -7,7 +7,8 @@ extends Control
 @onready var exp_fill: ColorRect = $Bar/ExpBarBg/ExpBarFill
 
 var _hp_icons: Control
-var _cd_slots: Control
+var _boost_bar: Control
+var _weapon_bars: Control
 var _player: Node
 var _wave_dir: Node
 var _hp: int = 5
@@ -37,10 +38,15 @@ func _ready() -> void:
 	bar.add_child(_hp_icons)
 	bar.resized.connect(_refresh)
 
-	_cd_slots = Control.new()
-	_cd_slots.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cd_slots.draw.connect(_draw_cd_slots)
-	add_child(_cd_slots)
+	_boost_bar = Control.new()
+	_boost_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boost_bar.draw.connect(_draw_boost_bar)
+	add_child(_boost_bar)
+
+	_weapon_bars = Control.new()
+	_weapon_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapon_bars.draw.connect(_draw_weapon_bars)
+	add_child(_weapon_bars)
 
 	_player = get_tree().get_first_node_in_group("player")
 	_wave_dir = get_tree().get_first_node_in_group("wave_director")
@@ -79,49 +85,99 @@ func _on_exp_changed(_exp: int, _next: int, _lv: int) -> void:
 
 func _process(delta: float) -> void:
 	_tick_acc += delta
-	if _tick_acc >= 0.12:
+	if _tick_acc >= 0.08:
 		_tick_acc = 0.0
 		_refresh()
-		if _cd_slots:
-			var vp := get_viewport_rect().size
-			_cd_slots.position = Vector2(vp.x - 94.0, minf(vp.y - 32.0, 286.0))
-			_cd_slots.size = Vector2(90.0, 28.0)
-			_cd_slots.queue_redraw()
+		var vp := get_viewport_rect().size
+		if _boost_bar:
+			var bw := minf(136.0, vp.x * 0.42)
+			_boost_bar.position = Vector2((vp.x - bw) * 0.5, minf(vp.y - 14.0, 306.0))
+			_boost_bar.size = Vector2(bw, 8.0)
+			_boost_bar.queue_redraw()
+		if _weapon_bars:
+			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 70.0, 250.0))
+			_weapon_bars.size = Vector2(68.0, 52.0)
+			_weapon_bars.queue_redraw()
 
 
-func _draw_cd_slots() -> void:
-	if not _cd_slots or not is_instance_valid(_player):
+func _draw_boost_bar() -> void:
+	if not _boost_bar or not is_instance_valid(_player):
+		return
+	var en: float = _player.boost_en if "boost_en" in _player else 100.0
+	var max_en: float = _player.boost_max_en if "boost_max_en" in _player else 100.0
+	var overheated: bool = ("_boost_overheat_timer" in _player and _player._boost_overheat_timer > 0.0)
+	var boosting: bool = ("is_boosting" in _player and _player.is_boosting)
+	var ratio := clampf(en / maxf(1.0, max_en), 0.0, 1.0)
+	var w := _boost_bar.size.x
+	var h := _boost_bar.size.y
+	_boost_bar.draw_rect(Rect2(0.0, 0.0, w, h), Color(0.0, 0.0, 0.0, 0.42))
+	var fill_w := roundf((w - 2.0) * ratio)
+	if fill_w > 0.0:
+		var fcol := Color(0.66, 0.66, 0.66, 0.55) if overheated else (Color(1.0, 1.0, 1.0, 0.92) if boosting else Color(1.0, 1.0, 1.0, 0.72))
+		_boost_bar.draw_rect(Rect2(1.0, 1.0, fill_w, h - 2.0), fcol)
+	_boost_bar.draw_rect(Rect2(0.0, 0.0, w, h), Color(0.66, 0.66, 0.66, 0.65), false, 1.0)
+
+
+func _draw_weapon_bars() -> void:
+	if not _weapon_bars or not is_instance_valid(_player):
 		return
 	var game := get_tree().get_first_node_in_group("game_state")
-	var font := PixelFontHelper.get_crisp_font()
 	var blink := int(Time.get_ticks_msec() / 220) % 2 == 0
 
-	var dash_cd: float = _player.dash_cooldown_left if "dash_cooldown_left" in _player else 0.0
 	var ult_cd: float = game.ult_cooldown_left if (game and "ult_cooldown_left" in game) else 0.0
-	var ult_max_cd: float = game.ult_cooldown if (game and "ult_cooldown" in game) else 15.0
-	var pod_unlocked := _pod_ratio >= 0.0
+	var ult_max: float = game.ult_cooldown if (game and "ult_cooldown" in game) else 15.0
+	var ult_ratio := clampf(1.0 - ult_cd / maxf(1.0, ult_max), 0.0, 1.0)
 
-	var slots := [
-		{"lbl": L10n.t("ui.touch.dash"), "ratio": clampf(dash_cd / 2.4, 0.0, 1.0), "ready": dash_cd <= 0.05, "sec": dash_cd, "locked": false},
-		{"lbl": L10n.t("ui.touch.ult"), "ratio": clampf(ult_cd / maxf(1.0, ult_max_cd), 0.0, 1.0), "ready": ult_cd <= 0.05, "sec": ult_cd, "locked": false},
-		{"lbl": "POD" if L10n.lang == "en" else "彈", "ratio": (1.0 - clampf(_pod_ratio, 0.0, 1.0)) if pod_unlocked else 1.0, "ready": pod_unlocked and _pod_ratio >= 0.99, "sec": 0.0, "locked": not pod_unlocked},
+	var bars: Array[Dictionary] = [
+		{"kind": "burst", "ratio": ult_ratio, "ready": ult_cd <= 0.05},
 	]
-	for i in 3:
-		var s: Dictionary = slots[i]
-		var sx := float(i * 30)
-		var rect := Rect2(sx, 0.0, 26.0, 26.0)
-		_cd_slots.draw_rect(rect, Color(0.0, 0.0, 0.0, 0.78))
-		if not bool(s["locked"]) and float(s["ratio"]) > 0.01:
-			var mask_h := roundf(24.0 * float(s["ratio"]))
-			_cd_slots.draw_rect(Rect2(sx + 1.0, 1.0 + (24.0 - mask_h), 24.0, mask_h), Color(0.33, 0.33, 0.33, 0.8))
-		var b_col := Color(0.33, 0.33, 0.33)
-		if not bool(s["locked"]):
-			b_col = (Color(1.0, 1.0, 1.0) if blink else Color(0.66, 0.66, 0.66)) if bool(s["ready"]) else Color(0.66, 0.66, 0.66)
-		_cd_slots.draw_rect(rect, b_col, false, 1.5 if bool(s["ready"]) else 1.0)
-		var txt_col := Color(0.33, 0.33, 0.33) if bool(s["locked"]) else (Color(1.0, 1.0, 1.0) if bool(s["ready"]) else Color(0.66, 0.66, 0.66))
-		_cd_slots.draw_string(font, Vector2(sx, 12.0), str(s["lbl"]), HORIZONTAL_ALIGNMENT_CENTER, 26.0, 10, txt_col)
-		if not bool(s["locked"]) and not bool(s["ready"]) and float(s["sec"]) > 0.05:
-			_cd_slots.draw_string(font, Vector2(sx, 23.0), "%.0f" % ceilf(float(s["sec"])), HORIZONTAL_ALIGNMENT_CENTER, 26.0, 9, Color(1.0, 1.0, 1.0))
+	if _pod_ratio >= 0.0:
+		bars.append({"kind": "missile", "ratio": clampf(_pod_ratio, 0.0, 1.0), "ready": _pod_ratio >= 0.99})
+
+	if "_weapons" in _player and _player._weapons and "emp_emitter" in _player._weapons:
+		var emp: Node = _player._weapons.emp_emitter
+		if is_instance_valid(emp) and "level" in emp and emp.level > 0:
+			var e_cd: float = emp._timer if "_timer" in emp else 0.0
+			var e_max: float = emp.cooldown if "cooldown" in emp else 4.0
+			var e_ratio := clampf(1.0 - e_cd / maxf(0.5, e_max), 0.0, 1.0)
+			bars.append({"kind": "emp", "ratio": e_ratio, "ready": e_cd <= 0.1})
+
+	var total_h := _weapon_bars.size.y
+	for i in bars.size():
+		var b: Dictionary = bars[i]
+		# 由下往上靠右排列（右下角上方）
+		var ry := total_h - float(i + 1) * 14.0
+		var bar_w := 48.0
+		var bar_h := 7.0
+		var bx := 6.0
+		var ready := bool(b["ready"])
+		var ratio := float(b["ratio"])
+
+		_weapon_bars.draw_rect(Rect2(bx, ry + 1.0, bar_w, bar_h), Color(0.0, 0.0, 0.0, 0.52))
+		var fw := roundf((bar_w - 2.0) * ratio)
+		if fw > 0.0:
+			var fcol := (Color(1.0, 1.0, 1.0, 0.95) if blink else Color(0.66, 0.66, 0.66, 0.85)) if ready else Color(0.66, 0.66, 0.66, 0.68)
+			_weapon_bars.draw_rect(Rect2(bx + 1.0, ry + 2.0, fw, bar_h - 2.0), fcol)
+		var bcol := Color(1.0, 1.0, 1.0, 0.9) if (ready and blink) else Color(0.66, 0.66, 0.66, 0.7)
+		_weapon_bars.draw_rect(Rect2(bx, ry + 1.0, bar_w, bar_h), bcol, false, 1.0)
+
+		# 右側純像素小圖示（9x9，無文字）
+		var ix := 57.0
+		var iy := ry
+		var icol := Color(1.0, 1.0, 1.0) if ready else Color(0.66, 0.66, 0.66)
+		match str(b["kind"]):
+			"burst":
+				_weapon_bars.draw_rect(Rect2(ix + 4.0, iy + 1.0, 1.5, 6.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 1.0, iy + 3.0, 1.5, 4.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 7.0, iy + 3.0, 1.5, 4.0), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 2.5, iy + 7.0, 4.5, 1.5), icol)
+			"missile":
+				_weapon_bars.draw_line(Vector2(ix + 1.5, iy + 7.5), Vector2(ix + 7.5, iy + 1.5), icol, 2.0)
+				_weapon_bars.draw_rect(Rect2(ix + 6.0, iy + 1.0, 2.5, 2.5), icol)
+				_weapon_bars.draw_rect(Rect2(ix + 1.0, iy + 6.0, 2.0, 2.0), Color(0.66, 0.66, 0.66))
+			"emp":
+				_weapon_bars.draw_arc(Vector2(ix + 4.5, iy + 4.5), 3.8, 0.0, TAU, 12, icol, 1.2)
+				_weapon_bars.draw_rect(Rect2(ix + 3.5, iy + 3.5, 2.0, 2.0), icol)
 
 
 func _draw_hp_icons() -> void:

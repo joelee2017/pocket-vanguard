@@ -15,6 +15,7 @@ var _joy_touch_id: int = -1
 var _joy_origin: Vector2 = Vector2(54.0, 266.0)
 var _joy_knob: Vector2 = Vector2(54.0, 266.0)
 var _fire_touch_id: int = -1
+var _dash_touch_id: int = -1
 var _shoot_active: bool = false
 
 
@@ -126,8 +127,9 @@ func _handle_touch_down(idx: int, pos: Vector2) -> void:
 
 	var dash_p: Vector2 = l["dash_pos"]
 	var dash_r: float = l["dash_radius"]
-	if pos.distance_to(dash_p) <= dash_r + 5.0:
-		_tap_action(&"dash")
+	if pos.distance_to(dash_p) <= dash_r + 5.0 and _dash_touch_id == -1:
+		_dash_touch_id = idx
+		_set_action(&"dash", true)
 		return
 
 	var ult_p: Vector2 = l["ult_pos"]
@@ -152,6 +154,9 @@ func _handle_touch_up(idx: int) -> void:
 	if idx == _fire_touch_id:
 		_fire_touch_id = -1
 		_set_shoot(false)
+	if idx == _dash_touch_id:
+		_dash_touch_id = -1
+		_set_action(&"dash", false)
 
 
 func _update_joystick(pos: Vector2) -> void:
@@ -185,8 +190,12 @@ func _set_shoot(active: bool) -> void:
 	if _shoot_active == active:
 		return
 	_shoot_active = active
+	_set_action(&"shoot", active)
+
+
+func _set_action(act: StringName, active: bool) -> void:
 	var ev := InputEventAction.new()
-	ev.action = &"shoot"
+	ev.action = act
 	ev.pressed = active
 	Input.parse_input_event(ev)
 
