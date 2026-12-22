@@ -56,3 +56,35 @@ static func style_button(btn: Button) -> void:
 	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 	btn.add_theme_color_override("font_focus_color", Color(1.0, 1.0, 1.0))
 	btn.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0))
+
+	if not btn.has_meta("ui_juice_bound"):
+		btn.set_meta("ui_juice_bound", true)
+		btn.mouse_entered.connect(func() -> void:
+			var sfx := btn.get_tree().get_first_node_in_group("sfx_player") if btn.is_inside_tree() else null
+			if sfx and sfx.has_method("play"):
+				sfx.play(&"ui_move", -4.0, 45)
+		)
+		btn.button_down.connect(func() -> void:
+			btn.position.y += 1.0
+		)
+		btn.button_up.connect(func() -> void:
+			btn.position.y -= 1.0
+		)
+		btn.pressed.connect(func() -> void:
+			var sfx := btn.get_tree().get_first_node_in_group("sfx_player") if btn.is_inside_tree() else null
+			if sfx and sfx.has_method("play"):
+				sfx.play(&"ui_confirm", -2.0, 60)
+		)
+
+
+static func animate_open(panel: Control) -> void:
+	if not is_instance_valid(panel) or not panel.is_inside_tree():
+		return
+	var target_y := panel.position.y
+	panel.position.y = target_y + 4.0
+	panel.modulate.a = 0.0
+	var tw := panel.create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tw.set_parallel(true)
+	tw.tween_property(panel, "position:y", target_y, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.14)

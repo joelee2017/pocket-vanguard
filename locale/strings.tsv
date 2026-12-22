@@ -151,3 +151,21 @@ ui.stat.spd	速度	SPD
 ui.stat.arm	裝甲	ARM
 ui.stat.fpw	火力	FPW
 ui.title.press_start	點擊或按任意鍵進入	PRESS ANY KEY OR CLICK
+ui.boss.countdown_far	!! 強襲反應接近中  {sec}s !!	!! BOSS APPROACHING  {sec}s !!
+ui.boss.countdown_near	⚠ 警告：BOSS 登場倒數 {sec}s ⚠	! WARNING: BOSS IN {sec}s !
+ui.pause.loadout_title	機體武裝與技能明細	LOADOUT & SKILLS
+ui.pause.item_primary	主武 LV.{lv} ({ammo}/{mag})	PRIMARY ({ammo}/{mag})
+ui.pause.desc_primary	傷害 {dmg}｜貫通 {pierce}｜多發 ×{multi}｜換彈 {rel}s	DMG {dmg} | Pierce {pierce} | x{multi} | Reload {rel}s
+ui.pause.item_burst	爆發 Q/E ({cd}s)	BURST Q/E ({cd}s)
+ui.pause.desc_burst	無敵並齊射追蹤飛彈 {dur}s（每發 {dmg} 傷，冷卻 {cd}s）	Invuln + homing barrage {dur}s ({dmg} dmg, CD {cd}s)
+ui.pause.item_missile	飛彈 LV.{lv}	MISSILES LV.{lv}
+ui.pause.item_locked	未解鎖	LOCKED
+ui.pause.desc_missile	自動齊射 {count} 枚追蹤飛彈（傷害 {dmg}，冷卻 {cd}s）	Auto-salvo {count} homing missiles ({dmg} dmg, CD {cd}s)
+ui.pause.desc_missile_locked	升級三選一取得「肩部飛彈擴充」後解鎖。	Unlock via Level-Up "Pod Salvo" module.
+ui.pause.item_funnel	浮遊砲 ×{count}	FUNNEL ×{count}
+ui.pause.desc_funnel	繞行子機自動鎖敵射擊（傷害 {dmg}，冷卻 {cd}s）	Orbiting bit auto-fires ({dmg} dmg, CD {cd}s)
+ui.pause.desc_funnel_locked	升級三選一取得「浮遊光束子機」後解鎖。	Unlock via Level-Up "Funnel Bit" module.
+ui.pause.item_emp	EMP LV.{lv}	EMP LV.{lv}
+ui.pause.desc_emp	釋放脈衝清除敵彈（半徑 {rad}px，傷害 {dmg}，冷卻 {cd}s）	Clears bullets & shocks ({rad}px, {dmg} dmg, CD {cd}s)
+ui.pause.desc_emp_locked	升級三選一取得「電磁脈衝護盾」後解鎖。	Unlock via Level-Up "EMP Pulse" module.
+ui.sector.start	SECTOR {num} // 作戰開始	SECTOR {num} // ENGAGE

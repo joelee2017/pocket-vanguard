@@ -35,6 +35,7 @@ var _selected: int = -1
 var _pending: int = 0
 var _pending_boss: int = 0
 var _input_lock_timer: float = 0.0
+var _confirm_timer: float = 0.0
 var _display_level: int = 1
 
 @onready var header_label: Label = $Panel/Header
@@ -90,23 +91,44 @@ func _open_next(display_level: int) -> void:
 	_is_boss_mode = false
 	_display_level = display_level
 	_choices = _roll_choices(3)
-	_selected = -1
+	_selected = 0
 	_input_lock_timer = 0.15
+	_confirm_timer = 0.0
 	_refresh_header()
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
+	_animate_open_cards()
 
 
 func _open_boss_reward() -> void:
 	_is_boss_mode = true
 	_special_choices = SPECIAL_POOL.duplicate()
-	_selected = -1
+	_selected = 0
 	_input_lock_timer = 0.15
+	_confirm_timer = 0.0
 	_refresh_header()
 	_refresh_cards()
 	visible = true
 	get_tree().paused = true
+	_animate_open_cards()
+
+
+func _animate_open_cards() -> void:
+	PixelFontHelper.animate_open($Panel)
+	for i in cards.size():
+		if not cards[i].visible:
+			continue
+		var c := cards[i]
+		var target_x := 12.0
+		c.position.x = target_x + 10.0
+		c.modulate.a = 0.0
+		var tw := c.create_tween()
+		tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		tw.tween_interval(float(i) * 0.06)
+		tw.set_parallel(true)
+		tw.tween_property(c, "position:x", target_x, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(c, "modulate:a", 1.0, 0.12)
 
 
 func _refresh_header() -> void:
@@ -114,12 +136,23 @@ func _refresh_header() -> void:
 
 
 func _process(delta: float) -> void:
-	if visible and _input_lock_timer > 0.0:
+	if not visible:
+		return
+	if _input_lock_timer > 0.0:
 		_input_lock_timer = maxf(_input_lock_timer - delta, 0.0)
+	if _confirm_timer > 0.0:
+		_confirm_timer = maxf(_confirm_timer - delta, 0.0)
+		if _selected >= 0 and _selected < cards.size():
+			cards[_selected].color = S0 if int(_confirm_timer * 24.0) % 2 == 0 else S2
+		if _confirm_timer <= 0.0:
+			_finish_confirm()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or _input_lock_timer > 0.0:
+	if not visible or _input_lock_timer > 0.0 or _confirm_timer > 0.0:
+		return
+	var count := _special_choices.size() if _is_boss_mode else _choices.size()
+	if count <= 0:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var pick := -1
@@ -130,7 +163,24 @@ func _unhandled_input(event: InputEvent) -> void:
 				pick = 1
 			KEY_3, KEY_KP_3:
 				pick = 2
-		var count := _special_choices.size() if _is_boss_mode else _choices.size()
+			KEY_W, KEY_UP:
+				_selected = (_selected - 1 + count) % count
+				_refresh_cards()
+				var sfx := get_tree().get_first_node_in_group("sfx_player")
+				if sfx and sfx.has_method("play"):
+					sfx.play(&"ui_move", -4.0, 45)
+				get_viewport().set_input_as_handled()
+				return
+			KEY_S, KEY_DOWN:
+				_selected = (_selected + 1) % count
+				_refresh_cards()
+				var sfx := get_tree().get_first_node_in_group("sfx_player")
+				if sfx and sfx.has_method("play"):
+					sfx.play(&"ui_move", -4.0, 45)
+				get_viewport().set_input_as_handled()
+				return
+			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_J:
+				pick = maxi(0, _selected)
 		if pick >= 0 and pick < count:
 			_selected = pick
 			_confirm_selection()
@@ -138,6 +188,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _confirm_selection() -> void:
+	if _confirm_timer > 0.0:
+		return
+	_confirm_timer = 0.22
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"ui_confirm", -1.0, 60)
+
+
+func _finish_confirm() -> void:
 	if _is_boss_mode:
 		if _selected >= 0 and _selected < _special_choices.size() and is_instance_valid(player) and player.has_method("grant_special"):
 			player.grant_special(_special_choices[_selected]["id"])
@@ -156,6 +215,8 @@ func _confirm_selection() -> void:
 	else:
 		visible = false
 		get_tree().paused = false
+		if is_instance_valid(player) and player.has_method("grant_grace_invuln"):
+			player.grant_grace_invuln(0.3)
 
 
 func _roll_choices(count: int) -> Array[UpgradeData]:

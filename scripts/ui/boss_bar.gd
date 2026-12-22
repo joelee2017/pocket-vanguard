@@ -11,6 +11,7 @@ var _hp: int = 1
 var _max_hp: int = 1
 var _boss_name: String = ""
 var _warn_timer: float = 0.0
+var _redraw_acc: float = 0.0
 
 
 func _ready() -> void:
@@ -63,7 +64,10 @@ func _process(delta: float) -> void:
 		return
 	if _warn_timer > 0.0:
 		_warn_timer = maxf(_warn_timer - delta, 0.0)
-	queue_redraw()
+	_redraw_acc += delta
+	if _redraw_acc >= 0.04:
+		_redraw_acc = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -19,6 +19,7 @@ var wave_director: Node
 var block_display: Callable
 
 var _age: float = 0.0
+var _redraw_acc: float = 0.0
 
 
 func _ready() -> void:
@@ -30,7 +31,10 @@ func _process(delta: float) -> void:
 	visible = not blocked
 	if visible:
 		_age += delta
-		queue_redraw()
+		_redraw_acc += delta
+		if _redraw_acc >= 0.04:
+			_redraw_acc = 0.0
+			queue_redraw()
 
 
 func _draw() -> void:

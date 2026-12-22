@@ -133,6 +133,7 @@ func open(stage_name: String, next_stage_name: String, st_time: float, kills: in
 	_lock_timer = 0.35
 	visible = true
 	get_tree().paused = true
+	PixelFontHelper.animate_open(_panel)
 
 
 func _refresh() -> void:

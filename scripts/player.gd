@@ -286,6 +286,10 @@ func trigger_boost(duration: float = 1.25) -> void:
 	_boost_timer = maxf(_boost_timer, duration)
 
 
+func grant_grace_invuln(duration: float = 0.3) -> void:
+	_invuln_timer = maxf(_invuln_timer, duration)
+
+
 func _start_dash(dir: Vector2) -> void:
 	_dash_dir = dir
 	_dash_timer = 0.18

@@ -127,6 +127,8 @@ func _build_sounds() -> void:
 	# 劇情與情境音效
 	_streams[&"radio_open"] = _make_notes([1046.5, 1318.5, 1568.0], 0.045, 0.35)
 	_streams[&"type_blip"] = _make_notes([980.0], 0.025, 0.22)
+	_streams[&"ui_move"] = _make_notes([760.0], 0.022, 0.16)
+	_streams[&"ui_confirm"] = _make_notes([880.0, 1320.0], 0.032, 0.24)
 	_streams[&"mission_clear"] = _make_notes([523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5], 0.09, 0.45)
 	_streams[&"victory"] = _make_notes([523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.51, 1567.98], 0.11, 0.48)
 	_streams[&"game_over"] = _make_notes([392.0, 349.23, 329.63, 261.63], 0.18, 0.42)

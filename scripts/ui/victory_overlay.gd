@@ -138,6 +138,7 @@ func open() -> void:
 	_refresh()
 	visible = true
 	get_tree().paused = true
+	PixelFontHelper.animate_open(_panel)
 	var sfx := get_tree().get_first_node_in_group("sfx_player")
 	if sfx:
 		if sfx.has_method("stop_bgm"):

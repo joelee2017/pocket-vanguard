@@ -9,6 +9,11 @@ extends Control
 var _hp_icons: Control
 var _boost_bar: Control
 var _weapon_bars: Control
+var _boss_warn: Control
+var _sector_lbl: Label
+var _sector_timer: float = 0.0
+var _boss_warn_rem: int = -1
+var _boss_warn_sfx_played: bool = false
 var _player: Node
 var _wave_dir: Node
 var _hp: int = 5
@@ -48,6 +53,26 @@ func _ready() -> void:
 	_weapon_bars.draw.connect(_draw_weapon_bars)
 	add_child(_weapon_bars)
 
+	_boss_warn = Control.new()
+	_boss_warn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss_warn.draw.connect(_draw_boss_warn)
+	add_child(_boss_warn)
+
+	_sector_lbl = Label.new()
+	_sector_lbl.set_anchors_preset(Control.PRESET_CENTER)
+	_sector_lbl.offset_left = -160.0
+	_sector_lbl.offset_top = -18.0
+	_sector_lbl.offset_right = 160.0
+	_sector_lbl.offset_bottom = 18.0
+	_sector_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sector_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sector_lbl.add_theme_font_size_override("font_size", 16)
+	_sector_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+	_sector_lbl.visible = false
+	_sector_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sector_lbl)
+	PixelFontHelper.apply_to_tree(_sector_lbl)
+
 	_player = get_tree().get_first_node_in_group("player")
 	_wave_dir = get_tree().get_first_node_in_group("wave_director")
 	if _player:
@@ -83,7 +108,21 @@ func _on_exp_changed(_exp: int, _next: int, _lv: int) -> void:
 	_refresh()
 
 
+func show_sector_banner(stage_num: int) -> void:
+	if not _sector_lbl:
+		return
+	_sector_lbl.text = L10n.t("ui.sector.start", {"num": "%02d" % stage_num})
+	_sector_lbl.visible = true
+	_sector_timer = 0.75
+
+
 func _process(delta: float) -> void:
+	if _sector_timer > 0.0:
+		_sector_timer = maxf(0.0, _sector_timer - delta)
+		if _sector_lbl:
+			_sector_lbl.modulate.a = clampf(_sector_timer / 0.25, 0.0, 1.0)
+			if _sector_timer <= 0.0:
+				_sector_lbl.visible = false
 	_tick_acc += delta
 	if _tick_acc >= 0.08:
 		_tick_acc = 0.0
@@ -98,6 +137,50 @@ func _process(delta: float) -> void:
 			_weapon_bars.position = Vector2(vp.x - 74.0, minf(vp.y - 98.0, 222.0))
 			_weapon_bars.size = Vector2(68.0, 80.0)
 			_weapon_bars.queue_redraw()
+		_update_boss_warn(vp)
+
+
+func _update_boss_warn(vp: Vector2) -> void:
+	if not _boss_warn:
+		return
+	_boss_warn_rem = -1
+	var boss_alive := not get_tree().get_nodes_in_group("bosses").is_empty()
+	if not boss_alive and is_instance_valid(_wave_dir) and _wave_dir.has_method("is_next_wave_boss") and _wave_dir.is_next_wave_boss():
+		var rem: int = ceili(float(_wave_dir.get_time_to_next_wave()))
+		if rem > 0 and rem <= 20:
+			_boss_warn_rem = rem
+			if rem <= 5 and not _boss_warn_sfx_played:
+				_boss_warn_sfx_played = true
+				var sfx := get_tree().get_first_node_in_group("sfx_player")
+				if sfx and sfx.has_method("play"):
+					sfx.play(&"warning", 0.5, 250)
+	if _boss_warn_rem <= 0 or _boss_warn_rem > 5:
+		_boss_warn_sfx_played = false
+	_boss_warn.visible = _boss_warn_rem > 0
+	if _boss_warn.visible:
+		var bw := minf(260.0, vp.x - 40.0)
+		_boss_warn.position = Vector2((vp.x - bw) * 0.5, 32.0)
+		_boss_warn.size = Vector2(bw, 26.0)
+		_boss_warn.queue_redraw()
+
+
+func _draw_boss_warn() -> void:
+	if not _boss_warn or _boss_warn_rem <= 0:
+		return
+	var font := PixelFontHelper.get_crisp_font()
+	var w := _boss_warn.size.x
+	var near := _boss_warn_rem <= 5
+	var blink := int(Time.get_ticks_msec() / (140 if near else 320)) % 2 == 0
+	if near:
+		_boss_warn.draw_rect(Rect2(0.0, 0.0, w, 24.0), Color(0.0, 0.0, 0.0, 0.9))
+		_boss_warn.draw_rect(Rect2(0.0, 0.0, w, 24.0), Color(1.0, 1.0, 1.0) if blink else Color(0.66, 0.66, 0.66), false, 2.0)
+		var txt := L10n.t("ui.boss.countdown_near", {"sec": _boss_warn_rem})
+		_boss_warn.draw_string(font, Vector2(0.0, 17.0), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color(1.0, 1.0, 1.0) if blink else Color(0.66, 0.66, 0.66))
+	else:
+		_boss_warn.draw_rect(Rect2(12.0, 2.0, w - 24.0, 18.0), Color(0.0, 0.0, 0.0, 0.72))
+		_boss_warn.draw_rect(Rect2(12.0, 2.0, w - 24.0, 18.0), Color(0.66, 0.66, 0.66), false, 1.0)
+		var txt := L10n.t("ui.boss.countdown_far", {"sec": _boss_warn_rem})
+		_boss_warn.draw_string(font, Vector2(12.0, 15.0), txt, HORIZONTAL_ALIGNMENT_CENTER, w - 24.0, 10, Color(1.0, 1.0, 1.0) if blink else Color(0.66, 0.66, 0.66))
 
 
 func _draw_boost_bar() -> void:

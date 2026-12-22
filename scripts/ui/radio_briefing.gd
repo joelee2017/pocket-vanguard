@@ -12,6 +12,7 @@ var _line_idx: int = 0
 var _char_count: float = 0.0
 var _on_closed: Callable = Callable()
 var _age: float = 0.0
+var _hold_skip_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +56,14 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_age += delta
+	if Input.is_key_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_hold_skip_timer += delta
+		if _hold_skip_timer >= 0.45:
+			_hold_skip_timer = 0.0
+			_skip_all()
+			return
+	else:
+		_hold_skip_timer = 0.0
 	var cur_key: String = _lines[_line_idx] if _line_idx < _lines.size() else ""
 	var cur := L10n.t(cur_key)
 	var cps := 70.0 if (L10n and L10n.lang == "en") else 36.0
@@ -74,6 +83,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var advance := false
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_skip_all()
+			return
 		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_J, KEY_Z]:
 			advance = true
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -89,6 +102,13 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
 		_step_dialogue()
+
+
+func _skip_all() -> void:
+	visible = false
+	get_tree().paused = false
+	if _on_closed.is_valid():
+		_on_closed.call()
 
 
 func _step_dialogue() -> void:
