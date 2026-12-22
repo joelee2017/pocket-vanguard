@@ -54,12 +54,25 @@ offset_bottom = 280.0
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
+[node name="Record" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 130.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
+theme_override_font_sizes/font_size = 10
+text = ""
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
 [node name="GameTitle" type="Label" parent="Panel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 10.0
+offset_top = 22.0
 offset_right = 334.0
-offset_bottom = 34.0
+offset_bottom = 44.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 16
 text = "POCKET VANGUARD"
@@ -71,98 +84,33 @@ text_overrun_behavior = 3
 [node name="SubTitle" type="Label" parent="Panel"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 34.0
+offset_top = 44.0
 offset_right = 334.0
-offset_bottom = 52.0
+offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
 
-[node name="PreviewBox" type="ColorRect" parent="Panel"]
-layout_mode = 0
-offset_left = 138.0
-offset_top = 56.0
-offset_right = 206.0
-offset_bottom = 124.0
-color = Color(0.66, 0.66, 0.66, 1)
-
-[node name="PreviewInner" type="ColorRect" parent="Panel/PreviewBox"]
-layout_mode = 0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = 66.0
-offset_bottom = 66.0
-mouse_filter = 2
-color = Color(0.33, 0.33, 0.33, 1)
-
-[node name="Sprite" type="TextureRect" parent="Panel/PreviewBox"]
-layout_mode = 0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = 56.0
-offset_bottom = 56.0
-stretch_mode = 5
-
-[node name="Record" type="Label" parent="Panel"]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 128.0
-offset_right = 334.0
-offset_bottom = 146.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = ""
-horizontal_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
-
-[node name="MechaBtn" type="Button" parent="Panel"]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 150.0
-offset_right = 302.0
-offset_bottom = 186.0
-theme_override_font_sizes/font_size = 11
-text = ""
-clip_text = true
-
-[node name="ModeBtn" type="Button" parent="Panel"]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 192.0
-offset_right = 168.0
-offset_bottom = 218.0
-theme_override_font_sizes/font_size = 11
-text = ""
-
-[node name="PaletteBtn" type="Button" parent="Panel"]
-layout_mode = 0
-offset_left = 176.0
-offset_top = 192.0
-offset_right = 302.0
-offset_bottom = 218.0
-theme_override_font_sizes/font_size = 11
-text = ""
-
 [node name="StartBtn" type="Button" parent="Panel"]
 layout_mode = 0
-offset_left = 72.0
+offset_left = 175.0
 offset_top = 226.0
-offset_right = 272.0
+offset_right = 328.0
 offset_bottom = 256.0
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = ""
+clip_text = true
 
 [node name="Hint" type="Label" parent="Panel"]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 259.0
 offset_right = 336.0
-offset_bottom = 280.0
+offset_bottom = 279.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
 theme_override_font_sizes/font_size = 10
 text = ""

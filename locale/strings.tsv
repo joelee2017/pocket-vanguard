@@ -142,3 +142,11 @@ ui.exit.final	撤離點 [完成最終任務]	EXIT [FINAL CLEAR]
 ui.exit.warping	傳送中 {pct}%	WARPING {pct}%
 ui.touch.dash	衝	DSH
 ui.touch.ult	爆	BST
+ui.title.record_short	最高 {score}	BEST {score}
+ui.title.mode_camp_short	戰役{count}關	{count} STAGES
+ui.title.mode_end_short	無盡生存	ENDLESS
+ui.title.no_save	無存檔	NO SAVE
+ui.title.hint_touch	左搖桿 移動 | 衝 閃避 | 爆 全彈 | 點擊 升級	Stick Move | DSH Dash | BST Burst | Tap Upgrade
+ui.stat.spd	速度	SPD
+ui.stat.arm	裝甲	ARM
+ui.stat.fpw	火力	FPW
