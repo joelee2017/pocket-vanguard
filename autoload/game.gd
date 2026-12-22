@@ -168,6 +168,7 @@ func capture_player_snapshot(p_stage_idx: int, player: Node) -> Dictionary:
 			if "funnel_bit" in w and w.funnel_bit:
 				snap["funnel_count"] = w.funnel_bit.bit_count
 				snap["funnel_dmg"] = w.funnel_bit.damage
+				snap["funnel_shots"] = w.funnel_bit.shots_per_fire
 			if "emp_emitter" in w and w.emp_emitter and "level" in w.emp_emitter:
 				snap["emp_level"] = w.emp_emitter.level
 	stage_snapshot = snap
@@ -221,6 +222,7 @@ func apply_player_snapshot(snap: Dictionary, player: Node) -> void:
 			if "funnel_bit" in w and w.funnel_bit:
 				w.funnel_bit.bit_count = int(snap.get("funnel_count", 0))
 				w.funnel_bit.damage = int(snap.get("funnel_dmg", 1))
+				w.funnel_bit.shots_per_fire = int(snap.get("funnel_shots", 1))
 			var emp_lv := int(snap.get("emp_level", 0))
 			if emp_lv > 0 and "emp_emitter" in w and w.emp_emitter and w.emp_emitter.has_method("activate_or_upgrade"):
 				for _i in emp_lv:

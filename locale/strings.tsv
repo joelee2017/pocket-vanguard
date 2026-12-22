@@ -163,7 +163,7 @@ ui.pause.item_locked	未解鎖	LOCKED
 ui.pause.desc_missile	自動齊射 {count} 枚追蹤飛彈（傷害 {dmg}，冷卻 {cd}s）	Auto-salvo {count} homing missiles ({dmg} dmg, CD {cd}s)
 ui.pause.desc_missile_locked	升級三選一取得「肩部飛彈擴充」後解鎖。	Unlock via Level-Up "Pod Salvo" module.
 ui.pause.item_funnel	浮遊砲 ×{count}	FUNNEL ×{count}
-ui.pause.desc_funnel	繞行子機自動鎖敵射擊（傷害 {dmg}，冷卻 {cd}s）	Orbiting bit auto-fires ({dmg} dmg, CD {cd}s)
+ui.pause.desc_funnel	繞行子機自動鎖敵射擊（傷害 {dmg} ×{shots}發，冷卻 {cd}s）	Orbiting bit fires {shots}x ({dmg} dmg, CD {cd}s)
 ui.pause.desc_funnel_locked	升級三選一取得「浮遊光束子機」後解鎖。	Unlock via Level-Up "Funnel Bit" module.
 ui.pause.item_emp	EMP LV.{lv}	EMP LV.{lv}
 ui.pause.desc_emp	釋放脈衝清除敵彈（半徑 {rad}px，傷害 {dmg}，冷卻 {cd}s）	Clears bullets & shocks ({rad}px, {dmg} dmg, CD {cd}s)
@@ -177,4 +177,4 @@ ui.pause.locked_name	???	???
 ui.pause.locked_desc	???（本局尚未解鎖此武裝）	??? (Not yet unlocked)
 upgrade.ammo_expand.tag	彈藥	AMO
 upgrade.ammo_expand.title	全武裝彈藥擴充	AMMO EXPAND
-upgrade.ammo_expand.desc	主武彈匣 +6（重砲 +2），已解鎖飛彈與子機 +1（不含爆發）	Primary mag +6 (Rail +2), active pod/bit +1 (no Burst)
+upgrade.ammo_expand.desc	主武彈匣 +6（重砲 +2），飛彈與子機每次彈數 +1（不含爆發）	Primary mag +6 (Rail +2), pod/bit shots +1 (no Burst)

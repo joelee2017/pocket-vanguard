@@ -12,6 +12,7 @@ var projectile_container: Node2D
 var vfx_container: Node2D
 var bit_count: int = 0
 var damage: int = 3
+var shots_per_fire: int = 1
 var fire_interval: float = 2.0
 var orbit_radius: float = 24.0
 
@@ -42,14 +43,18 @@ func _fire_all() -> void:
 	for i in bit_count:
 		var a := _angle + (TAU / float(bit_count)) * float(i)
 		var origin := global_position + Vector2.from_angle(a) * orbit_radius
-		var dir := (target.global_position - origin).normalized()
-		var b := PEA_BULLET_SCENE.instantiate() as Area2D
-		b.direction = dir
-		b.speed = 320.0
-		b.damage = damage
-		b.vfx_container = vfx_container
-		b.global_position = origin
-		projectile_container.add_child(b)
+		var base_dir := (target.global_position - origin).normalized()
+		for s in shots_per_fire:
+			var spread := 0.0
+			if shots_per_fire > 1:
+				spread = deg_to_rad((float(s) - float(shots_per_fire - 1) * 0.5) * 10.0)
+			var b := PEA_BULLET_SCENE.instantiate() as Area2D
+			b.direction = base_dir.rotated(spread)
+			b.speed = 320.0
+			b.damage = damage
+			b.vfx_container = vfx_container
+			b.global_position = origin
+			projectile_container.add_child(b)
 
 
 func _find_nearest_enemy() -> Node2D:

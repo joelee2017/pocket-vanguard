@@ -100,4 +100,4 @@ func apply(player: Node) -> void:
 			if "_weapons" in player and player._weapons and "funnel_bit" in player._weapons:
 				var fb: Node = player._weapons.funnel_bit
 				if is_instance_valid(fb) and fb.bit_count > 0:
-					fb.bit_count += 1
+					fb.shots_per_fire += 1

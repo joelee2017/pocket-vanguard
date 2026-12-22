@@ -256,8 +256,9 @@ func _refresh_loadout(game: Node) -> void:
 		var w: Node = player._weapons if ("_weapons" in player and player._weapons) else null
 		var fb: Node = w.funnel_bit if (w and "funnel_bit" in w) else null
 		if is_instance_valid(fb) and fb.bit_count > 0:
+			var f_shots: int = fb.shots_per_fire if "shots_per_fire" in fb else 1
 			titles.append(L10n.t("ui.pause.item_funnel", {"count": fb.bit_count}))
-			_loadout_descs.append(L10n.t("ui.pause.desc_funnel", {"dmg": fb.damage, "cd": "%.1f" % fb.fire_interval}))
+			_loadout_descs.append(L10n.t("ui.pause.desc_funnel", {"dmg": fb.damage, "shots": f_shots, "cd": "%.1f" % fb.fire_interval}))
 		else:
 			titles.append(L10n.t("ui.pause.locked_name"))
 			_loadout_descs.append(L10n.t("ui.pause.locked_desc"))
