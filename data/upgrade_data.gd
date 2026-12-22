@@ -13,6 +13,7 @@ enum UpgradeId {
 	FUNNEL_BIT,
 	EMP_PULSE,
 	BARRAGE_EXT,
+	AMMO_EXPAND,
 }
 
 @export var upgrade_id: UpgradeId = UpgradeId.RAPID_PEA_GUN
@@ -37,6 +38,9 @@ func can_offer(player: Node) -> bool:
 			return player.bullet_pierce < 3
 		UpgradeId.BARRAGE_EXT:
 			return "ult_duration" in player and player.ult_duration < 3.55
+		UpgradeId.AMMO_EXPAND:
+			var max_cap: int = 14 if player.is_rail_beam else 42
+			return "mag_size" in player and player.mag_size < max_cap
 		_:
 			return true
 
@@ -86,3 +90,14 @@ func apply(player: Node) -> void:
 			var game := player.get_tree().get_first_node_in_group("game_state") if player.is_inside_tree() else null
 			if game and "ult_cooldown" in game:
 				game.ult_cooldown = minf(25.0, game.ult_cooldown + 2.5)
+		UpgradeId.AMMO_EXPAND:
+			if "mag_size" in player:
+				player.mag_size += 2 if player.is_rail_beam else 6
+				player.ammo_in_mag = player.mag_size
+				player.reload_left = 0.0
+			if pod and pod.unlocked:
+				pod.salvo_count += 1
+			if "_weapons" in player and player._weapons and "funnel_bit" in player._weapons:
+				var fb: Node = player._weapons.funnel_bit
+				if is_instance_valid(fb) and fb.bit_count > 0:
+					fb.bit_count += 1

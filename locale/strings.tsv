@@ -175,3 +175,6 @@ ui.pause.item_armor	裝甲核心 ({hp}/{max})	ARMOR ({hp}/{max})
 ui.pause.desc_armor	裝甲 {hp}/{max}｜全彈 {dur}s｜高爆傷 {udmg}	HP {hp}/{max} | Burst {dur}s | Burst Dmg {udmg}
 ui.pause.locked_name	???	???
 ui.pause.locked_desc	???（本局尚未解鎖此武裝）	??? (Not yet unlocked)
+upgrade.ammo_expand.tag	彈藥	AMO
+upgrade.ammo_expand.title	全武裝彈藥擴充	AMMO EXPAND
+upgrade.ammo_expand.desc	主武彈匣 +6（重砲 +2），已解鎖飛彈與子機 +1（不含爆發）	Primary mag +6 (Rail +2), active pod/bit +1 (no Burst)

@@ -153,6 +153,8 @@ func capture_player_snapshot(p_stage_idx: int, player: Node) -> Dictionary:
 		snap["bullet_damage"] = player.bullet_damage
 		snap["bullet_pierce"] = player.bullet_pierce
 		snap["multi_shot"] = player.multi_shot
+		snap["mag_size"] = player.mag_size
+		snap["reload_time"] = player.reload_time
 		snap["ult_duration"] = player.ult_duration
 		snap["ult_missile_damage"] = player.ult_missile_damage
 		var pod := player.get_node_or_null("MissilePod")
@@ -201,6 +203,10 @@ func apply_player_snapshot(snap: Dictionary, player: Node) -> void:
 		player.bullet_damage = int(snap.get("bullet_damage", player.bullet_damage))
 		player.bullet_pierce = int(snap.get("bullet_pierce", player.bullet_pierce))
 		player.multi_shot = int(snap.get("multi_shot", player.multi_shot))
+		player.mag_size = int(snap.get("mag_size", player.mag_size))
+		player.ammo_in_mag = player.mag_size
+		player.reload_time = float(snap.get("reload_time", player.reload_time))
+		player.reload_left = 0.0
 		player.ult_duration = float(snap.get("ult_duration", player.ult_duration))
 		player.ult_missile_damage = int(snap.get("ult_missile_damage", player.ult_missile_damage))
 		player.hp_changed.emit(player.hp, player.max_hp)

@@ -14,6 +14,7 @@ const POOL: Array[UpgradeData] = [
 	preload("res://data/upgrades/funnel_bit.tres"),
 	preload("res://data/upgrades/emp_pulse.tres"),
 	preload("res://data/upgrades/barrage_overdrive.tres"),
+	preload("res://data/upgrades/ammo_expand.tres"),
 ]
 
 const SPECIAL_POOL: Array[Dictionary] = [
