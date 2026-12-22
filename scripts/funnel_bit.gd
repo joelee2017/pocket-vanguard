@@ -18,6 +18,8 @@ var orbit_radius: float = 24.0
 
 var _angle: float = 0.0
 var _timer: float = 0.0
+var _burst_left: int = 0
+var _burst_timer: float = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -27,10 +29,24 @@ func _physics_process(delta: float) -> void:
 	visible = true
 	global_position = player.global_position
 	_angle = wrapf(_angle + delta * 2.6, 0.0, TAU)
-	_timer -= delta
-	if _timer <= 0.0:
-		_fire_all()
-		_timer = fire_interval
+	if _burst_left > 0:
+		_burst_timer -= delta
+		if _burst_timer <= 0.0:
+			_fire_all()
+			_burst_left -= 1
+			if _burst_left > 0:
+				_burst_timer = 0.14
+			else:
+				_timer = fire_interval
+	else:
+		_timer -= delta
+		if _timer <= 0.0:
+			_fire_all()
+			if shots_per_fire > 1:
+				_burst_left = shots_per_fire - 1
+				_burst_timer = 0.14
+			else:
+				_timer = fire_interval
 	queue_redraw()
 
 
@@ -43,18 +59,14 @@ func _fire_all() -> void:
 	for i in bit_count:
 		var a := _angle + (TAU / float(bit_count)) * float(i)
 		var origin := global_position + Vector2.from_angle(a) * orbit_radius
-		var base_dir := (target.global_position - origin).normalized()
-		for s in shots_per_fire:
-			var spread := 0.0
-			if shots_per_fire > 1:
-				spread = deg_to_rad((float(s) - float(shots_per_fire - 1) * 0.5) * 10.0)
-			var b := PEA_BULLET_SCENE.instantiate() as Area2D
-			b.direction = base_dir.rotated(spread)
-			b.speed = 320.0
-			b.damage = damage
-			b.vfx_container = vfx_container
-			b.global_position = origin
-			projectile_container.add_child(b)
+		var dir := (target.global_position - origin).normalized()
+		var b := PEA_BULLET_SCENE.instantiate() as Area2D
+		b.direction = dir
+		b.speed = 320.0
+		b.damage = damage
+		b.vfx_container = vfx_container
+		b.global_position = origin
+		projectile_container.add_child(b)
 
 
 func _find_nearest_enemy() -> Node2D:
