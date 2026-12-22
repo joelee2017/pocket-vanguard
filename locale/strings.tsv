@@ -169,3 +169,9 @@ ui.pause.item_emp	EMP LV.{lv}	EMP LV.{lv}
 ui.pause.desc_emp	釋放脈衝清除敵彈（半徑 {rad}px，傷害 {dmg}，冷卻 {cd}s）	Clears bullets & shocks ({rad}px, {dmg} dmg, CD {cd}s)
 ui.pause.desc_emp_locked	升級三選一取得「電磁脈衝護盾」後解鎖。	Unlock via Level-Up "EMP Pulse" module.
 ui.sector.start	SECTOR {num} // 作戰開始	SECTOR {num} // ENGAGE
+ui.pause.item_mobility	機動推進 ({spd})	THRUSTER ({spd})
+ui.pause.desc_mobility	移速 {spd} px/s｜噴射 1.85×｜磁吸 {pick}px	Speed {spd} px/s | Boost 1.85x | Magnet {pick}px
+ui.pause.item_armor	裝甲核心 ({hp}/{max})	ARMOR ({hp}/{max})
+ui.pause.desc_armor	裝甲 {hp}/{max}｜全彈 {dur}s｜高爆傷 {udmg}	HP {hp}/{max} | Burst {dur}s | Burst Dmg {udmg}
+ui.pause.locked_name	???	???
+ui.pause.locked_desc	???（本局尚未解鎖此武裝）	??? (Not yet unlocked)

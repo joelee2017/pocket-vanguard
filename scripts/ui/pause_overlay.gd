@@ -87,9 +87,9 @@ func _build_side_panels() -> void:
 	_loadout_hdr.add_theme_color_override("font_color", S0)
 	panel.add_child(_loadout_hdr)
 
-	for i in 5:
+	for i in 7:
 		var idx := i
-		var lb := _make_btn(Vector2(184.0, 32.0 + float(i) * 26.0), Vector2(158.0, 23.0), 10)
+		var lb := _make_btn(Vector2(184.0, 28.0 + float(i) * 20.0), Vector2(158.0, 18.0), 9)
 		lb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		lb.pressed.connect(func() -> void:
 			_sel_idx = idx
@@ -103,22 +103,22 @@ func _build_side_panels() -> void:
 		_loadout_btns.append(lb)
 
 	var desc_box := ColorRect.new()
-	desc_box.position = Vector2(184.0, 166.0)
-	desc_box.size = Vector2(158.0, 56.0)
+	desc_box.position = Vector2(184.0, 171.0)
+	desc_box.size = Vector2(158.0, 52.0)
 	desc_box.color = S2
 	desc_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(desc_box)
 
 	var desc_inner := ColorRect.new()
 	desc_inner.position = Vector2(1.0, 1.0)
-	desc_inner.size = Vector2(156.0, 54.0)
+	desc_inner.size = Vector2(156.0, 50.0)
 	desc_inner.color = S3
 	desc_inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	desc_box.add_child(desc_inner)
 
 	_desc_lbl = Label.new()
 	_desc_lbl.position = Vector2(4.0, 3.0)
-	_desc_lbl.size = Vector2(150.0, 50.0)
+	_desc_lbl.size = Vector2(150.0, 46.0)
 	_desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 	_desc_lbl.clip_text = true
 	_desc_lbl.add_theme_font_size_override("font_size", 10)
@@ -228,9 +228,19 @@ func _refresh_loadout(game: Node) -> void:
 		titles.append(L10n.t("ui.pause.item_primary", {"lv": lv, "ammo": ammo, "mag": mag}))
 		_loadout_descs.append(L10n.t("ui.pause.desc_primary", {"dmg": dmg, "pierce": pierce, "multi": multi, "rel": "%.2f" % rel}))
 
+		var spd: int = roundi(player.move_speed) if "move_speed" in player else 100
+		var pick: int = roundi(player.pickup_radius) if "pickup_radius" in player else 36
+		titles.append(L10n.t("ui.pause.item_mobility", {"spd": spd}))
+		_loadout_descs.append(L10n.t("ui.pause.desc_mobility", {"spd": spd, "pick": pick}))
+
+		var hp_cur: int = player.hp if "hp" in player else 4
+		var hp_max: int = player.max_hp if "max_hp" in player else 4
 		var u_dur: float = player.ult_duration if "ult_duration" in player else 2.0
 		var u_dmg: int = player.ult_missile_damage if "ult_missile_damage" in player else 2
 		var u_cd: float = game.ult_cooldown if (game and "ult_cooldown" in game) else 18.0
+		titles.append(L10n.t("ui.pause.item_armor", {"hp": hp_cur, "max": hp_max}))
+		_loadout_descs.append(L10n.t("ui.pause.desc_armor", {"hp": hp_cur, "max": hp_max, "dur": "%.1f" % u_dur, "udmg": u_dmg}))
+
 		titles.append(L10n.t("ui.pause.item_burst", {"cd": "%.0f" % u_cd}))
 		_loadout_descs.append(L10n.t("ui.pause.desc_burst", {"dur": "%.1f" % u_dur, "dmg": u_dmg, "cd": "%.0f" % u_cd}))
 
@@ -240,8 +250,8 @@ func _refresh_loadout(game: Node) -> void:
 			titles.append(L10n.t("ui.pause.item_missile", {"lv": m_lv}))
 			_loadout_descs.append(L10n.t("ui.pause.desc_missile", {"count": pod.salvo_count, "dmg": pod.missile_damage, "cd": "%.1f" % pod.reload_time}))
 		else:
-			titles.append(L10n.t("ui.pause.item_missile", {"lv": 0}) + " (" + L10n.t("ui.pause.item_locked") + ")")
-			_loadout_descs.append(L10n.t("ui.pause.desc_missile_locked"))
+			titles.append(L10n.t("ui.pause.locked_name"))
+			_loadout_descs.append(L10n.t("ui.pause.locked_desc"))
 
 		var w: Node = player._weapons if ("_weapons" in player and player._weapons) else null
 		var fb: Node = w.funnel_bit if (w and "funnel_bit" in w) else null
@@ -249,16 +259,16 @@ func _refresh_loadout(game: Node) -> void:
 			titles.append(L10n.t("ui.pause.item_funnel", {"count": fb.bit_count}))
 			_loadout_descs.append(L10n.t("ui.pause.desc_funnel", {"dmg": fb.damage, "cd": "%.1f" % fb.fire_interval}))
 		else:
-			titles.append(L10n.t("ui.pause.item_funnel", {"count": 0}) + " (" + L10n.t("ui.pause.item_locked") + ")")
-			_loadout_descs.append(L10n.t("ui.pause.desc_funnel_locked"))
+			titles.append(L10n.t("ui.pause.locked_name"))
+			_loadout_descs.append(L10n.t("ui.pause.locked_desc"))
 
 		var emp: Node = w.emp_emitter if (w and "emp_emitter" in w) else null
 		if is_instance_valid(emp) and emp.level > 0:
 			titles.append(L10n.t("ui.pause.item_emp", {"lv": emp.level}))
 			_loadout_descs.append(L10n.t("ui.pause.desc_emp", {"rad": int(emp.radius), "dmg": emp.damage, "cd": "%.1f" % emp.cooldown}))
 		else:
-			titles.append(L10n.t("ui.pause.item_emp", {"lv": 0}) + " (" + L10n.t("ui.pause.item_locked") + ")")
-			_loadout_descs.append(L10n.t("ui.pause.desc_emp_locked"))
+			titles.append(L10n.t("ui.pause.locked_name"))
+			_loadout_descs.append(L10n.t("ui.pause.locked_desc"))
 
 	for i in _loadout_btns.size():
 		if i < titles.size():
