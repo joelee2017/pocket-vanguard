@@ -57,7 +57,7 @@ func _build_ui() -> void:
 	title.position = Vector2(10, 12)
 	title.size = Vector2(308, 24)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.text = "作戰任務達成！ // VICTORY"
+	title.text = ""
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", S0)
 	panel.add_child(title)
@@ -67,7 +67,7 @@ func _build_ui() -> void:
 	sub.position = Vector2(10, 38)
 	sub.size = Vector2(308, 20)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.text = "魔機神・獄翼已擊破，全戰區解放！"
+	sub.text = ""
 	sub.clip_text = true
 	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	sub.add_theme_font_size_override("font_size", 11)
@@ -96,7 +96,7 @@ func _build_ui() -> void:
 	_loop_btn = Button.new()
 	_loop_btn.position = Vector2(54, 186)
 	_loop_btn.size = Vector2(220, 30)
-	_loop_btn.text = "進入 Loop 輪迴無盡挑戰"
+	_loop_btn.text = ""
 	_loop_btn.add_theme_font_size_override("font_size", 12)
 	_loop_btn.pressed.connect(func() -> void:
 		visible = false
@@ -108,7 +108,7 @@ func _build_ui() -> void:
 	_title_btn = Button.new()
 	_title_btn.position = Vector2(54, 222)
 	_title_btn.size = Vector2(220, 28)
-	_title_btn.text = "返回標題畫面"
+	_title_btn.text = ""
 	_title_btn.add_theme_font_size_override("font_size", 12)
 	_title_btn.pressed.connect(func() -> void:
 		visible = false
