@@ -374,8 +374,9 @@ func _show_stage_briefing(idx: int) -> void:
 		var sfx := get_tree().get_first_node_in_group("sfx_player")
 		if sfx and sfx.has_method("play_bgm"):
 			sfx.play_bgm(&"battle")
-		if hud and hud.has_method("show_sector_banner"):
-			hud.show_sector_banner(idx + 1)
+		var tactical_hud := get_node_or_null("UILayer/TacticalHUD")
+		if tactical_hud and tactical_hud.has_method("show_sector_banner"):
+			tactical_hud.show_sector_banner(idx + 1)
 		if is_instance_valid(wave_director) and "_spawn_timer" in wave_director:
 			wave_director._spawn_timer = maxf(wave_director._spawn_timer, 0.55)
 	)
