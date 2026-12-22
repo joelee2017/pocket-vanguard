@@ -93,11 +93,12 @@ text = ""
 
 [node name="PaletteBtn" type="Button" parent="Panel"]
 layout_mode = 0
-offset_left = 36.0
+offset_left = 138.0
 offset_top = 106.0
-offset_right = 236.0
+offset_right = 196.0
 offset_bottom = 136.0
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 10
+clip_text = true
 text = ""
 
 [node name="TitleBtn" type="Button" parent="Panel"]

@@ -23,8 +23,9 @@ func _ready() -> void:
 	resume_btn.pressed.connect(_resume)
 	palette_btn.pressed.connect(_cycle_palette)
 	_sfx_btn = Button.new()
-	_sfx_btn.position = Vector2(16.0, 106.0)
+	_sfx_btn.position = Vector2(15.0, 106.0)
 	_sfx_btn.size = Vector2(58.0, 30.0)
+	_sfx_btn.clip_text = true
 	_sfx_btn.add_theme_font_size_override("font_size", 10)
 	_sfx_btn.pressed.connect(_toggle_sfx)
 	$Panel.add_child(_sfx_btn)
@@ -32,21 +33,25 @@ func _ready() -> void:
 	_sfx_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
 
 	_bgm_btn = Button.new()
-	_bgm_btn.position = Vector2(77.0, 106.0)
+	_bgm_btn.position = Vector2(76.0, 106.0)
 	_bgm_btn.size = Vector2(58.0, 30.0)
+	_bgm_btn.clip_text = true
 	_bgm_btn.add_theme_font_size_override("font_size", 10)
 	_bgm_btn.pressed.connect(_toggle_bgm)
 	$Panel.add_child(_bgm_btn)
 	PixelFontHelper.style_button(_bgm_btn)
 	_bgm_btn.add_theme_font_override("font", PixelFontHelper.get_crisp_font())
 
-	palette_btn.position = Vector2(138.0, 106.0)
+	palette_btn.clip_text = true
+	palette_btn.custom_minimum_size = Vector2.ZERO
+	palette_btn.position = Vector2(137.0, 106.0)
 	palette_btn.size = Vector2(58.0, 30.0)
 	palette_btn.add_theme_font_size_override("font_size", 10)
 
 	_lang_btn = Button.new()
-	_lang_btn.position = Vector2(199.0, 106.0)
-	_lang_btn.size = Vector2(57.0, 30.0)
+	_lang_btn.position = Vector2(198.0, 106.0)
+	_lang_btn.size = Vector2(58.0, 30.0)
+	_lang_btn.clip_text = true
 	_lang_btn.add_theme_font_size_override("font_size", 10)
 	_lang_btn.pressed.connect(func() -> void:
 		if L10n:
