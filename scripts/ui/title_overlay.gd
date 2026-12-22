@@ -24,6 +24,11 @@ var _spd_lv: int = 3
 var _arm_lv: int = 3
 var _fpw_lv: int = 3
 
+var _splash: ColorRect
+var _splash_lbl: Label
+var _splash_age: float = 0.0
+static var _splash_seen: bool = false
+
 @onready var start_btn: Button = $Panel/StartBtn
 @onready var record_label: Label = $Panel/Record
 @onready var sub_title_label: Label = $Panel/SubTitle
@@ -144,6 +149,34 @@ func _build_controls() -> void:
 	_continue_btn.pressed.connect(_on_continue_pressed)
 	panel.add_child(_continue_btn)
 
+	# 首頁像素 LOGO 啟動頁（點擊或按任意鍵進入選單）
+	_splash = ColorRect.new()
+	_splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_splash.color = S3
+	_splash.mouse_filter = Control.MOUSE_FILTER_STOP
+	_splash.gui_input.connect(func(ev: InputEvent) -> void:
+		if (ev is InputEventMouseButton and ev.pressed) or (ev is InputEventScreenTouch and ev.pressed):
+			_dismiss_splash()
+	)
+	add_child(_splash)
+
+	var logo_tex := TextureRect.new()
+	logo_tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	logo_tex.texture = load("res://art/ui/title_logo.png") as Texture2D
+	logo_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_splash.add_child(logo_tex)
+
+	_splash_lbl = Label.new()
+	_splash_lbl.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_splash_lbl.offset_top = -36.0
+	_splash_lbl.offset_bottom = -14.0
+	_splash_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_splash_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_splash_lbl.add_theme_font_size_override("font_size", 12)
+	_splash_lbl.add_theme_color_override("font_color", S0)
+	_splash.add_child(_splash_lbl)
+
 
 func _make_seg_btn(pos: Vector2, sz: Vector2, font_sz: int) -> Button:
 	var btn := Button.new()
@@ -169,14 +202,50 @@ func _style_segment(btn: Button, active: bool) -> void:
 	btn.add_theme_color_override("font_focus_color", S0)
 
 
+func _process(delta: float) -> void:
+	if _splash and _splash.visible:
+		_splash_age += delta
+		if _splash_lbl:
+			_splash_lbl.modulate = S0 if int(_splash_age * 2.5) % 2 == 0 else S1
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible or not _splash or not _splash.visible:
+		return
+	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed) or (event is InputEventScreenTouch and event.pressed):
+		_dismiss_splash()
+		get_viewport().set_input_as_handled()
+
+
+func _dismiss_splash() -> void:
+	if not _splash or not _splash.visible:
+		return
+	_splash_seen = true
+	_splash.visible = false
+	$Panel.visible = true
+	var sfx := get_tree().get_first_node_in_group("sfx_player")
+	if sfx and sfx.has_method("play"):
+		sfx.play(&"radio_open", 0.0, 120)
+	_refresh()
+
+
 func open() -> void:
 	visible = true
 	get_tree().paused = true
+	if _splash and not _splash_seen:
+		_splash_age = 0.0
+		_splash.visible = true
+		$Panel.visible = false
+	elif _splash:
+		_splash.visible = false
+		$Panel.visible = true
 	_refresh()
 
 
 func _refresh() -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
+	if _splash_lbl:
+		_splash_lbl.text = L10n.t("ui.title.press_start")
 	var hs: int = game.high_score if game else 0
 	record_label.text = L10n.t("ui.title.record_short", {"score": "%05d" % hs})
 	if sub_title_label:
@@ -275,6 +344,8 @@ func _select_mecha(idx: int) -> void:
 
 func _select_mode(is_camp: bool) -> void:
 	var game := get_tree().get_first_node_in_group("game_state")
+	if _splash_lbl:
+		_splash_lbl.text = L10n.t("ui.title.press_start")
 	if game and "campaign_mode" in game:
 		game.campaign_mode = is_camp
 		_refresh()
