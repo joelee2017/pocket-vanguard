@@ -1,15 +1,14 @@
 extends Control
-## 左上角戰術雷達小地圖（72x56 = 1152x896 的 1/16 比例）：顯示掩體、視野框、主角、敵兵、Boss 與空投箱。
+## 左上角戰術雷達小地圖（56x44 半透明）：顯示掩體、視野框、主角、敵兵、Boss 與空投箱。
 
-const S0 := Color(1.0, 1.0, 1.0)
-const S1 := Color(0.66, 0.66, 0.66)
-const S2 := Color(0.33, 0.33, 0.33)
-const S3 := Color(0.0, 0.0, 0.0, 0.72)
-const S3_SOLID := Color(0.0, 0.0, 0.0, 1.0)
+const S0 := Color(1.0, 1.0, 1.0, 0.9)
+const S1 := Color(0.66, 0.66, 0.66, 0.85)
+const S2 := Color(0.33, 0.33, 0.33, 0.75)
+const S3 := Color(0.0, 0.0, 0.0, 0.48)
 
 const MAP_ORIGIN := Vector2(6.0, 28.0)
-const MAP_SIZE := Vector2(72.0, 56.0)
-const SCALE_INV: float = 1.0 / 16.0
+const MAP_SIZE := Vector2(56.0, 44.0)
+const SCALE_INV: float = 56.0 / 1152.0
 
 var player: Node2D
 var enemies_container: Node2D
@@ -102,33 +101,3 @@ func _draw() -> void:
 	if is_instance_valid(player):
 		var pp := MAP_ORIGIN + player.global_position * SCALE_INV
 		draw_rect(Rect2(pp - Vector2(1.5, 1.5), Vector2(3, 3)), S0)
-
-	# 小地圖下方：總生存時間 ＋ 下一波 / Boss 倒數
-	var game := get_tree().get_first_node_in_group("game_state")
-	var t_sec: float = game.elapsed_time if game else 0.0
-	var total_i := maxi(0, int(t_sec))
-	var time_str := "%02d:%02d" % [int(total_i / 60), total_i % 60]
-	var font := PixelFontHelper.get_crisp_font()
-	var ty := MAP_ORIGIN.y + MAP_SIZE.y + 3.0
-	var panel_w := 112.0
-	var panel_h := 56.0
-	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S3_SOLID)
-	draw_rect(Rect2(MAP_ORIGIN.x - 1.0, ty, panel_w, panel_h), S1, false, 1.0)
-	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 12.0), L10n.t("ui.minimap.time", {"time": time_str}), HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, S0)
-
-	if is_instance_valid(wave_director) and wave_director.has_method("get_time_to_next_wave"):
-		var rem: int = ceili(float(wave_director.get_time_to_next_wave()))
-		var next_boss: bool = bool(wave_director.is_next_wave_boss())
-		var wave_str := L10n.t("ui.minimap.boss_in", {"sec": "%02d" % rem}) if (next_boss and rem <= 6) else L10n.t("ui.minimap.next_wave", {"sec": "%02d" % rem})
-		var w_col := S0 if (not next_boss or rem > 6 or blink) else S1
-		draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 25.0), wave_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, w_col)
-
-	var dash_cd: float = player.dash_cooldown_left if (is_instance_valid(player) and "dash_cooldown_left" in player) else 0.0
-	var dash_str := L10n.t("ui.minimap.dash_ready") if dash_cd <= 0.05 else L10n.t("ui.minimap.dash_cd", {"sec": "%.1f" % dash_cd})
-	var d_col := S0 if dash_cd <= 0.05 else S1
-	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 38.0), dash_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, d_col)
-
-	var ult_cd: float = game.ult_cooldown_left if (game and "ult_cooldown_left" in game) else 0.0
-	var ult_str := L10n.t("ui.minimap.ult_ready") if ult_cd <= 0.05 else L10n.t("ui.minimap.ult_cd", {"sec": "%.1f" % ult_cd})
-	var u_col := S0 if (ult_cd <= 0.05 and blink) else (S0 if ult_cd <= 0.05 else S1)
-	draw_string(font, Vector2(MAP_ORIGIN.x + 3.0, ty + 51.0), ult_str, HORIZONTAL_ALIGNMENT_LEFT, panel_w - 6.0, 11, u_col)
