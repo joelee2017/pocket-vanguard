@@ -63,7 +63,7 @@ offset_right = 262.0
 offset_bottom = 36.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 15
-text = "作戰暫停"
+text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
@@ -77,7 +77,7 @@ offset_right = 262.0
 offset_bottom = 60.0
 theme_override_colors/font_color = Color(0.66, 0.66, 0.66, 1)
 theme_override_font_sizes/font_size = 12
-text = "第 1 波  LV.1  分數:0"
+text = ""
 horizontal_alignment = 1
 clip_text = true
 text_overrun_behavior = 3
@@ -89,7 +89,7 @@ offset_top = 68.0
 offset_right = 236.0
 offset_bottom = 98.0
 theme_override_font_sizes/font_size = 13
-text = "繼續作戰"
+text = ""
 
 [node name="PaletteBtn" type="Button" parent="Panel"]
 layout_mode = 0
@@ -98,7 +98,7 @@ offset_top = 106.0
 offset_right = 236.0
 offset_bottom = 136.0
 theme_override_font_sizes/font_size = 12
-text = "切換色盤：DMG 經典綠"
+text = ""
 
 [node name="TitleBtn" type="Button" parent="Panel"]
 layout_mode = 0
@@ -107,4 +107,4 @@ offset_top = 144.0
 offset_right = 236.0
 offset_bottom = 174.0
 theme_override_font_sizes/font_size = 13
-text = "返回標題"
+text = ""

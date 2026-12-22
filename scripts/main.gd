@@ -390,7 +390,7 @@ func _spawn_stage_exit(near_pos: Vector2) -> void:
 	exit_node.global_position = safe_pos
 	exit_node.player = player
 	if _stage_idx >= STAGES.size() - 1:
-		exit_node.label_text = "撤離點 [完成最終任務]"
+		exit_node.label_text = "ui.exit.final"
 	exit_node.exited.connect(_on_stage_exit_entered)
 	drops.add_child(exit_node)
 

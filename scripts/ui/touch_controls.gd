@@ -232,14 +232,14 @@ func _draw() -> void:
 	# 衝刺小按鈕
 	draw_circle(dash_p, dash_r, S3)
 	draw_arc(dash_p, dash_r, 0.0, TAU, 20, S1, 1.5)
-	draw_string(PixelFontHelper.get_crisp_font(), dash_p + Vector2(-8, 4), "衝", HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
+	draw_string(PixelFontHelper.get_crisp_font(), dash_p + Vector2(-8, 4), L10n.t("ui.touch.dash"), HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
 
 	# 集滿能量顯示 [爆] 鈕
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "ult_charge" in game and game.ult_charge >= game.ult_max:
 		draw_circle(ult_p, ult_r, S1)
 		draw_arc(ult_p, ult_r, 0.0, TAU, 20, S0, 2.0)
-		draw_string(PixelFontHelper.get_crisp_font(), ult_p + Vector2(-8, 4), "爆", HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
+		draw_string(PixelFontHelper.get_crisp_font(), ult_p + Vector2(-8, 4), L10n.t("ui.touch.ult"), HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
 
 	# 右上暫停按鈕 [II]
 	draw_rect(pause_r, S3)

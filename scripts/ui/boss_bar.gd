@@ -79,6 +79,6 @@ func _draw() -> void:
 	draw_rect(Rect2(x, y, roundf(bar_w * ratio), 6), fill_col)
 	var font := PixelFontHelper.get_crisp_font()
 	var enraged: bool = is_instance_valid(_boss) and ("is_enraged" in _boss and _boss.is_enraged)
-	var tag := " [暴走]" if enraged else ""
-	var label := "[!] 強襲機甲來襲！ %s" % _boss_name if _warn_timer > 0.0 else (_boss_name + tag)
+	var tag := L10n.t("ui.boss.enraged") if enraged else ""
+	var label := L10n.t("ui.boss.incoming", {"name": _boss_name}) if _warn_timer > 0.0 else (_boss_name + tag)
 	draw_string(font, Vector2(x, y + 20), label, HORIZONTAL_ALIGNMENT_CENTER, bar_w, 11, S0)

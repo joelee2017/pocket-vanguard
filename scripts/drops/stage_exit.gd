@@ -12,7 +12,7 @@ var radius: float = 36.0
 var enter_duration: float = 1.0
 var progress: float = 0.0
 var player: Node2D
-var label_text: String = "撤離點 [前往下一戰區]"
+var label_text: String = "ui.exit.next"
 
 var _age: float = 0.0
 var _inside: bool = false
@@ -61,5 +61,5 @@ func _draw() -> void:
 		draw_line(Vector2(ox + 2.0, 0.0), Vector2(ox - 3.0, 5.0), S0, 2.0)
 
 	var font := PixelFontHelper.get_crisp_font()
-	var msg := ("傳送中 %d%%" % int((progress / enter_duration) * 100.0)) if _inside else label_text
+	var msg := L10n.t("ui.exit.warping", {"pct": int((progress / enter_duration) * 100.0)}) if _inside else L10n.t(label_text)
 	draw_string(font, Vector2(-70, -radius - 6.0), msg, HORIZONTAL_ALIGNMENT_CENTER, 140.0, 11, S0)

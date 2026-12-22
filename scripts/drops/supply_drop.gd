@@ -58,16 +58,16 @@ func _complete_capture() -> void:
 			if is_instance_valid(player) and player.hp < player.max_hp:
 				player.hp = mini(player.max_hp, player.hp + 2)
 				player.hp_changed.emit(player.hp, player.max_hp)
-				_reward_text = "補給：裝甲修復 +2"
+				_reward_text = "ui.supply.armor"
 			elif game and game.has_method("add_ult_charge"):
 				game.add_ult_charge(5)
-				_reward_text = "補給：爆發充能 +5"
+				_reward_text = "ui.supply.ult"
 			else:
-				_reward_text = "補給完成！"
+				_reward_text = "ui.supply.done"
 		1:
 			if is_instance_valid(player) and player.has_method("trigger_overdrive"):
 				player.trigger_overdrive(8.0)
-			_reward_text = "補給：射速過載 8秒"
+			_reward_text = "ui.supply.overdrive"
 		_:
 			if exp_gem_scene and is_instance_valid(drops_container) and is_instance_valid(player):
 				for i in 8:
@@ -78,7 +78,7 @@ func _complete_capture() -> void:
 					gem.setup(player, 2, world_rect)
 			if game and game.has_method("add_ult_charge"):
 				game.add_ult_charge(4)
-			_reward_text = "補給：經驗＋充能 +4"
+			_reward_text = "ui.supply.exp_ult"
 
 
 func _draw() -> void:
@@ -88,7 +88,7 @@ func _draw() -> void:
 		var ring_r := radius + (1.6 - _banner_timer) * 28.0
 		if _banner_timer > 1.2:
 			draw_arc(Vector2.ZERO, ring_r, 0.0, TAU, 24, S0, 2.0)
-		draw_string(font, Vector2(-80, -14 - lift), _reward_text, HORIZONTAL_ALIGNMENT_CENTER, 160.0, 12, S0)
+		draw_string(font, Vector2(-80, -14 - lift), L10n.t(_reward_text), HORIZONTAL_ALIGNMENT_CENTER, 160.0, 12, S0)
 		return
 
 	var blink := int(_age * 6.0) % 2 == 0
@@ -105,5 +105,5 @@ func _draw() -> void:
 	draw_line(Vector2(-4, 0), Vector2(4, 0), S0, 1.5)
 	draw_line(Vector2(0, -4), Vector2(0, 4), S0, 1.5)
 
-	var label_str := ("佔領 %d%%" % int((progress / capture_duration) * 100.0)) if _inside else "空投補給"
+	var label_str := L10n.t("ui.supply.capturing", {"pct": int((progress / capture_duration) * 100.0)}) if _inside else L10n.t("ui.supply.label")
 	draw_string(font, Vector2(-50, -14), label_str, HORIZONTAL_ALIGNMENT_CENTER, 100.0, 11, S0 if _inside else S1)

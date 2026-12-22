@@ -128,3 +128,17 @@ enemy.boss_vanguard	巨型履帶攻城戰車	TRACKED SIEGE TANK
 enemy.boss_crimson	熔爐重裝機・焦土巨神	FOUNDRY JUGGERNAUT
 enemy.boss_sky	高空戰艦・暴風雨	SKY DREADNOUGHT TEMPEST
 enemy.boss_fortress	魔機神・獄翼	DEMON GOD HELLWING
+ui.boss.enraged	 [暴走]	 [ENRAGED]
+ui.boss.incoming	[!] 強襲機甲來襲！ {name}	[!] BOSS INCOMING! {name}
+ui.supply.armor	補給：裝甲修復 +2	SUPPLY: ARMOR +2
+ui.supply.ult	補給：爆發充能 +5	SUPPLY: BURST +5
+ui.supply.done	補給完成！	SUPPLY COMPLETE!
+ui.supply.overdrive	補給：射速過載 8秒	SUPPLY: OVERDRIVE 8s
+ui.supply.exp_ult	補給：經驗＋充能 +4	SUPPLY: EXP + BURST +4
+ui.supply.capturing	佔領 {pct}%	CAPTURING {pct}%
+ui.supply.label	空投補給	SUPPLY DROP
+ui.exit.next	撤離點 [前往下一戰區]	EXIT [NEXT SECTOR]
+ui.exit.final	撤離點 [完成最終任務]	EXIT [FINAL CLEAR]
+ui.exit.warping	傳送中 {pct}%	WARPING {pct}%
+ui.touch.dash	衝	DSH
+ui.touch.ult	爆	BST
