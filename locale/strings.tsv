@@ -98,7 +98,7 @@ upgrade.emp_pulse.title	電磁脈衝護盾	EMP PULSE
 upgrade.emp_pulse.desc	週期釋放脈衝清除近身敵彈並震傷敵兵	Periodic shockwave clears bullets
 upgrade.barrage_overdrive.tag	爆發	ULT
 upgrade.barrage_overdrive.title	全彈齊射延時	BARRAGE EXT
-upgrade.barrage_overdrive.desc	爆發 +0.6秒、飛彈傷害 +1（冷卻 +2.5秒）	Burst +0.6s, dmg +1 (CD +2.5s)
+upgrade.barrage_overdrive.desc	爆發 +0.5秒、飛彈傷害 +1（上限3，冷卻 +2.5秒）	Burst +0.5s, dmg +1 (max 3, CD +2.5s)
 upgrade.special.twin_pea.tag	超限	OVR
 upgrade.special.twin_pea.title	雙聯豆豆機槍	TWIN BARREL
 upgrade.special.twin_pea.desc	主武器每次齊射子彈數 +1（平行扇形散射）	Primary shots +1 spread

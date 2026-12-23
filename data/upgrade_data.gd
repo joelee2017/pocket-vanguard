@@ -84,9 +84,9 @@ func apply(player: Node) -> void:
 				player.grant_special(&"emp_pulse")
 		UpgradeId.BARRAGE_EXT:
 			if "ult_duration" in player:
-				player.ult_duration = minf(3.6, player.ult_duration + 0.6)
+				player.ult_duration = minf(3.5, player.ult_duration + 0.5)
 			if "ult_missile_damage" in player:
-				player.ult_missile_damage = mini(6, player.ult_missile_damage + 1)
+				player.ult_missile_damage = mini(3, player.ult_missile_damage + 1)
 			var game := player.get_tree().get_first_node_in_group("game_state") if player.is_inside_tree() else null
 			if game and "ult_cooldown" in game:
 				game.ult_cooldown = minf(25.0, game.ult_cooldown + 2.5)

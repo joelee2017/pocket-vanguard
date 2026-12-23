@@ -37,7 +37,7 @@ func try_activate(player: Node2D, projectile_container: Node2D, vfx_container: N
 		var e := n as Node2D
 		if is_instance_valid(e) and not e.is_queued_for_deletion():
 			if e.global_position.distance_squared_to(player.global_position) <= r_sq and e.has_method("take_damage"):
-				e.take_damage(6)
+				e.take_damage(4)
 	if vfx_container:
 		var ring := Node2D.new()
 		ring.set_script(RING_SCRIPT)
@@ -46,12 +46,12 @@ func try_activate(player: Node2D, projectile_container: Node2D, vfx_container: N
 		ring.global_position = player.global_position
 		vfx_container.add_child(ring)
 
-	# 2. 啟動持續型全彈發射（每 0.40 秒齊射 5 發追蹤飛彈）
+	# 2. 啟動持續型全彈發射（每 0.50 秒齊射 3 發追蹤飛彈）
 	var dur: float = player.ult_duration if "ult_duration" in player else 2.0
 	active_timer = dur
 	_wave_index = 0
 	_fire_wave(player, projectile_container, vfx_container)
-	_wave_timer = 0.40
+	_wave_timer = 0.50
 	return true
 
 
@@ -62,7 +62,7 @@ func step(delta: float, player: Node2D, projectile_container: Node2D, vfx_contai
 	_wave_timer -= delta
 	if _wave_timer <= 0.0:
 		_fire_wave(player, projectile_container, vfx_container)
-		_wave_timer = 0.40
+		_wave_timer = 0.50
 	return true
 
 
@@ -70,15 +70,15 @@ func _fire_wave(player: Node2D, projectile_container: Node2D, vfx_container: Nod
 	if not projectile_container:
 		return
 	var targets := get_tree().get_nodes_in_group("enemies")
-	var base_ang: float = (TAU / 10.0) if (_wave_index % 2 == 1) else 0.0
+	var base_ang: float = (TAU / 6.0) if (_wave_index % 2 == 1) else 0.0
 	var dmg: int = player.ult_missile_damage if "ult_missile_damage" in player else 2
-	for i in 5:
+	for i in 3:
 		var m := MISSILE_SCENE.instantiate() as Area2D
 		m.damage = dmg
 		m.explosion_radius = 20.0
 		m.turn_rate_per_frame = 0.11
 		m.global_position = player.global_position + Vector2(0, -10)
-		var ang := base_ang + (TAU / 5.0) * float(i)
+		var ang := base_ang + (TAU / 3.0) * float(i)
 		var assigned: Node2D = targets[(i + _wave_index) % targets.size()] as Node2D if not targets.is_empty() else null
 		m.setup(Vector2.from_angle(ang), assigned, vfx_container)
 		projectile_container.add_child(m)
