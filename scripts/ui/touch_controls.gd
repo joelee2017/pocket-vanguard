@@ -37,20 +37,19 @@ func _get_layout() -> Dictionary:
 	var h := maxf(320.0, vp.y)
 	var is_portrait := h >= 400.0
 	if is_portrait:
-		var cy := maxf(320.0 + 106.0, h - 110.0)
-		var deck_top := maxf(320.0, h - 246.0)
+		var cy := maxf(320.0 + 106.0, 320.0 + (h - 320.0) * 0.58)
 		return {
 			"portrait": true,
 			"joy_base": Vector2(82.0, cy),
 			"joy_radius": 38.0,
-			"joy_min": Vector2(48.0, maxf(356.0, cy - 96.0)),
+			"joy_min": Vector2(48.0, 356.0),
 			"joy_max": Vector2(w * 0.5 - 32.0, h - 44.0),
-			"joy_top": deck_top,
-			"fire_pos": Vector2(w - 64.0, cy + 4.0),
+			"joy_top": 320.0,
+			"fire_pos": Vector2(w - 64.0, cy - 4.0),
 			"fire_radius": 34.0,
-			"dash_pos": Vector2(w - 142.0, cy + 26.0),
+			"dash_pos": Vector2(w - 142.0, cy + 16.0),
 			"dash_radius": 24.0,
-			"ult_pos": Vector2(w - 64.0, cy - 68.0),
+			"ult_pos": Vector2(w - 64.0, cy - 62.0),
 			"ult_radius": 24.0,
 			"pause_rect": Rect2(w - 38.0, 28.0, 32.0, 18.0),
 		}

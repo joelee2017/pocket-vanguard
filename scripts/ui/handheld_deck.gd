@@ -30,9 +30,24 @@ func _draw() -> void:
 	# 螢幕下緣雙層掌機邊框
 	draw_line(Vector2(0.0, 320.0), Vector2(vp.x, 320.0), S1, 2.0)
 	draw_line(Vector2(0.0, 323.0), Vector2(vp.x, 323.0), S2, 1.0)
-	# 掌機面板外框（上限約 240px，貼齊底部繪製，避免長螢幕空白感）
-	var deck_top := maxf(330.0, vp.y - 240.0)
-	var inner := Rect2(8.0, deck_top, vp.x - 16.0, vp.y - deck_top - 10.0)
+	# 掌機面板外框從 y=320 一路填滿至底部，搭配格線與音響孔裝飾消除空白感
+	var inner := Rect2(8.0, 330.0, vp.x - 16.0, vp.y - 340.0)
+	var grid_col := Color(0.12, 0.12, 0.12)
+	var gx := 24.0
+	while gx < vp.x - 16.0:
+		draw_line(Vector2(gx, 332.0), Vector2(gx, vp.y - 12.0), grid_col, 1.0)
+		gx += 24.0
+	var gy := 354.0
+	while gy < vp.y - 16.0:
+		draw_line(Vector2(10.0, gy), Vector2(vp.x - 10.0, gy), grid_col, 1.0)
+		gy += 24.0
 	draw_rect(inner, S2, false, 1.0)
+	# 上緣戰術通風孔／喇叭格柵裝飾
+	for i in 5:
+		var sx := vp.x * 0.5 - 22.0 + float(i) * 10.0
+		draw_rect(Rect2(sx, 338.0, 6.0, 3.0), S2)
+	# 四角鉚釘
+	for corner in [Vector2(13, 335), Vector2(vp.x - 16, 335), Vector2(13, vp.y - 16), Vector2(vp.x - 16, vp.y - 16)]:
+		draw_rect(Rect2(corner, Vector2(3, 3)), S2)
 	var font := PixelFontHelper.get_crisp_font()
 	draw_string(font, Vector2(12.0, vp.y - 16.0), "POCKET VANGUARD // TACTICAL DECK", HORIZONTAL_ALIGNMENT_CENTER, vp.x - 24.0, 10, S2)
