@@ -37,35 +37,36 @@ func _get_layout() -> Dictionary:
 	var h := maxf(320.0, vp.y)
 	var is_portrait := h >= 400.0
 	if is_portrait:
-		var cy := 320.0 + clampf((h - 320.0) * 0.48, 62.0, 150.0)
+		var cy := maxf(320.0 + 106.0, h - 110.0)
+		var deck_top := maxf(320.0, h - 246.0)
 		return {
 			"portrait": true,
-			"joy_base": Vector2(78.0, cy),
-			"joy_radius": 32.0,
-			"joy_min": Vector2(44.0, 356.0),
-			"joy_max": Vector2(w * 0.5 - 28.0, h - 44.0),
-			"joy_top": 320.0,
-			"fire_pos": Vector2(w - 60.0, cy - 4.0),
-			"fire_radius": 26.0,
-			"dash_pos": Vector2(w - 126.0, cy + 16.0),
-			"dash_radius": 18.0,
-			"ult_pos": Vector2(w - 60.0, cy - 62.0),
-			"ult_radius": 18.0,
+			"joy_base": Vector2(82.0, cy),
+			"joy_radius": 38.0,
+			"joy_min": Vector2(48.0, maxf(356.0, cy - 96.0)),
+			"joy_max": Vector2(w * 0.5 - 32.0, h - 44.0),
+			"joy_top": deck_top,
+			"fire_pos": Vector2(w - 64.0, cy + 4.0),
+			"fire_radius": 34.0,
+			"dash_pos": Vector2(w - 142.0, cy + 26.0),
+			"dash_radius": 24.0,
+			"ult_pos": Vector2(w - 64.0, cy - 68.0),
+			"ult_radius": 24.0,
 			"pause_rect": Rect2(w - 38.0, 28.0, 32.0, 18.0),
 		}
 	return {
 		"portrait": false,
-		"joy_base": Vector2(54.0, h - 54.0),
-		"joy_radius": 28.0,
+		"joy_base": Vector2(58.0, h - 56.0),
+		"joy_radius": 32.0,
 		"joy_min": Vector2(36.0, 60.0),
 		"joy_max": Vector2(w * 0.5 - 36.0, h - 30.0),
 		"joy_top": 24.0,
-		"fire_pos": Vector2(w - 46.0, h - 52.0),
-		"fire_radius": 22.0,
-		"dash_pos": Vector2(w - 100.0, h - 38.0),
-		"dash_radius": 16.0,
-		"ult_pos": Vector2(w - 46.0, h - 106.0),
-		"ult_radius": 16.0,
+		"fire_pos": Vector2(w - 50.0, h - 54.0),
+		"fire_radius": 26.0,
+		"dash_pos": Vector2(w - 112.0, h - 38.0),
+		"dash_radius": 20.0,
+		"ult_pos": Vector2(w - 50.0, h - 112.0),
+		"ult_radius": 20.0,
 		"pause_rect": Rect2(w - 38.0, 28.0, 32.0, 18.0),
 	}
 
@@ -240,15 +241,15 @@ func _draw() -> void:
 
 	# 衝刺小按鈕
 	draw_circle(dash_p, dash_r, S3)
-	draw_arc(dash_p, dash_r, 0.0, TAU, 20, S1, 1.5)
-	draw_string(PixelFontHelper.get_crisp_font(), dash_p + Vector2(-8, 4), L10n.t("ui.touch.dash"), HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
+	draw_arc(dash_p, dash_r, 0.0, TAU, 24, S1, 1.5)
+	draw_string(PixelFontHelper.get_crisp_font(), dash_p + Vector2(-12, 4), L10n.t("ui.touch.dash"), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, S0)
 
 	# 集滿能量顯示 [爆] 鈕
 	var game := get_tree().get_first_node_in_group("game_state")
 	if game and "ult_charge" in game and game.ult_charge >= game.ult_max:
 		draw_circle(ult_p, ult_r, S1)
-		draw_arc(ult_p, ult_r, 0.0, TAU, 20, S0, 2.0)
-		draw_string(PixelFontHelper.get_crisp_font(), ult_p + Vector2(-8, 4), L10n.t("ui.touch.ult"), HORIZONTAL_ALIGNMENT_CENTER, 16, 11, S0)
+		draw_arc(ult_p, ult_r, 0.0, TAU, 24, S0, 2.0)
+		draw_string(PixelFontHelper.get_crisp_font(), ult_p + Vector2(-12, 4), L10n.t("ui.touch.ult"), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, S0)
 
 	# 右上暫停按鈕 [II]
 	draw_rect(pause_r, S3)

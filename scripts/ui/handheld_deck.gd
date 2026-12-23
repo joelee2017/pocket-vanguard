@@ -30,8 +30,9 @@ func _draw() -> void:
 	# 螢幕下緣雙層掌機邊框
 	draw_line(Vector2(0.0, 320.0), Vector2(vp.x, 320.0), S1, 2.0)
 	draw_line(Vector2(0.0, 323.0), Vector2(vp.x, 323.0), S2, 1.0)
-	# 掌機面板外框裝飾
-	var inner := Rect2(8.0, 330.0, vp.x - 16.0, vp.y - 340.0)
+	# 掌機面板外框（上限約 240px，貼齊底部繪製，避免長螢幕空白感）
+	var deck_top := maxf(330.0, vp.y - 240.0)
+	var inner := Rect2(8.0, deck_top, vp.x - 16.0, vp.y - deck_top - 10.0)
 	draw_rect(inner, S2, false, 1.0)
 	var font := PixelFontHelper.get_crisp_font()
 	draw_string(font, Vector2(12.0, vp.y - 16.0), "POCKET VANGUARD // TACTICAL DECK", HORIZONTAL_ALIGNMENT_CENTER, vp.x - 24.0, 10, S2)
